@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
+import * as crypto from 'node:crypto'
 
 function load(file, globals = {}, imports = {}) {
   const source = readFileSync(new URL(file, import.meta.url), 'utf8')
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
-  const context = { exports: {}, process: { env: {} }, console: { warn() {}, error() {} }, URL, AbortSignal, require: name => {
+  const context = { exports: {}, Buffer, process: { env: {} }, console: { warn() {}, error() {} }, URL, AbortSignal, require: name => {
     if (!(name in imports)) throw new Error(`Unexpected import: ${name}`)
     return imports[name]
   }, ...globals }
@@ -18,6 +19,7 @@ function load(file, globals = {}, imports = {}) {
 function telegram(env, fetch) {
   return load('../lib/telegram.ts', { process: { env }, fetch }, {
     'server-only': {},
+    'node:crypto': crypto,
     '@/lib/supabase/admin': { createAdminClient: () => { throw new Error('Legacy notification tests must not query the database') } },
     '@/lib/server-secret': { serverSecret: name => env[name] },
   })
@@ -27,7 +29,7 @@ test('sends a text-only alert without link previews to each distinct staff chat'
   const calls = []
   const api = telegram({ TELEGRAM_BOT_TOKEN: 'test-only', TELEGRAM_CHAT_ID: ' 1 ', TELEGRAM_ADMIN_CHAT_ID: '1', TELEGRAM_KITCHEN_CHAT_ID: '2' }, async (url, init) => {
     calls.push({ method: url.split('/').at(-1), ...JSON.parse(init.body) })
-    return { ok: true }
+    return { ok: true, json: async () => ({ ok: true }) }
   })
   assert.equal(await api.sendTelegram('<b>Order</b>'), true)
   for (const id of ['1', '2']) {
@@ -45,7 +47,7 @@ test('network failure does not stop alerts to other chats', async () => {
     const body = JSON.parse(init.body)
     calls.push(body)
     if (body.chat_id === '1') throw new Error('Network unavailable')
-    return { ok: true }
+    return { ok: true, json: async () => ({ ok: true }) }
   })
   assert.equal(await api.sendTelegram('Order'), true)
   assert.equal(calls.filter(call => call.chat_id === '2').length, 1)
@@ -53,7 +55,7 @@ test('network failure does not stop alerts to other chats', async () => {
 
 test('missing Telegram configuration makes no requests', async () => {
   let calls = 0
-  assert.equal(await telegram({}, async () => { calls++; return { ok: true } }).sendTelegram('Order'), false)
+  assert.equal(await telegram({}, async () => { calls++; return { ok: true, json: async () => ({ ok: true }) } }).sendTelegram('Order'), false)
   assert.equal(calls, 0)
 })
 
