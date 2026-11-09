@@ -17,7 +17,7 @@ function load(file, globals = {}, imports = {}) {
 
 function telegram(env, fetch) {
   return load('../lib/telegram.ts', { process: { env }, fetch }, {
-    'server-only': {},
+    'server-only': {}, 'node:crypto': {},
     '@/lib/supabase/admin': { createAdminClient: () => { throw new Error('Legacy notification tests must not query the database') } },
     '@/lib/server-secret': { serverSecret: name => env[name] },
   })

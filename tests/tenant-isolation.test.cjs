@@ -27,11 +27,18 @@ function fixture() {
     platform_restaurants: restaurants,
     tables: ['a', 'b'].map(restaurant_id => ({ id: `table-${restaurant_id}`, restaurant_id, number: 'T1', token: `token-${restaurant_id}`, active: true, latitude: fix.latitude, longitude: fix.longitude, radius_meters: 100 })),
     menu_items: ['a', 'b'].map(restaurant_id => ({ id: `item-${restaurant_id}`, restaurant_id, name_en: `${restaurant_id} tea`, name_km: 'តែ', category: 'Tea', price: restaurant_id === 'a' ? 2 : 9, available: true, sugar_levels: [], default_sugar_level: null })),
+    restaurant_telegram_settings: [],
     orders: [{ id: idB, restaurant_id: 'b', table_id: 'T1', status: 'preparing', total: 9, items: [], created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z' }],
   }
   const sent = [], wifiReads = []
   let missingSugar = false
-  const db = { from(table) {
+  // Current plan per restaurant, as returned by platform_restaurant_plan (null = ended).
+  const plans = { a: { plan_name: 'Standard', days_left: 20 }, b: { plan_name: 'Standard', days_left: 20 } }
+  let planError = null
+  const db = { rpc(name, args) {
+    assert.equal(name, 'platform_restaurant_plan')
+    return { maybeSingle: async () => ({ data: planError ? null : plans[args.p_restaurant_id] ?? null, error: planError }) }
+  }, from(table) {
     const filters = []
     let columns = '*', inserted
     const query = {
@@ -65,7 +72,7 @@ function fixture() {
   const orders = load('types/order/actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/sugar': sugar, '@/lib/telegram': notify })
   const tracking = load('app/(site)/tracking/[id]/actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/telegram': notify })
   const wifi = load('types/table-access-actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database })
-  return { rows, sent, wifiReads, visit, orders, tracking, wifi, access, database, setMissingSugar(value) { missingSugar = value } }
+  return { rows, plans, sent, wifiReads, visit, orders, tracking, wifi, access, database, setMissingSugar(value) { missingSugar = value }, setPlanError(value) { planError = value } }
 }
 
 test('same table names in different restaurants resolve by verified QR; public profiles omit private settings', async () => {
@@ -83,6 +90,19 @@ test('same table names in different restaurants resolve by verified QR; public p
   assert.deepEqual((await f.visit.getGuestMenu('T1', 'token-a')).data.map(row => row.id), ['item-a'])
   f.setMissingSugar(true)
   assert.deepEqual((await f.visit.getGuestMenu('T1', 'token-b')).data.map(row => row.id), ['item-b'], 'legacy sugar fallback retains tenant filter')
+})
+
+test('ended or unverifiable subscriptions stop guest ordering without revealing billing', async () => {
+  const f = fixture()
+  f.plans.a = null
+  const visit = await f.visit.getRestaurantVisit('T1', 'token-a')
+  assert(visit.error && !visit.data)
+  assert(!/subscription|plan/i.test(visit.error), 'guests do not see billing details')
+  assert((await f.visit.getGuestMenu('T1', 'token-a')).error)
+  await assert.rejects(() => f.access.checkTableAccess('T1', 'token-a', fix), /not accepting orders/)
+  assert.equal((await f.visit.getRestaurantVisit('T1', 'token-b')).data.restaurant.name, 'Restaurant B', 'other restaurants keep working')
+  f.setPlanError({ code: '42883' })
+  assert((await f.visit.getRestaurantVisit('T1', 'token-b')).error, 'a missing database function fails closed')
 })
 
 test('unassigned, suspended, pending, inactive, rotated and unready visits fail closed', async () => {
@@ -140,7 +160,7 @@ test('Wi-Fi credentials belong to the verified restaurant and require fresh GPS'
 
 test('Telegram sends only to the configured restaurant chat and never falls back to global chats', async () => {
   const f = fixture(), deliveries = []
-  const telegram = load('lib/telegram.ts', { 'server-only': {}, '@/lib/supabase/admin': f.database, '@/lib/server-secret': { serverSecret: () => 'test-token' } }, {
+  const telegram = load('lib/telegram.ts', { 'node:crypto': require('node:crypto'), 'server-only': {}, '@/lib/supabase/admin': f.database, '@/lib/server-secret': { serverSecret: () => 'test-token' } }, {
     fetch: async (_url, options) => { deliveries.push(JSON.parse(options.body)); return { ok: true } },
   })
   assert.equal(await telegram.sendRestaurantTelegram('a', 'A order'), true)
@@ -148,4 +168,32 @@ test('Telegram sends only to the configured restaurant chat and never falls back
   f.rows.platform_restaurants[1].telegram_chat_id = null
   assert.equal(await telegram.sendRestaurantTelegram('b', 'B order'), false)
   assert.equal(deliveries.length, 1)
+})
+
+test('Telegram uses the bot a restaurant admin connected in the admin dashboard', async () => {
+  const crypto = require('node:crypto')
+  // Same format as admin-dashboard/lib/telegram-settings.ts encryptTelegramToken.
+  const encrypt = (token, restaurantId, secret) => {
+    const iv = crypto.randomBytes(12)
+    const cipher = crypto.createCipheriv('aes-256-gcm', crypto.createHash('sha256').update(secret).digest(), iv)
+    cipher.setAAD(Buffer.from(restaurantId))
+    const encrypted = Buffer.concat([cipher.update(token, 'utf8'), cipher.final()])
+    return [iv, cipher.getAuthTag(), encrypted].map(value => value.toString('base64url')).join('.')
+  }
+  const f = fixture(), deliveries = []
+  const secrets = { NEXTAUTH_SECRET: 'shared-admin-secret' }
+  const telegram = load('lib/telegram.ts', { 'node:crypto': crypto, 'server-only': {}, '@/lib/supabase/admin': f.database, '@/lib/server-secret': { serverSecret: name => secrets[name] } }, {
+    fetch: async (url, options) => { deliveries.push({ url, body: JSON.parse(options.body) }); return { ok: true } },
+  })
+  f.rows.restaurant_telegram_settings.push({ restaurant_id: 'a', token_encrypted: encrypt('123:restaurant-a-bot', 'a', 'shared-admin-secret'), chat_id: '-100555', enabled: true })
+  assert.equal(await telegram.sendRestaurantTelegram('a', 'A order'), true)
+  assert.equal(deliveries[0].url, 'https://api.telegram.org/bot123:restaurant-a-bot/sendMessage')
+  assert.equal(deliveries[0].body.chat_id, '-100555')
+
+  f.rows.restaurant_telegram_settings[0].enabled = false
+  assert.equal(await telegram.sendRestaurantTelegram('a', 'Paused'), false)
+  f.rows.restaurant_telegram_settings[0].enabled = true
+  secrets.NEXTAUTH_SECRET = 'different-secret'
+  assert.equal(await telegram.sendRestaurantTelegram('a', 'Wrong key'), false)
+  assert.equal(deliveries.length, 1, 'paused alerts and wrong keys never fall back to another chat')
 })
