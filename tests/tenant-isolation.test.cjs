@@ -24,6 +24,7 @@ function fixture() {
     { id: 'b', name: 'Restaurant B', status: 'active', operations_enabled: true, public_description: 'B description', public_email: 'public-b@example.com', telegram_chat_id: 'chat-b', guest_wifi_ssid: 'B Wi-Fi', guest_wifi_password: 'b-secret' },
   ]
   const rows = {
+    restaurant_telegram_settings: [],
     platform_restaurants: restaurants,
     tables: ['a', 'b'].map(restaurant_id => ({ id: `table-${restaurant_id}`, restaurant_id, number: 'T1', token: `token-${restaurant_id}`, active: true, latitude: fix.latitude, longitude: fix.longitude, radius_meters: 100 })),
     menu_items: ['a', 'b'].map(restaurant_id => ({ id: `item-${restaurant_id}`, restaurant_id, name_en: `${restaurant_id} tea`, name_km: 'តែ', category: 'Tea', price: restaurant_id === 'a' ? 2 : 9, available: true, sugar_levels: [], default_sugar_level: null })),
@@ -160,8 +161,13 @@ test('Wi-Fi credentials belong to the verified restaurant and require fresh GPS'
 
 test('Telegram sends only to the configured restaurant chat and never falls back to global chats', async () => {
   const f = fixture(), deliveries = []
+<<<<<<< HEAD
   const telegram = load('lib/telegram.ts', { 'node:crypto': require('node:crypto'), 'server-only': {}, '@/lib/supabase/admin': f.database, '@/lib/server-secret': { serverSecret: () => 'test-token' } }, {
     fetch: async (_url, options) => { deliveries.push(JSON.parse(options.body)); return { ok: true } },
+=======
+  const telegram = load('lib/telegram.ts', { 'server-only': {}, 'node:crypto': require('node:crypto'), '@/lib/supabase/admin': f.database, '@/lib/server-secret': { serverSecret: () => 'test-token' } }, {
+    fetch: async (_url, options) => { deliveries.push(JSON.parse(options.body)); return { ok: true, json: async () => ({ ok: true }) } },
+>>>>>>> 72e10de85d146c9588366e9789e604be80caa275
   })
   assert.equal(await telegram.sendRestaurantTelegram('a', 'A order'), true)
   assert.equal(deliveries[0].chat_id, 'chat-a')

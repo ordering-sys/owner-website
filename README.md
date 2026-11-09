@@ -18,7 +18,28 @@ Set NEXT_PUBLIC_SITE_URL to this owner's ordering website origin. The admin dash
 
 Existing tenant isolation, GPS verification, browser cart storage, checkout request IDs, tracking authorization, restaurant-specific Telegram notifications, and Wi-Fi access checks are retained. See [tenant rollout](database/TENANT-ROLLOUT.md).
 
-## Verification
+## Telegram settings from admin
+
+Configure each restaurant once in **Admin → Telegram alerts**. The owner website
+reads that restaurant's saved bot, chat, and pause setting from the same Supabase
+project. New-order and waiter-request alerts use that connection automatically;
+no token or restaurant ID is accepted from a guest as alert authorization.
+
+Apply `../admin-dashboard/database/TELEGRAM-SETUP.sql` once. Set the same
+`TELEGRAM_ENCRYPTION_KEY` in both server environments and restart the apps. If the
+admin originally encrypted tokens using its `NEXTAUTH_SECRET` fallback, use that
+exact value as the owner's `TELEGRAM_ENCRYPTION_KEY`, or set a new shared key in
+both apps and reconnect the bots. Mounted `TELEGRAM_ENCRYPTION_KEY_FILE` secrets
+are supported by this website. Never prefix this secret with `NEXT_PUBLIC_`.
+
+Flow: **admin saves bot/chat → guest places a verified table order → owner website
+loads that restaurant's settings → Telegram alerts that restaurant's chat**.
+Pause/resume changes in admin apply on the next alert without rebuilding.
+Telegram failures do not roll back a saved order. Legacy restaurant chat IDs are
+used only when no saved connection exists or its migration has not been applied;
+paused connections, unreadable credentials, and database outages never fall back.
+
+## Verification commands
 
 Run node --test tests/*.test.cjs, node --test scripts/test-telegram.mjs, npx tsc --noEmit, and npm run build.
 

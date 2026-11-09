@@ -3,6 +3,18 @@ import { serverSecret } from '@/lib/server-secret'
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 
+/** Same AES-GCM format and restaurant binding as admin-dashboard/lib/telegram-settings.ts. */
+function decryptRestaurantToken(value: string, restaurantId: string): string {
+  const secret = serverSecret('TELEGRAM_ENCRYPTION_KEY') || serverSecret('NEXTAUTH_SECRET')
+  if (!secret) throw new Error('Telegram encryption key is not configured')
+  const key = createHash('sha256').update(secret).digest()
+  const [iv, tag, encrypted] = value.split('.').map(part => Buffer.from(part, 'base64url'))
+  const cipher = createDecipheriv('aes-256-gcm', key, iv)
+  cipher.setAAD(Buffer.from(restaurantId))
+  cipher.setAuthTag(tag)
+  return Buffer.concat([cipher.update(encrypted), cipher.final()]).toString('utf8')
+}
+
 /**
  * Decrypt a bot token saved by the admin dashboard's Telegram settings.
  * Must use the same key as the admin app: TELEGRAM_ENCRYPTION_KEY, or NEXTAUTH_SECRET when unset.
@@ -53,6 +65,7 @@ async function sendTelegramToChat(
         link_preview_options: { is_disabled: true },
       }),
       signal: AbortSignal.timeout(10000),
+      cache: 'no-store',
     }
   )
 
@@ -60,7 +73,8 @@ async function sendTelegramToChat(
     console.error(`Telegram message failed (chat ${chatId}): HTTP ${res.status}`)
     return false
   }
-  return true
+  const body = await res.json()
+  return body.ok === true
 }
 
 /** Send the same message to admin, kitchen, and/or default staff chats. Returns true once at least one chat receives the text alert. */
@@ -102,23 +116,16 @@ export async function sendRestaurantTelegram(restaurantId: string, message: stri
     const db = createAdminClient()
     const { data: settings, error: settingsError } = await db.from('restaurant_telegram_settings')
       .select('token_encrypted, chat_id, enabled').eq('restaurant_id', restaurantId).maybeSingle()
-    // A missing table only means the admin Telegram setup SQL has not been applied yet.
-    if (settingsError && !['42P01', 'PGRST205'].includes(settingsError.code)) {
-      console.error('Telegram alert skipped: restaurant Telegram settings could not be loaded.')
-      return false
-    }
+    // Only an absent migration may fall back to the legacy restaurant chat.
+    // Permission errors and database outages must never bypass a saved pause.
+    if (settingsError && !['42P01', 'PGRST205'].includes(settingsError.code)) return false
     if (settings) {
       if (!settings.enabled) return false
-      const botToken = decryptTelegramToken(String(settings.token_encrypted), restaurantId)
-      if (!botToken) return false
-      return await sendTelegramToChat(botToken, String(settings.chat_id), message)
+      const token = decryptRestaurantToken(settings.token_encrypted, restaurantId)
+      return await sendTelegramToChat(token, settings.chat_id, message)
     }
-
     const token = serverSecret('TELEGRAM_BOT_TOKEN')
-    if (!token) {
-      console.warn('Telegram alert skipped: this restaurant has not connected a bot in the admin dashboard.')
-      return false
-    }
+    if (!token) return false
     const { data, error } = await db.from('platform_restaurants')
       .select('telegram_chat_id').eq('id', restaurantId).maybeSingle()
     if (error || !data?.telegram_chat_id) {
