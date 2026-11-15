@@ -2,6 +2,8 @@ import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { distanceMeters, validCoordinates, type LocationFix } from './location'
 
+const closedMessage = 'This restaurant is not accepting orders right now. Please ask a staff member. / ហាងមិនទាន់អាចទទួលការកុម្ម៉ង់បានទេ។ សូមទាក់ទងបុគ្គលិក។'
+
 export async function resolveTableAccess(number: string, token: string) {
   if (typeof number !== 'string' || typeof token !== 'string' || !number.trim() || !token.trim() || number.length > 100 || token.length > 256) throw new Error('Scan a valid table QR code. / សូមស្កេន QR កូដតុ។')
   const db = createAdminClient()
@@ -12,8 +14,13 @@ export async function resolveTableAccess(number: string, token: string) {
   const { data: restaurant, error: restaurantError } = await db.from('platform_restaurants')
     .select('id, name, status, operations_enabled').eq('id', table.restaurant_id).maybeSingle()
   if (restaurantError || !restaurant || restaurant.status !== 'active' || restaurant.operations_enabled !== true) {
-    throw new Error('This restaurant is not accepting orders right now. Please ask a staff member. / ហាងមិនទាន់អាចទទួលការកុម្ម៉ង់បានទេ។ សូមទាក់ទងបុគ្គលិក។')
+    throw new Error(closedMessage)
   }
+  // The shop must also have a current plan (see admin-dashboard PLAN-ENFORCEMENT-SETUP.sql).
+  // Guests see the same closed message; billing details stay private.
+  const { data: plan, error: planError } = await db
+    .rpc('platform_restaurant_plan', { p_restaurant_id: restaurant.id }).maybeSingle()
+  if (planError || !plan) throw new Error(closedMessage)
   return { ...table, restaurant: { id: restaurant.id, name: restaurant.name } }
 }
 

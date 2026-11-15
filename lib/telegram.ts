@@ -1,7 +1,7 @@
+import { createDecipheriv, createHash } from 'node:crypto'
 import { serverSecret } from '@/lib/server-secret'
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { createDecipheriv, createHash } from 'node:crypto'
 
 /** Same AES-GCM format and restaurant binding as admin-dashboard/lib/telegram-settings.ts. */
 function decryptRestaurantToken(value: string, restaurantId: string): string {
@@ -13,6 +13,28 @@ function decryptRestaurantToken(value: string, restaurantId: string): string {
   cipher.setAAD(Buffer.from(restaurantId))
   cipher.setAuthTag(tag)
   return Buffer.concat([cipher.update(encrypted), cipher.final()]).toString('utf8')
+}
+
+/**
+ * Decrypt a bot token saved by the admin dashboard's Telegram settings.
+ * Must use the same key as the admin app: TELEGRAM_ENCRYPTION_KEY, or NEXTAUTH_SECRET when unset.
+ */
+function decryptTelegramToken(value: string, restaurantId: string): string | null {
+  const secret = serverSecret('TELEGRAM_ENCRYPTION_KEY') || serverSecret('NEXTAUTH_SECRET')
+  if (!secret) {
+    console.error('Telegram alert skipped: set TELEGRAM_ENCRYPTION_KEY to the same value the admin dashboard uses.')
+    return null
+  }
+  try {
+    const [iv, tag, encrypted] = value.split('.').map(part => Buffer.from(part, 'base64url'))
+    const decipher = createDecipheriv('aes-256-gcm', createHash('sha256').update(secret).digest(), iv)
+    decipher.setAAD(Buffer.from(restaurantId))
+    decipher.setAuthTag(tag)
+    return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8')
+  } catch {
+    console.error('Telegram alert skipped: the bot token could not be decrypted. TELEGRAM_ENCRYPTION_KEY must match the admin dashboard.')
+    return null
+  }
 }
 
 /** All chats that should receive alerts (deduplicated). */
@@ -84,7 +106,11 @@ export async function sendTelegram(message: string) {
   }
 }
 
-/** Restaurant operations never use the shared environment chat IDs. */
+/**
+ * Restaurant operations never use the shared environment chat IDs.
+ * Uses the bot the restaurant admin connected in the admin dashboard (Notifications),
+ * falling back to the older platform_restaurants.telegram_chat_id with the shared bot.
+ */
 export async function sendRestaurantTelegram(restaurantId: string, message: string) {
   try {
     const db = createAdminClient()
@@ -102,7 +128,10 @@ export async function sendRestaurantTelegram(restaurantId: string, message: stri
     if (!token) return false
     const { data, error } = await db.from('platform_restaurants')
       .select('telegram_chat_id').eq('id', restaurantId).maybeSingle()
-    if (error || !data?.telegram_chat_id) return false
+    if (error || !data?.telegram_chat_id) {
+      console.warn('Telegram alert skipped: this restaurant has not connected a bot in the admin dashboard.')
+      return false
+    }
     return await sendTelegramToChat(token, String(data.telegram_chat_id), message)
   } catch {
     console.error('Restaurant notification could not be delivered')
