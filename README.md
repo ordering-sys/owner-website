@@ -4,7 +4,7 @@ The customer-facing website for shop owners: menus, table QR ordering, carts, or
 
 ## Routes
 
-- / redirects to /order, preserving table and token parameters from legacy QR codes.
+- / shows a scan prompt within the site layout until a table QR is present, then shows the animated restaurant home page; its links preserve table and token parameters.
 - /order?table=...&token=... validates the restaurant/table and loads its live menu and cart.
 - /tracking/[id] shows an authorized order's status.
 - /about, /contact, and /map show the verified shop's public information.

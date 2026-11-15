@@ -30,8 +30,16 @@ export async function checkTableAccess(number: string, token: string, location?:
   if (location.accuracy > table.radius_meters) {
     throw new Error('GPS accuracy is too low. Move near a window and try again. / សូមព្យាយាមម្ដងទៀត។')
   }
-  if (distanceMeters(table.latitude, table.longitude, location.latitude, location.longitude) > table.radius_meters) {
-    throw new Error(`You must be within ${table.radius_meters} meters of the table location to order. / សូមកុម្ម៉ង់នៅក្នុងហាង។`)
+  const distance = distanceMeters(table.latitude, table.longitude, location.latitude, location.longitude)
+  if (distance > table.radius_meters) {
+    const useKilometers = distance >= 10_000
+    const measuredNumber = useKilometers
+      ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(distance / 1000)
+      : Math.ceil(distance).toLocaleString('en-US')
+    const measuredDistance = `${measuredNumber} ${useKilometers ? 'km' : 'm'}`
+    const measuredDistanceKhmer = `${measuredNumber} ${useKilometers ? 'គីឡូម៉ែត្រ' : 'ម៉ែត្រ'}`
+    const allowedMeters = table.radius_meters.toLocaleString('en-US')
+    throw new Error(`You're about ${measuredDistance} from this table. Move within ${allowedMeters} m to order, then try again. / អ្នកនៅចម្ងាយប្រហែល ${measuredDistanceKhmer} ពីតុនេះ។ សូមចូលមកក្នុងរង្វង់ ${allowedMeters} ម៉ែត្រ រួចព្យាយាមម្តងទៀត។`)
   }
   return table
 }

@@ -36,7 +36,7 @@ function AboutContent() {
           <div aria-hidden="true" className="absolute -top-20 -right-20 w-72 h-72 rounded-full" style={{ background: 'radial-gradient(circle, rgba(240,167,66,0.25), transparent 70%)' }} />
           <div aria-hidden="true" className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(48,201,160,0.16), transparent 70%)' }} />
           <p className="relative text-center leading-tight whitespace-pre-line text-3xl sm:text-4xl italic" style={{ fontFamily: "'Playfair Display', serif", color: '#f5ede0' }}>
-            {t('storyQuote', lang)}
+            {visit?.restaurant.aboutQuote ?? t('storyQuote', lang)}
           </p>
         </div>
 

@@ -54,6 +54,8 @@ export function TableLocationGate({ children }: { children: ReactNode }) {
 
   const hasTableQr = Boolean(table?.trim() && token?.trim())
   const blocked = hasTableQr && (checkedKey !== key || !verified)
+  const languageDivider = error.indexOf(' / ')
+  const displayedError = languageDivider === -1 ? error : lang === 'km' ? error.slice(languageDivider + 3) : error.slice(0, languageDivider)
 
   return <>
     <div inert={blocked}>{children}</div>
@@ -77,7 +79,7 @@ export function TableLocationGate({ children }: { children: ReactNode }) {
               ? `តុ ${table} · សូមផ្ទៀងផ្ទាត់ទីតាំងម្តងសម្រាប់ផ្ទាំងកម្មវិធីនេះ។ ពេលផ្ទុកទំព័រឡើងវិញ អ្នកមិនចាំបាច់ធ្វើម្តងទៀតទេ។`
               : `Table ${table} · Verify once in this browser tab. Refreshing the page will keep your access and cart.`}
           </p>
-          {error && <p role="alert" className="mt-4 text-sm" style={{ color: 'var(--red-err)' }}>{error}</p>}
+          {error && <p role="alert" className="mt-4 text-sm leading-relaxed" style={{ color: 'var(--red-err)' }}>{displayedError}</p>}
           <button ref={verifyButton} type="button" autoFocus onClick={() => void verify()} disabled={busy} className="btn-primary mt-6 w-full min-h-12 justify-center gap-2 cursor-pointer" aria-busy={busy}>
             {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
             {busy

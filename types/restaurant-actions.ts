@@ -13,10 +13,14 @@ export async function getRestaurantVisit(number: string, token: string): Promise
     // Optional public profile fields never include owner contacts, Wi-Fi passwords,
     // chat IDs, account information, or other restaurants' records.
     const { data: profile } = await createAdminClient().from('platform_restaurants')
-      .select('public_description, public_address, public_phone, public_email, public_hours').eq('id', table.restaurant_id).maybeSingle()
+      .select('public_description, public_about_quote, public_address, public_phone, public_email, public_hours').eq('id', table.restaurant_id).maybeSingle()
+    const { data: appearance } = await createAdminClient().from('platform_restaurants')
+      .select('public_accent_color, public_glass_color').eq('id', table.restaurant_id).maybeSingle()
+    const { data: seasonal } = await createAdminClient().from('platform_restaurants')
+      .select('public_template_key, public_template_starts_at, public_template_ends_at').eq('id', table.restaurant_id).maybeSingle()
     const hasCoordinates = validCoordinates(table.latitude, table.longitude)
     return { data: {
-      restaurant: { ...table.restaurant, description: profile?.public_description ?? null, address: profile?.public_address ?? null, phone: profile?.public_phone ?? null, email: profile?.public_email ?? null, hours: profile?.public_hours ?? null },
+      restaurant: { ...table.restaurant, description: profile?.public_description ?? null, aboutQuote: profile?.public_about_quote ?? null, address: profile?.public_address ?? null, phone: profile?.public_phone ?? null, email: profile?.public_email ?? null, hours: profile?.public_hours ?? null, accentColor: appearance?.public_accent_color ?? null, glassColor: appearance?.public_glass_color ?? null, templateKey: seasonal?.public_template_key ?? null, templateStartsAt: seasonal?.public_template_starts_at ?? null, templateEndsAt: seasonal?.public_template_ends_at ?? null },
       table: { number: table.number, latitude: hasCoordinates ? table.latitude : null, longitude: hasCoordinates ? table.longitude : null },
     } }
   } catch {

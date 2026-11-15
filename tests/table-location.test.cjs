@@ -66,7 +66,22 @@ test('fails closed for unconfigured tables and missing or malformed GPS', async 
 })
 
 test('rejects outside locations and inaccurate fixes without expanding the radius', async () => {
-  await assert.rejects(access().checkTableAccess('T1', 'secret', { ...fix, latitude: fix.latitude + 0.01 }), /within 100 meters/)
+  const outside = { ...fix, latitude: fix.latitude + 0.01 }
+  const distance = Math.ceil(location.distanceMeters(table.latitude, table.longitude, outside.latitude, outside.longitude)).toLocaleString('en-US')
+  await assert.rejects(access().checkTableAccess('T1', 'secret', outside), error => {
+    assert.match(error.message, new RegExp(`about ${distance} m from this table`))
+    assert.match(error.message, /within 100 m to order/)
+    return true
+  })
+  const farAway = { ...fix, latitude: -20 }
+  const farDistance = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(
+    location.distanceMeters(table.latitude, table.longitude, farAway.latitude, farAway.longitude) / 1000,
+  )
+  await assert.rejects(access().checkTableAccess('T1', 'secret', farAway), error => {
+    assert.match(error.message, new RegExp(`about ${farDistance} km from this table`))
+    assert.match(error.message, /within 100 m to order/)
+    return true
+  })
   await assert.rejects(access().checkTableAccess('T1', 'secret', { ...fix, accuracy: 101 }), /accuracy/)
 })
 

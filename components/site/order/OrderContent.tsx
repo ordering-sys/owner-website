@@ -8,13 +8,15 @@ import { useTableCart } from '@/components/site/TableCartProvider'
 
 import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Plus, Minus, FileText, ChevronRight, QrCode } from 'lucide-react'
+import { Plus, Minus, FileText, ChevronRight, QrCode, Flower2, Sparkles } from 'lucide-react'
 import { useGuestMenu } from '@/lib/use-guest-menu'
 import { useRestaurant } from '@/components/site/RestaurantProvider'
 import type { MenuItem } from '@/lib/types'
 import { useTheme } from '@/lib/theme-context'
 import { t } from '@/lib/i18n'
 import { GuestWifi } from '@/components/site/GuestWifi'
+import { SeasonalIcon } from '@/components/site/SeasonalIcon'
+import { seasonalTemplates } from '@/lib/seasonal-template'
 
 export default function OrderContent() {
   const searchParams = useSearchParams()
@@ -24,7 +26,8 @@ export default function OrderContent() {
   const { lang }     = useTheme()
   const { cart, addItem, updateQty } = useTableCart()
 
-  const { visit } = useRestaurant()
+  const { visit, template } = useRestaurant()
+  const khmerNewYear = template === 'khmer_new_year'
   const { items: menuItems, loading, error: menuError, reload: loadMenu } = useGuestMenu(table, token)
   const [selectedCategory,  setSelectedCategory]  = useState<string>('all')
   const [detailItem,        setDetailItem]        = useState<MenuItem | null>(null)
@@ -57,11 +60,16 @@ export default function OrderContent() {
   }
 
   return (
-    <div className="pb-32">
+    <div className={`pb-32 ${khmerNewYear ? 'khmer-new-year-menu' : ''}`}>
       {/* ── Page hero banner ── */}
-      <div className="page-banner">
+      <div className={`page-banner ${khmerNewYear ? 'khmer-new-year-banner' : ''}`}>
         <div className="hero-grain" aria-hidden="true" />
+        {khmerNewYear && <>
+          <div className="khmer-banner-art khmer-banner-art-left" aria-hidden="true"><Flower2 className="size-full" strokeWidth={1} /><Sparkles className="khmer-banner-sparkle" strokeWidth={1.5} /></div>
+          <div className="khmer-banner-art khmer-banner-art-right" aria-hidden="true"><Flower2 className="size-full" strokeWidth={1} /><Sparkles className="khmer-banner-sparkle" strokeWidth={1.5} /></div>
+        </>}
         <div className="relative z-10">
+          {khmerNewYear && <span className="khmer-menu-season-label"><SeasonalIcon template="khmer_new_year" className="size-4" />{lang === 'km' ? seasonalTemplates.khmer_new_year.labelKm : seasonalTemplates.khmer_new_year.label}</span>}
           <div className="table-chip mb-4">
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--fresh)' }} aria-hidden="true" />
             {t('tableLabel', lang)} {table ?? '—'}
@@ -76,12 +84,14 @@ export default function OrderContent() {
       </div>
 
       {/* ── Content area ── */}
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-7">
-        <GuestWifi />
+      <div className="mx-auto max-w-6xl px-4 pt-7 sm:px-6">
+        <div className={khmerNewYear ? 'khmer-menu-wifi' : ''}><GuestWifi /></div>
+
+        {khmerNewYear && <div className="khmer-menu-intro"><div><p className="khmer-menu-overline">{lang === 'km' ? 'ម៉ឺនុយ' : 'THE MENU'}</p><h2>{lang === 'km' ? 'ជ្រើសរើសមុខដែលអ្នកចូលចិត្ត' : 'Choose something lovely'}</h2></div><Flower2 className="size-7" strokeWidth={1.5} aria-hidden="true" /></div>}
 
         {/* Category pills */}
         <div
-          className="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-6"
+          className={`flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-6 ${khmerNewYear ? 'khmer-menu-categories' : ''}`}
           role="tablist"
           aria-label="Menu categories"
         >
@@ -100,6 +110,7 @@ export default function OrderContent() {
                     : { background: 'var(--bg-surface)', border: '1px solid var(--bg-border)', color: 'var(--text-secondary)' }
                 }
               >
+                {khmerNewYear && active && <Flower2 className="mr-2 inline size-4 align-[-3px]" aria-hidden="true" />}
                 {cat === 'all' ? t('allCategories', lang) : cat}
               </button>
             )
@@ -121,7 +132,7 @@ export default function OrderContent() {
                 className="hover-3d group w-full h-full cursor-pointer"
                 onClick={() => setDetailItem(item)}
               >
-                <article className="card flex flex-col h-full overflow-hidden" style={{ zIndex: 2, pointerEvents: 'none' }}>
+                <article className={`card flex flex-col h-full overflow-hidden ${khmerNewYear ? 'khmer-menu-product' : ''}`} style={{ zIndex: 2, pointerEvents: 'none' }}>
                   {/* ── Image — tap opens detail ── */}
                   <div
                     className="relative w-full overflow-hidden flex-shrink-0"
@@ -148,6 +159,8 @@ export default function OrderContent() {
                         </svg>
                       </div>
                     </MenuImage>
+
+                    {khmerNewYear && <span className="khmer-menu-product-flower" aria-hidden="true"><Flower2 className="size-5" strokeWidth={1.5} /></span>}
 
                     {/* Category tag */}
                     <span
@@ -260,6 +273,10 @@ export default function OrderContent() {
             )
           })}
         </div>
+        {!menuError && filteredItems.length === 0 && <div className={`menu-empty-state ${khmerNewYear ? 'khmer-menu-empty' : ''}`} role="status">
+          {khmerNewYear && <Flower2 className="menu-empty-flower" strokeWidth={1.1} aria-hidden="true" />}
+          <div className="relative z-10"><h3>{selectedCategory === 'all' ? (lang === 'km' ? 'មិនទាន់មានមុខម្ហូបនៅឡើយទេ' : 'The menu is coming soon') : (lang === 'km' ? 'មិនមានមុខម្ហូបក្នុងប្រភេទនេះទេ' : 'Nothing in this category yet')}</h3><p>{lang === 'km' ? 'សូមពិនិត្យមើលម្តងទៀតនៅពេលក្រោយ។' : 'Please check back shortly or choose another category.'}</p></div>
+        </div>}
       </div>
 
       {/* ══════════════════════════════════════════════

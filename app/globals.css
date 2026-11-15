@@ -42,6 +42,7 @@
   --primary-dark:   #c8831a;
   --primary-light:  #f7c06a;
   --primary-glow:   rgba(240,167,66,0.15);
+  --brand-rgb: 240 167 66;
 
   /* Fresh accent — cool mint for secondary actions & tags */
   --fresh:          #30c9a0;
@@ -74,6 +75,7 @@
   --nav-border:     rgba(38,45,56,0.9);
 
   --hero-overlay:   rgba(5,6,8,0.5);
+  --glass-tint: transparent;
   color-scheme: dark;
 }
 
@@ -95,6 +97,7 @@
   --primary-dark:   #9a5c0e;
   --primary-light:  #e09030;
   --primary-glow:   rgba(192,120,24,0.1);
+  --brand-rgb: 192 120 24;
 
   /* Fresh */
   --fresh:          #0fa882;
@@ -250,7 +253,7 @@ input, select, textarea { font-size: 16px; }
   font-size: 0.93rem;
   letter-spacing: 0.01em;
   background: linear-gradient(160deg, var(--primary-light) 0%, var(--primary) 60%, var(--primary-dark) 100%);
-  color: #fff;
+  color: var(--text-invert);
   border: none;
   box-shadow: var(--shadow-primary), inset 0 1px 0 rgba(255,255,255,0.15);
   transition: filter 0.18s, box-shadow 0.18s, transform 0.14s;
@@ -506,16 +509,117 @@ input, select, textarea { font-size: 16px; }
   z-index: 0;
   background-color: #0c0a08;
   background-image:
-    radial-gradient(circle at 82% 38%, rgba(240, 167, 66, 0.32) 0%, rgba(200, 120, 24, 0.14) 40%, transparent 68%),
+    radial-gradient(circle at 82% 38%, rgb(var(--brand-rgb) / 32%) 0%, rgb(var(--brand-rgb) / 14%) 40%, transparent 68%),
     radial-gradient(circle at 18% 28%, rgba(48, 201, 160, 0.24) 0%, rgba(16, 185, 129, 0.08) 42%, transparent 68%),
-    radial-gradient(circle at 50% 88%, rgba(217, 119, 6, 0.2) 0%, rgba(13, 15, 18, 0.6) 55%, transparent 80%),
+    radial-gradient(circle at 50% 88%, rgb(var(--brand-rgb) / 20%) 0%, rgba(13, 15, 18, 0.6) 55%, transparent 80%),
     linear-gradient(145deg, #18120d 0%, #101614 45%, #0d0f12 100%);
 }
+
+.restaurant-appearance[data-seasonal-template] .hero-bg {
+  background-image:
+    radial-gradient(circle at 84% 26%, rgb(var(--brand-rgb) / 35%), transparent 47%),
+    radial-gradient(circle at 12% 72%, rgb(var(--seasonal-secondary-rgb) / 22%), transparent 45%),
+    linear-gradient(145deg, var(--bg-base), var(--bg-surface));
+}
+.restaurant-appearance[data-seasonal-template] .site-header { border-bottom-color: rgb(var(--brand-rgb) / 42%); }
+.restaurant-appearance[data-seasonal-template] .site-footer-accent { background: linear-gradient(90deg, transparent, var(--primary), rgb(var(--seasonal-secondary-rgb)), transparent); }
+.seasonal-ribbon { display: inline-flex; align-items: center; gap: .6rem; padding: .45rem .8rem; border: 1px solid rgb(var(--brand-rgb) / 40%); border-radius: 999px; background: var(--primary-glow); color: var(--primary); font-size: .8rem; font-weight: 700; }
+.seasonal-ribbon span { font-size: 1.2rem; line-height: 1; }
+.restaurant-appearance[data-seasonal-template] .animate-bean-fall:nth-child(3n) { color: var(--primary-light); filter: drop-shadow(0 0 8px var(--primary-glow)); }
+.restaurant-appearance[data-seasonal-template="water_festival"] .animate-bean-fall:nth-child(3n) { color: #78d7f2; }
+.restaurant-appearance[data-seasonal-template="christmas"] {
+  --christmas-green: #16734d;
+  --christmas-gold: #9b6916;
+  --christmas-ice: #397b9e;
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] {
+  --christmas-green: #8bd7a9;
+  --christmas-gold: #f4ca78;
+  --christmas-ice: #cfebfa;
+}
+
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card {
+  border-color: rgb(var(--brand-rgb) / 28%);
+  background: linear-gradient(135deg, rgb(var(--brand-rgb) / 7%), transparent 68%), var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  isolation: isolate;
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--christmas-green), var(--primary), var(--christmas-gold));
+  opacity: .85;
+  animation: christmasCardGlow 5s ease-in-out infinite;
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 1.25rem;
+  border-radius: 14px;
+  color: #fff;
+  background: #16734d;
+  box-shadow: 0 8px 18px rgba(22, 115, 77, .18);
+  animation: christmasIconFloat 4.5s ease-in-out infinite;
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(2) .christmas-step-icon { background: #c73343; box-shadow: 0 8px 18px rgba(199, 51, 67, .18); animation-delay: -1.5s; }
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(3) .christmas-step-icon { background: #a97318; box-shadow: 0 8px 18px rgba(169, 115, 24, .18); animation-delay: -3s; }
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-watermark {
+  position: absolute;
+  right: -10px;
+  bottom: -14px;
+  width: 100px;
+  height: 100px;
+  color: var(--christmas-green);
+  opacity: .08;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(2) .christmas-step-watermark { color: var(--primary); }
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(3) .christmas-step-watermark { color: var(--christmas-gold); }
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-menu-card { border-color: rgb(var(--brand-rgb) / 25%); }
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-menu-icon {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(var(--brand-rgb) / 18%);
+  border-radius: 11px;
+  color: var(--primary);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+@keyframes christmasCardGlow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+@keyframes christmasIconFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card::before,
+  .restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-icon { animation: none; }
+}
+@keyframes seasonalSnow { 0%, 100% { transform: translateX(-9px) rotate(-20deg); } 50% { transform: translateX(13px) rotate(24deg); } }
+@keyframes seasonalFlower { 0%, 100% { transform: translateX(-8px) rotate(-16deg); } 50% { transform: translateX(15px) rotate(30deg); } }
+@keyframes seasonalLantern { 0%, 100% { transform: translateX(0) rotate(-8deg); } 50% { transform: translateX(8px) rotate(8deg); } }
+@keyframes seasonalStars { 0%, 100% { transform: scale(.8) rotate(-12deg); } 50% { transform: scale(1.12) rotate(14deg); } }
+@keyframes seasonalWaves { 0%, 100% { transform: translateX(-12px) translateY(0); } 50% { transform: translateX(12px) translateY(-6px); } }
+.restaurant-appearance[data-seasonal-template="christmas"] .seasonal-ornament { animation-name: seasonalSnow; }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .seasonal-ornament { animation-name: seasonalFlower; }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .seasonal-ornament { animation-name: seasonalLantern; }
+.restaurant-appearance[data-seasonal-template="new_year"] .seasonal-ornament { animation-name: seasonalStars; }
+.restaurant-appearance[data-seasonal-template="water_festival"] .seasonal-ornament { animation-name: seasonalWaves; }
+@media (prefers-reduced-motion: reduce) { .restaurant-appearance[data-seasonal-template] .seasonal-ornament { animation: none; } }
 
 [data-theme="light"] .hero-bg {
   background-color: #fff;
   background-image:
-    radial-gradient(circle at 81% 42%, rgba(240, 167, 66, 0.11) 0%, transparent 49%),
+    radial-gradient(circle at 81% 42%, rgb(var(--brand-rgb) / 11%) 0%, transparent 49%),
     radial-gradient(circle at 13% 38%, rgba(48, 201, 160, 0.08) 0%, transparent 47%),
     linear-gradient(145deg, #fff 0%, #fff 60%, #fafafa 100%);
 }
@@ -526,7 +630,7 @@ input, select, textarea { font-size: 16px; }
   position: absolute;
   inset: 0;
   opacity: 0.18;
-  background-image: radial-gradient(circle at 1px 1px, rgba(240, 167, 66, 0.7) 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, rgb(var(--brand-rgb) / 70%) 1px, transparent 0);
   background-size: 32px 32px;
   pointer-events: none;
 }
@@ -599,7 +703,7 @@ input, select, textarea { font-size: 16px; }
   transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
 }
 .hero-drink-button:hover { transform: translateY(-2px); }
-.hero-drink-button.is-active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.hero-drink-button.is-active { background: var(--primary); color: var(--text-invert); border-color: var(--primary); }
 .hero-drink-button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -749,6 +853,16 @@ input, select, textarea { font-size: 16px; }
   }
 }
 
+@keyframes christmasFall {
+  0% { transform: translateY(-80px) rotate(-12deg); opacity: 0; }
+  12%, 88% { opacity: .72; }
+  100% { transform: translateY(calc(100vh + 160px)) rotate(18deg); opacity: 0; }
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .christmas-particle { animation-name: christmasFall; }
+@media (max-width: 639px) {
+  .restaurant-appearance[data-seasonal-template="christmas"] .christmas-particle:nth-child(n+9) { display: none; }
+}
+
 .animate-bean-fall {
   animation-name: beanFall;
   animation-timing-function: linear;
@@ -768,6 +882,10 @@ input, select, textarea { font-size: 16px; }
   animation-name: beanSway;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-bean-fall, .animate-bean-sway { animation: none; }
+  .animate-bean-fall { opacity: 0 !important; }
 }
 
 .hero-cup {
@@ -793,7 +911,7 @@ input, select, textarea { font-size: 16px; }
 
 .dish-ph {
   background:
-    radial-gradient(circle at 28% 18%, rgba(240,167,66,0.22), transparent 46%),
+    radial-gradient(circle at 28% 18%, rgb(var(--brand-rgb) / 22%), transparent 46%),
     radial-gradient(circle at 78% 82%, rgba(48,201,160,0.08), transparent 42%),
     linear-gradient(165deg, var(--bg-elevated), var(--bg-card));
 }
@@ -817,7 +935,7 @@ input, select, textarea { font-size: 16px; }
   justify-content: center;
   font-weight: 800;
   font-size: 0.85rem;
-  color: #fff;
+  color: var(--text-invert);
   background: linear-gradient(160deg, var(--primary-light), var(--primary));
   box-shadow: var(--shadow-primary);
   margin-bottom: 0.9rem;
@@ -831,6 +949,112 @@ input, select, textarea { font-size: 16px; }
   border-bottom: 1px solid var(--bg-border);
   background: linear-gradient(145deg, #1c2030 0%, #10121a 58%, #0d0f12 100%);
 }
+
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .khmer-new-year-banner {
+  min-height: 250px;
+  display: grid;
+  place-items: center;
+  border-bottom: 3px solid #cba85f;
+  background: linear-gradient(115deg, #17362e, #17493d 52%, #17362e);
+}
+.khmer-new-year-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 78px, rgba(242, 212, 150, .045) 79px 80px);
+}
+.khmer-menu-season-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: 1rem;
+  padding: .4rem .8rem;
+  border: 1px solid rgba(244, 213, 151, .45);
+  border-radius: .6rem;
+  background: rgba(9, 32, 27, .35);
+  color: #f4d597;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+.khmer-banner-art {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: clamp(92px, 12vw, 185px);
+  height: clamp(92px, 12vw, 185px);
+  color: #e8c77e;
+  opacity: .26;
+  pointer-events: none;
+  animation: khmerFlowerDrift 7s ease-in-out infinite;
+}
+.khmer-banner-art-left { left: max(3%, calc((100vw - 1200px) / 2)); transform: translateY(-50%) rotate(-18deg); }
+.khmer-banner-art-right { right: max(3%, calc((100vw - 1200px) / 2)); transform: translateY(-50%) rotate(18deg); animation-delay: -3.5s; }
+.khmer-banner-sparkle { position: absolute; top: 0; right: -15%; width: 22%; height: 22%; color: #f4d597; }
+@keyframes khmerFlowerDrift {
+  0%, 100% { translate: 0 0; opacity: .22; }
+  50% { translate: 0 -8px; opacity: .34; }
+}
+.khmer-menu-wifi > div {
+  background: linear-gradient(90deg, rgb(var(--seasonal-secondary-rgb) / 9%), var(--bg-card));
+  box-shadow: inset 3px 0 var(--primary);
+}
+.khmer-menu-intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.75rem 0 1rem;
+  padding-bottom: .9rem;
+  border-bottom: 1px solid var(--bg-border);
+  color: var(--primary);
+}
+.khmer-menu-overline { margin-bottom: .25rem; color: var(--primary); font-size: .68rem; font-weight: 800; letter-spacing: .14em; }
+.khmer-menu-intro h2 { color: var(--text-primary); font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.25rem, 3vw, 1.7rem); font-weight: 700; }
+.khmer-menu-categories { padding-top: .25rem; }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .khmer-menu-product {
+  border-color: rgb(var(--seasonal-secondary-rgb) / 35%);
+  box-shadow: inset 0 3px var(--primary), var(--shadow-sm);
+}
+.khmer-menu-product-flower {
+  position: absolute;
+  right: .65rem;
+  bottom: .65rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgb(var(--seasonal-secondary-rgb) / 30%);
+  border-radius: .6rem;
+  background: var(--bg-card);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+.menu-empty-state {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  margin: 1rem 0 2rem;
+  overflow: hidden;
+  border: 1px solid var(--bg-border);
+  border-radius: .9rem;
+  background: var(--bg-card);
+  padding: 2rem;
+  text-align: center;
+}
+.menu-empty-state h3 { color: var(--text-primary); font-size: 1.15rem; font-weight: 700; }
+.menu-empty-state p { margin-top: .4rem; color: var(--text-secondary); font-size: .88rem; line-height: 1.6; }
+.khmer-menu-empty { border-color: rgb(var(--seasonal-secondary-rgb) / 35%); background: linear-gradient(135deg, rgb(var(--seasonal-secondary-rgb) / 10%), var(--bg-card) 70%); }
+.menu-empty-flower { position: absolute; right: -36px; bottom: -48px; width: 200px; height: 200px; color: var(--primary); opacity: .08; transform: rotate(-18deg); }
+@media (max-width: 639px) {
+  .khmer-banner-art { opacity: .12; }
+  .khmer-banner-art-left { left: -40px; }
+  .khmer-banner-art-right { right: -40px; }
+}
+@media (prefers-reduced-motion: reduce) { .khmer-banner-art { animation: none; } }
 
 .nav-link {
   padding: 0.5rem 0.8rem;
@@ -853,7 +1077,7 @@ input, select, textarea { font-size: 16px; }
   left: 0;
   right: 0;
   z-index: 50;
-  background: var(--nav-bg);
+  background: linear-gradient(var(--glass-tint), var(--glass-tint)), var(--nav-bg);
   border-bottom: 1px solid transparent;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -971,7 +1195,7 @@ input, select, textarea { font-size: 16px; }
   position: relative;
   z-index: 20;
   margin-top: auto;
-  background: var(--bg-surface);
+  background: linear-gradient(var(--glass-tint), var(--glass-tint)), var(--bg-surface);
   border-top: 1px solid var(--bg-border);
   overflow: hidden;
 }
@@ -1050,7 +1274,7 @@ input, select, textarea { font-size: 16px; }
   padding: 1rem 1.15rem;
   border-radius: 1rem;
   border: 1px solid var(--bg-border);
-  background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-card) 100%);
+  background: linear-gradient(var(--glass-tint), var(--glass-tint)), linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-card) 100%);
 }
 
 .footer-qr-mark {
@@ -1062,7 +1286,7 @@ input, select, textarea { font-size: 16px; }
   border-radius: 0.7rem;
   background: var(--primary-glow);
   color: var(--primary);
-  border: 1px solid rgba(240, 167, 66, 0.28);
+  border: 1px solid rgb(var(--brand-rgb) / 28%);
   flex-shrink: 0;
 }
 
@@ -1088,7 +1312,7 @@ input, select, textarea { font-size: 16px; }
    MOBILE BOTTOM NAVIGATION BAR
    ═══════════════════════════════════════════════════════════ */
 .mobile-bottom-nav {
-  background: var(--nav-bg);
+  background: linear-gradient(var(--glass-tint), var(--glass-tint)), var(--nav-bg);
   border-top: 1px solid var(--bg-border);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);

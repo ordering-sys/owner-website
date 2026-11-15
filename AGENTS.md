@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 This app serves restaurant-specific menus, table QR ordering, tracking, public shop details, and verified guest Wi-Fi. It runs on port 3003 locally. The general service and pricing website lives in ../public-website.
 
-- Root redirects to /order, preserving table and token parameters.
+- Root shows a scan prompt within the site layout until a table QR is present, then shows the animated restaurant home page; preserve table and token parameters in its navigation links.
 - Preserve tenant scoping: resolve the restaurant by the table number and secret token; never trust a restaurant ID from a URL as authorization.
 - Preserve location validation, cart storage, idempotent checkout, tracking authorization, and restaurant-specific Telegram notifications.
 - Keep service-role keys, private Wi-Fi details, and staff contacts off unauthenticated browser reads.

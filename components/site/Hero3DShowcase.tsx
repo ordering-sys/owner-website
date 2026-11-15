@@ -2,11 +2,10 @@
 
 import { useEffect, useState, useRef } from 'react'
 import Image from 'next/image'
-import { Star } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
 
 export function Hero3DShowcase() {
-  const { lang, theme } = useTheme()
+  const { theme } = useTheme()
   const isLight = theme === 'light'
   const cardRef = useRef<HTMLDivElement>(null)
 
@@ -62,8 +61,8 @@ export function Hero3DShowcase() {
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[440px] h-[340px] sm:h-[440px] rounded-full pointer-events-none filter blur-[80px] transition-all duration-700"
         style={{
           background: isLight
-            ? 'radial-gradient(circle, rgba(240,167,66,0.3) 0%, rgba(48,201,160,0.18) 50%, transparent 75%)'
-            : 'radial-gradient(circle, rgba(240,167,66,0.45) 0%, rgba(48,201,160,0.2) 50%, transparent 75%)',
+            ? 'radial-gradient(circle, rgb(var(--brand-rgb) / 30%) 0%, rgba(48,201,160,0.18) 50%, transparent 75%)'
+            : 'radial-gradient(circle, rgb(var(--brand-rgb) / 45%) 0%, rgba(48,201,160,0.2) 50%, transparent 75%)',
           opacity: isHovered ? 0.9 : 0.7,
           transform: `translate(-50%, -50%) scale(${isHovered ? 1.15 : 1})`,
         }}
@@ -85,8 +84,8 @@ export function Hero3DShowcase() {
           className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 w-[72%] h-12 rounded-[100%] filter blur-xl transition-all duration-500 pointer-events-none"
           style={{
             background: isLight
-              ? 'radial-gradient(ellipse, rgba(0,0,0,0.22) 0%, rgba(192,120,24,0.1) 45%, transparent 75%)'
-              : 'radial-gradient(ellipse, rgba(0,0,0,0.78) 0%, rgba(240,167,66,0.18) 45%, transparent 75%)',
+              ? 'radial-gradient(ellipse, rgba(0,0,0,0.22) 0%, rgb(var(--brand-rgb) / 10%) 45%, transparent 75%)'
+              : 'radial-gradient(ellipse, rgba(0,0,0,0.78) 0%, rgb(var(--brand-rgb) / 18%) 45%, transparent 75%)',
             transform: `translate(-50%, 0) scale(${isHovered ? 0.95 : 1})`,
           }}
           aria-hidden="true"
@@ -133,8 +132,8 @@ export function Hero3DShowcase() {
               className="absolute bottom-0 left-1/2 -translate-x-1/2 w-28 h-7 rounded-[100%] pointer-events-none filter blur-md animate-vapor-haze"
               style={{
                 background: isLight
-                  ? 'radial-gradient(ellipse at center, rgba(192, 120, 24, 0.28) 0%, rgba(240, 167, 66, 0.12) 50%, transparent 80%)'
-                  : 'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.35) 0%, rgba(240, 167, 66, 0.2) 50%, transparent 80%)',
+                  ? 'radial-gradient(ellipse at center, rgb(var(--brand-rgb) / 28%) 0%, rgb(var(--brand-rgb) / 12%) 50%, transparent 80%)'
+                  : 'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.35) 0%, rgb(var(--brand-rgb) / 20%) 50%, transparent 80%)',
               }}
             />
 
@@ -167,15 +166,15 @@ export function Hero3DShowcase() {
               />
               <defs>
                 <linearGradient id="smoothSteamGrad1" x1="0" y1="180" x2="0" y2="0" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#f0a742" stopOpacity="0.55" />
-                  <stop offset="25%" stopColor={isLight ? '#c07818' : '#ffffff'} stopOpacity="0.4" />
-                  <stop offset="70%" stopColor={isLight ? '#f0a742' : '#ffffff'} stopOpacity="0.2" />
+                  <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.55" />
+                  <stop offset="25%" stopColor={isLight ? 'var(--primary-dark)' : '#ffffff'} stopOpacity="0.4" />
+                  <stop offset="70%" stopColor={isLight ? 'var(--primary)' : '#ffffff'} stopOpacity="0.2" />
                   <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="smoothSteamGrad2" x1="0" y1="180" x2="0" y2="0" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor={isLight ? '#f0a742' : '#ffffff'} stopOpacity="0.65" />
-                  <stop offset="35%" stopColor="#f7c06a" stopOpacity="0.38" />
-                  <stop offset="80%" stopColor={isLight ? '#c07818' : '#ffffff'} stopOpacity="0.15" />
+                  <stop offset="0%" stopColor={isLight ? 'var(--primary)' : '#ffffff'} stopOpacity="0.65" />
+                  <stop offset="35%" stopColor="var(--primary-light)" stopOpacity="0.38" />
+                  <stop offset="80%" stopColor={isLight ? 'var(--primary-dark)' : '#ffffff'} stopOpacity="0.15" />
                   <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                 </linearGradient>
               </defs>
@@ -183,56 +182,7 @@ export function Hero3DShowcase() {
           </div>
         </div>
 
-        {/* ════════════════════════════════════════════════════════
-            THEME-RESPONSIVE FLOATING 3D GLASS BADGES
-            ════════════════════════════════════════════════════════ */}
-
-        {/* ── Badge 1: Top Right Rating & Craft Badge ── */}
-        <div
-          className="absolute -top-1 right-0 sm:-right-2 px-3.5 py-2.5 rounded-2xl border shadow-xl backdrop-blur-xl flex items-center gap-2.5 transition-all duration-300 hover:scale-105 z-20"
-          style={{
-            background: isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(20, 16, 12, 0.88)',
-            borderColor: isLight ? 'rgba(192, 120, 24, 0.35)' : 'rgba(240, 167, 66, 0.45)',
-            boxShadow: isLight
-              ? '0 12px 28px rgba(0,0,0,0.08), 0 2px 10px rgba(192,120,24,0.12)'
-              : '0 14px 30px rgba(0,0,0,0.65), 0 0 20px rgba(240,167,66,0.22)',
-            transform: `translateZ(55px) translateY(${isHovered ? '-4px' : '0px'})`,
-          }}
-        >
-          <div
-            className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{
-              background: 'linear-gradient(135deg, #f0a742, #c8831a)',
-              color: '#fff',
-              boxShadow: '0 4px 12px rgba(240,167,66,0.4)',
-            }}
-          >
-            <Star className="w-4 h-4 fill-white text-white" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1">
-              <span className="text-xs font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                4.9 / 5.0
-              </span>
-              <span className="text-[10px] text-amber-500">★ ★ ★ ★ ★</span>
-            </div>
-            <p className="text-[10px] font-semibold truncate max-w-[125px]" style={{ color: 'var(--text-secondary)' }}>
-              {lang === 'km' ? 'កាហ្វេជាប់ចិត្តលេខ ១' : 'Best Rated Specialty'}
-            </p>
-          </div>
-        </div>
-
-
-
       </div>
-      {/* <div className="relative z-20 flex justify-center gap-2 mt-3" role="group" aria-label="Choose coffee image">
-        <button type="button" onClick={() => setDrink('hot')} aria-pressed={drink === 'hot'} className={`hero-drink-button ${drink === 'hot' ? 'is-active' : ''}`}>
-          {lang === 'km' ? 'កាហ្វេក្តៅ' : 'Hot coffee'}
-        </button>
-        <button type="button" onClick={() => setDrink('iced')} aria-pressed={drink === 'iced'} className={`hero-drink-button ${drink === 'iced' ? 'is-active' : ''}`}>
-          {lang === 'km' ? 'កាហ្វេទឹកកក' : 'Iced coffee'}
-        </button>
-      </div> */}
     </div>
   )
 }

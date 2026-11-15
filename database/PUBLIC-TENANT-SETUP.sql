@@ -9,10 +9,13 @@ begin
   end if;
 end $$;
 alter table public.platform_restaurants add column if not exists public_description text;
+alter table public.platform_restaurants add column if not exists public_about_quote text;
 alter table public.platform_restaurants add column if not exists public_address text;
 alter table public.platform_restaurants add column if not exists public_phone text;
 alter table public.platform_restaurants add column if not exists public_email text;
 alter table public.platform_restaurants add column if not exists public_hours text;
+alter table public.platform_restaurants add column if not exists public_accent_color text;
+alter table public.platform_restaurants add column if not exists public_glass_color text;
 alter table public.platform_restaurants add column if not exists guest_wifi_ssid text;
 alter table public.platform_restaurants add column if not exists guest_wifi_password text;
 alter table public.platform_restaurants add column if not exists telegram_chat_id text;

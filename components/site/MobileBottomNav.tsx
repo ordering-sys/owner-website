@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { MapPin, UtensilsCrossed, Sparkles, PhoneCall } from 'lucide-react'
+import { Home, MapPin, UtensilsCrossed, Sparkles, PhoneCall } from 'lucide-react'
 import { t } from '@/lib/i18n'
 import { tableQs } from '@/lib/table-qs'
 import { useTheme } from '@/lib/theme-context'
@@ -15,6 +15,13 @@ function MobileBottomNavInner() {
   const qs = tableQs(searchParams.get('table'), searchParams.get('token'))
 
   const navItems = [
+    {
+      key: 'home' as const,
+      label: t('navHome', lang),
+      href: `/${qs}`,
+      icon: Home,
+      isActive: pathname === '/',
+    },
     {
       key: 'menu' as const,
       label: t('navMenu', lang),
@@ -50,7 +57,7 @@ function MobileBottomNavInner() {
       className="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 transition-transform duration-300"
       aria-label="Mobile Navigation Bar"
     >
-      <div className="mobile-bottom-nav-inner max-w-md mx-auto grid grid-cols-4 items-center justify-around px-1.5 py-1.5">
+      <div className="mobile-bottom-nav-inner max-w-md mx-auto grid grid-cols-5 items-center justify-around px-1.5 py-1.5">
         {navItems.map((item) => {
           const Icon = item.icon
           const active = item.isActive
@@ -83,7 +90,7 @@ function MobileBottomNavInner() {
                   active ? 'scale-110' : 'group-hover:scale-105 active:scale-95'
                 }`}
                 style={{
-                  background: active ? 'rgba(240, 167, 66, 0.16)' : 'transparent',
+                  background: active ? 'var(--primary-glow)' : 'transparent',
                   color: active ? 'var(--primary)' : 'var(--text-secondary)',
                 }}
               >

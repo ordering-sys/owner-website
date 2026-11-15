@@ -2,6 +2,9 @@
 
 import { useMemo } from 'react'
 import Image from 'next/image'
+import { useRestaurant } from '@/components/site/RestaurantProvider'
+import { SeasonalIcon } from '@/components/site/SeasonalIcon'
+import { ChristmasOrnament, christmasOrnaments } from '@/components/site/ChristmasOrnament'
 
 interface BeanParticle {
   id: number
@@ -17,6 +20,7 @@ interface BeanParticle {
 }
 
 export function CoffeeBeanRain() {
+  const { template } = useRestaurant()
   // Generate a rich array of falling 3D coffee bean particles with staggered negative delays
   // so particles are immediately visible raining down across the viewport on first render
   const beans: BeanParticle[] = useMemo(() => [
@@ -48,14 +52,17 @@ export function CoffeeBeanRain() {
       }}
       aria-hidden="true"
     >
-      {beans.map((bean) => (
-        <div
+      {beans.map((bean) => {
+        const christmasIcon = christmasOrnaments[(bean.id - 1) % christmasOrnaments.length]
+        const size = template === 'christmas' ? Math.round(bean.size * 1.25) + 8 : bean.size
+        return <div
           key={bean.id}
-          className="absolute -top-20 animate-bean-fall pointer-events-none"
+          className={`absolute -top-20 animate-bean-fall pointer-events-none ${template === 'christmas' ? 'christmas-particle' : ''}`}
+          data-christmas-icon={template === 'christmas' ? christmasIcon : undefined}
           style={{
             left: `${bean.left}%`,
-            width: `${bean.size}px`,
-            height: `${bean.size}px`,
+            width: `${size}px`,
+            height: `${size}px`,
             animationDuration: `${bean.duration}s`,
             animationDelay: `${bean.delay}s`,
             opacity: bean.opacity,
@@ -63,25 +70,25 @@ export function CoffeeBeanRain() {
           }}
         >
           <div
-            className="w-full h-full animate-bean-sway pointer-events-none"
-            style={{
-              animationDuration: `${bean.swayDuration}s`,
-            }}
+            className={`w-full h-full animate-bean-sway pointer-events-none ${template && (template === 'christmas' || bean.id % 3 === 0) ? 'seasonal-ornament' : ''}`}
+            style={{ animationDuration: `${bean.swayDuration}s` }}
           >
-            <Image
-              src="/images/coffee-bean-3d.png"
-              alt="Falling 3D coffee bean"
-              width={bean.size}
-              height={bean.size}
-              className="w-full h-full object-contain drop-shadow-md pointer-events-none"
-              style={{
-                transform: `rotate(${bean.rotation}deg)`,
-              }}
-              priority={bean.id <= 4}
-            />
+            {template === 'christmas'
+              ? <ChristmasOrnament name={christmasIcon} className="size-full drop-shadow-md" />
+              : template && bean.id % 3 === 0
+                ? <SeasonalIcon template={template} className="size-full drop-shadow-md" />
+                : <Image
+                  src="/images/coffee-bean-3d.png"
+                  alt=""
+                  width={bean.size}
+                  height={bean.size}
+                  className="w-full h-full object-contain drop-shadow-md pointer-events-none"
+                  style={{ transform: `rotate(${bean.rotation}deg)` }}
+                  priority={bean.id <= 4}
+                />}
           </div>
         </div>
-      ))}
+      })}
     </div>
   )
 }
