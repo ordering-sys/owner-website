@@ -1,0 +1,60 @@
+import type { ComponentType } from 'react'
+import type { Lang } from '@/lib/i18n'
+import type { SeasonalTemplateKey } from '@/lib/seasonal-template'
+import { christmasDecor } from '@/components/site/christmas/ChristmasDecor'
+
+/*
+ * One entry per fully designed seasonal template. Pages ask for the active template's
+ * decoration and render its pieces, so they never name a specific template:
+ *
+ *   const decor = seasonalDecorFor(template)
+ *   {decor && <decor.Hero />}
+ *
+ * Structural styling uses neutral classes (season-card, season-photo, season-label …) that
+ * each template styles in its own stylesheet, scoped to [data-seasonal-template="…"].
+ * Templates without an entry keep the generic look. All pieces are decorative (aria-hidden),
+ * except Greeting and FooterWish, which are short visible text.
+ */
+
+export type PageScene = 'about' | 'contact' | 'map'
+
+export type SeasonalDecor = {
+  /** Background scene behind the home hero. */
+  Hero: ComponentType
+  /** Small greeting ribbon above the hero heading. */
+  Greeting: ComponentType<{ lang: Lang; className?: string }>
+  /** Decoration along the top edge of a `relative` section. */
+  SectionTopper: ComponentType
+  /** Icon art for the three "how it works" cards. */
+  StepArt: ComponentType<{ index: number }>
+  /** Small accent hanging in the corner of a featured menu card. */
+  MenuTag: ComponentType<{ index?: number }>
+  /** Mark placed before a section label (inside `.season-label`). */
+  LabelMark: ComponentType
+  /** Short rule placed under a section heading. */
+  HeadingRule: ComponentType
+  /** Decoration around a framed photo (sibling of `.season-photo`, inside a `relative` wrapper). */
+  PhotoDecor: ComponentType
+  /** Pair of scenes beside an inner page title (inside `.season-page-head`). */
+  PageArt: ComponentType<{ scene: PageScene }>
+  /** Scene inside the dark menu banner (`.season-banner`). */
+  BannerArt: ComponentType
+  /** Scene along the top of the footer (`.season-footer`). */
+  FooterScene: ComponentType<{ className?: string }>
+  /** Seasonal wish in the footer's bottom row. */
+  FooterWish: ComponentType<{ lang: Lang }>
+  /** Decoration along the bottom edge of the site header. */
+  HeaderAccent: ComponentType
+  /** Small mark attached to the logo. */
+  LogoMark: ComponentType
+  /** Site-wide ambient layer (snow, confetti …), fixed behind content. */
+  Atmosphere: ComponentType
+}
+
+const registry: Partial<Record<SeasonalTemplateKey, SeasonalDecor>> = {
+  christmas: christmasDecor,
+}
+
+export function seasonalDecorFor(template: SeasonalTemplateKey | null | undefined): SeasonalDecor | null {
+  return template ? registry[template] ?? null : null
+}

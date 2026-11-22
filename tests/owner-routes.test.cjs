@@ -35,7 +35,7 @@ test('owner home remains accessible and carries QR credentials into its links', 
     '@/components/site/CoffeeBeanRain': { CoffeeBeanRain: 'CoffeeBeanRain' },
     '@/components/site/Hero3DShowcase': { Hero3DShowcase: 'Hero3DShowcase' },
     '@/components/site/SeasonalIcon': { SeasonalIcon: 'SeasonalIcon' },
-    '@/components/site/christmas/ChristmasDecor': { ChristmasGarland: 'ChristmasGarland', ChristmasGreeting: 'ChristmasGreeting', ChristmasHero: 'ChristmasHero', ChristmasMenuTag: 'ChristmasMenuTag', ChristmasStepArt: 'ChristmasStepArt', ChristmasCandyRule: 'ChristmasCandyRule', ChristmasHolly: 'ChristmasHolly', ChristmasPhotoDecor: 'ChristmasPhotoDecor' },
+    '@/components/site/seasonal/registry': { seasonalDecorFor: () => null },
     '@/components/site/TemplatePreviewContent': { TemplatePreviewContent: 'TemplatePreviewContent' },
     '@/components/site/MenuImage': { MenuImage: 'MenuImage' },
     '@/components/site/RestaurantProvider': { useRestaurant: () => ({ visit: { restaurant: { name: 'Test cafe', description: 'Hello' } }, table, token }) },
@@ -85,7 +85,7 @@ test('without a table QR, the site layout remains and Home shows its own scan pr
       '@/components/site/CoffeeBeanRain': { CoffeeBeanRain: () => { throw new Error('No animation before scan') } },
       '@/components/site/Hero3DShowcase': { Hero3DShowcase: () => { throw new Error('No animation before scan') } },
       '@/components/site/SeasonalIcon': { SeasonalIcon: () => null },
-      '@/components/site/christmas/ChristmasDecor': { ChristmasGarland: () => null, ChristmasGreeting: () => null, ChristmasHero: () => null, ChristmasMenuTag: () => null, ChristmasStepArt: () => null, ChristmasCandyRule: () => null, ChristmasHolly: () => null, ChristmasPhotoDecor: () => null },
+      '@/components/site/seasonal/registry': { seasonalDecorFor: () => null },
       '@/components/site/TemplatePreviewContent': { TemplatePreviewContent: () => null },
       '@/components/site/MenuImage': { MenuImage: () => { throw new Error('No menu before scan') } },
       '@/components/site/RestaurantProvider': { useRestaurant: () => ({ visit: null, table, token }) },
@@ -105,8 +105,8 @@ test('owner website always mounts restaurant verification and the shop layout', 
   const Layout = load('app/(site)/layout.tsx', {
     react: React,
     ...Object.fromEntries(['TableLocationGate', 'TableCartProvider', 'SiteFooter', 'SiteHeader', 'MobileBottomNav', 'RestaurantProvider'].map(name => [`@/components/site/${name}`, { [name]: name }])),
-    '@/components/site/christmas/Snowfall': { Snowfall: 'Snowfall' },
     '@/components/site/seasonal/TiltCards': { SeasonalTiltCards: 'SeasonalTiltCards' },
+    '@/components/site/seasonal/registry': { seasonalDecorFor: () => null },
     '@/components/site/seasonal/ScrollEffects': { SeasonalScrollEffects: 'SeasonalScrollEffects' },
   }).default
   const result = Layout({ children: 'Shop content' })
@@ -223,9 +223,9 @@ test('Christmas section decor and footer village are hidden, deterministic and s
 test('Christmas footer village has depth layers, lights and a sleigh, rendered deterministically', () => {
   const characters = load('components/site/christmas/Characters.tsx', { react: React })
   const { ChristmasVillage } = load('components/site/christmas/Village.tsx', { react: React, '@/components/site/christmas/Characters': characters })
-  const render = () => renderToStaticMarkup(React.createElement(ChristmasVillage, { className: 'xmas-footer-village' }))
+  const render = () => renderToStaticMarkup(React.createElement(ChristmasVillage, { className: 'season-footer-scene' }))
   const village = render()
-  assert.match(village, /^<svg viewBox="0 0 1800 160" preserveAspectRatio="xMidYMax slice" class="xmas-scene xmas-village xmas-footer-village" data-scroll-scene="" aria-hidden="true"/)
+  assert.match(village, /^<svg viewBox="0 0 1800 160" preserveAspectRatio="xMidYMax slice" class="xmas-scene xmas-village season-footer-scene" data-scroll-scene="" aria-hidden="true"/)
   for (const layer of ['sky', 'snowfall', 'far', 'mid', 'near']) assert.match(village, new RegExp(`<g class="xmas-village-${layer}">`), layer)
   assert(village.match(/class="xmas-village-window"/g).length >= 16, 'houses and lamps have windows that light up')
   assert.match(village, /class="xmas-village-sleigh"/)

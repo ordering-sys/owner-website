@@ -17,7 +17,7 @@ import { t } from '@/lib/i18n'
 import { GuestWifi } from '@/components/site/GuestWifi'
 import { SeasonalIcon } from '@/components/site/SeasonalIcon'
 import { seasonalTemplates } from '@/lib/seasonal-template'
-import { ChristmasBannerArt } from '@/components/site/christmas/ChristmasDecor'
+import { seasonalDecorFor } from '@/components/site/seasonal/registry'
 
 export default function OrderContent() {
   const searchParams = useSearchParams()
@@ -29,7 +29,8 @@ export default function OrderContent() {
 
   const { visit, template } = useRestaurant()
   const khmerNewYear = template === 'khmer_new_year'
-  const christmas = template === 'christmas'
+  const decor = seasonalDecorFor(template)
+  const themed = decor !== null
   const { items: menuItems, loading, error: menuError, reload: loadMenu } = useGuestMenu(table, token)
   const [selectedCategory,  setSelectedCategory]  = useState<string>('all')
   const [detailItem,        setDetailItem]        = useState<MenuItem | null>(null)
@@ -64,8 +65,8 @@ export default function OrderContent() {
   return (
     <div className={`pb-32 ${khmerNewYear ? 'khmer-new-year-menu' : ''}`}>
       {/* ── Page hero banner ── */}
-      <div className={`page-banner ${khmerNewYear ? 'khmer-new-year-banner' : ''} ${christmas ? 'xmas-menu-banner' : ''}`}>
-        {christmas && <ChristmasBannerArt />}
+      <div className={`page-banner ${khmerNewYear ? 'khmer-new-year-banner' : ''} ${themed ? 'season-banner' : ''}`}>
+        {decor && <decor.BannerArt />}
         <div className="hero-grain" aria-hidden="true" />
         {khmerNewYear && <>
           <div className="khmer-banner-art khmer-banner-art-left" aria-hidden="true"><Flower2 className="size-full" strokeWidth={1} /><Sparkles className="khmer-banner-sparkle" strokeWidth={1.5} /></div>
@@ -106,9 +107,9 @@ export default function OrderContent() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(cat)}
-                className={`flex-shrink-0 min-h-11 px-5 py-2 rounded-full text-sm font-semibold transition-all ${christmas ? `xmas-category${active ? ' is-active' : ''}` : ''}`}
+                className={`flex-shrink-0 min-h-11 px-5 py-2 rounded-full text-sm font-semibold transition-all ${themed ? `season-category${active ? ' is-active' : ''}` : ''}`}
                 style={
-                  christmas ? undefined : active
+                  themed ? undefined : active
                     ? { background: 'var(--primary)', color: 'var(--text-invert)', boxShadow: 'var(--shadow-primary)' }
                     : { background: 'var(--bg-surface)', border: '1px solid var(--bg-border)', color: 'var(--text-secondary)' }
                 }
@@ -134,10 +135,10 @@ export default function OrderContent() {
                 key={item.id}
                 className="hover-3d group w-full h-full cursor-pointer"
                 onClick={() => setDetailItem(item)}
-                data-reveal={christmas ? '' : undefined}
-                style={christmas ? { '--reveal-i': index % 4 } as CSSProperties : undefined}
+                data-reveal={themed ? '' : undefined}
+                style={themed ? { '--reveal-i': index % 4 } as CSSProperties : undefined}
               >
-                <article className={`card flex flex-col h-full overflow-hidden ${khmerNewYear ? 'khmer-menu-product' : ''} ${christmas ? 'christmas-menu-card relative' : ''}`} style={{ zIndex: 2, pointerEvents: 'none' }}>
+                <article className={`card flex flex-col h-full overflow-hidden ${khmerNewYear ? 'khmer-menu-product' : ''} ${themed ? 'season-menu-card relative' : ''}`} style={{ zIndex: 2, pointerEvents: 'none' }}>
                   {/* ── Image — tap opens detail ── */}
                   <div
                     className="relative w-full overflow-hidden flex-shrink-0"

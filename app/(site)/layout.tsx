@@ -8,16 +8,17 @@ import { SiteHeader } from '@/components/site/SiteHeader'
 import { MobileBottomNav } from '@/components/site/MobileBottomNav'
 import { RestaurantProvider } from '@/components/site/RestaurantProvider'
 import { useRestaurant } from '@/components/site/RestaurantProvider'
-import { Snowfall } from '@/components/site/christmas/Snowfall'
 import { SeasonalTiltCards } from '@/components/site/seasonal/TiltCards'
 import { SeasonalScrollEffects } from '@/components/site/seasonal/ScrollEffects'
+import { seasonalDecorFor } from '@/components/site/seasonal/registry'
 
-/** Shared motion (tilt, scroll reveal, scroll scenes) for any seasonal template, plus each template's own atmosphere. */
+/** Shared motion (tilt, scroll reveal, scroll scenes) for any seasonal template, plus a designed template's own atmosphere. */
 function SeasonalAtmosphere() {
   const { template } = useRestaurant()
   if (!template) return null
+  const decor = seasonalDecorFor(template)
   return <>
-    {template === 'christmas' && <Snowfall />}
+    {decor && <decor.Atmosphere />}
     <SeasonalTiltCards />
     <SeasonalScrollEffects />
   </>

@@ -4,6 +4,10 @@ import { ChristmasCandle, ChristmasGift, ChristmasLights, ChristmasSnowDrift, Ch
 import { CocoaMug, GingerbreadHouse, GingerbreadMan, RobinSignpost, SnowyMailbox, SwingingLantern, TwinkleTree, WingedLetter } from '@/components/site/christmas/PageScenes'
 import { ChristmasHeroScene } from '@/components/site/christmas/ChristmasHeroScene'
 import { HangingOrb } from '@/components/site/christmas/Ornaments3D'
+import { ChristmasCandyRule, ChristmasHolly, ChristmasPhotoDecor } from '@/components/site/christmas/SectionDecor'
+import { ChristmasVillage } from '@/components/site/christmas/Village'
+import { Snowfall } from '@/components/site/christmas/Snowfall'
+import type { PageScene, SeasonalDecor } from '@/components/site/seasonal/registry'
 
 /* Page-level Christmas decorations shared by the live home page and the admin preview. */
 
@@ -40,7 +44,6 @@ export function ChristmasMenuTag({ index = 0 }: { index?: number }) {
 }
 
 
-export type ChristmasPageScene = 'about' | 'contact' | 'map'
 
 /* Each page gets its own pair, so no two pages repeat the same characters.
    `ratio` is the artwork's viewBox width / height, used to size the wrapper. */
@@ -53,9 +56,9 @@ const pageScenes = {
 /**
  * Two small scenes flanking a centred page title.
  * Phones: a small pair in the flow above the title. md+: absolutely placed at the
- * sides of the header, which reserves side padding through `.xmas-page-head`.
+ * sides of the header, which reserves side padding through `.season-page-head`.
  */
-export function ChristmasPageArt({ scene }: { scene: ChristmasPageScene }) {
+export function ChristmasPageArt({ scene }: { scene: PageScene }) {
   const { left: Left, leftRatio, right: Right, rightRatio } = pageScenes[scene]
   return <div className={`xmas-page-art is-${scene}`} aria-hidden="true">
     <span className="xmas-page-figure is-left" style={{ aspectRatio: leftRatio }}><Left className="size-full" /></span>
@@ -74,4 +77,37 @@ export function ChristmasBannerArt() {
   </div>
 }
 
-export { ChristmasCandyRule, ChristmasHolly, ChristmasPhotoDecor } from '@/components/site/christmas/SectionDecor'
+export { ChristmasCandyRule, ChristmasHolly, ChristmasPhotoDecor }
+
+/** String of lights along the bottom edge of the site header. */
+export function ChristmasHeaderLights() {
+  return <ChristmasLights className="xmas-header-lights" />
+}
+
+/** Glass bauble hanging from the logo's corner. */
+export function ChristmasLogoBauble() {
+  return <span className="xmas-logo-bauble" aria-hidden="true"><HangingOrb color="berry" size="15px" length="3px" /></span>
+}
+
+export function ChristmasFooterWish({ lang }: { lang: Lang }) {
+  return <span className="xmas-footer-wish"><ChristmasHolly />{t('xmasFooterWish', lang)}</span>
+}
+
+/** Everything the Christmas template adds to the site, for components/site/seasonal/registry.ts. */
+export const christmasDecor: SeasonalDecor = {
+  Hero: ChristmasHero,
+  Greeting: ChristmasGreeting,
+  SectionTopper: ChristmasGarland,
+  StepArt: ChristmasStepArt,
+  MenuTag: ChristmasMenuTag,
+  LabelMark: ChristmasHolly,
+  HeadingRule: ChristmasCandyRule,
+  PhotoDecor: ChristmasPhotoDecor,
+  PageArt: ChristmasPageArt,
+  BannerArt: ChristmasBannerArt,
+  FooterScene: ChristmasVillage,
+  FooterWish: ChristmasFooterWish,
+  HeaderAccent: ChristmasHeaderLights,
+  LogoMark: ChristmasLogoBauble,
+  Atmosphere: Snowfall,
+}
