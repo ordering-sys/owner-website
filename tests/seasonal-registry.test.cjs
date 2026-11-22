@@ -28,7 +28,7 @@ function load(file) {
 
 const { seasonalDecorFor } = load(path.join(root, 'components/site/seasonal/registry.ts'))
 const PIECES = ['Hero', 'Greeting', 'SectionTopper', 'StepArt', 'MenuTag', 'LabelMark', 'HeadingRule', 'PhotoDecor', 'PageArt', 'BannerArt', 'FooterScene', 'FooterWish', 'HeaderAccent', 'LogoMark', 'Atmosphere']
-const DESIGNED = ['christmas']
+const DESIGNED = ['christmas', 'new_year']
 
 test('templates without a design keep the generic look', () => {
   assert.equal(seasonalDecorFor(null), null)

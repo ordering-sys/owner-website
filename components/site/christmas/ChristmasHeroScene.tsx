@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { ChristmasSnowDrift } from '@/components/site/christmas/ChristmasArt'
 import { PineBough } from '@/components/site/christmas/PineBough'
 import { ChristmasSleigh, ChristmasSnowman } from '@/components/site/christmas/Characters'
 import { Gift3D, HangingOrb, HangingStar3D, Sparkle, type OrbColor } from '@/components/site/christmas/Ornaments3D'
-import { useFinePointerMotion } from '@/components/site/seasonal/useFinePointerMotion'
+import { useHeroSceneMotion } from '@/components/site/seasonal/useHeroSceneMotion'
 
 /*
  * Hero decoration: a full pine bough in the top-right corner with glass baubles and a 3D star,
@@ -33,42 +33,8 @@ const layerDepth = (depth: number) => ({ '--depth': depth }) as CSSProperties
 
 export function ChristmasHeroScene() {
   const sceneRef = useRef<HTMLDivElement>(null)
-  const parallax = useFinePointerMotion()
-
-  // Stop every animation in the scene while the hero is off screen.
-  useEffect(() => {
-    const scene = sceneRef.current
-    if (!scene || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(([entry]) => scene.toggleAttribute('data-paused', !entry.isIntersecting))
-    observer.observe(scene)
-    return () => observer.disconnect()
-  }, [])
-
-  // Mouse parallax: write two CSS variables once per frame; CSS moves the layers.
-  useEffect(() => {
-    const scene = sceneRef.current
-    if (!scene || !parallax) return
-    let frame = 0
-    let x = 0
-    let y = 0
-    const onPointerMove = (event: PointerEvent) => {
-      x = (event.clientX / window.innerWidth) * 2 - 1
-      y = (event.clientY / window.innerHeight) * 2 - 1
-      if (frame) return
-      frame = requestAnimationFrame(() => {
-        frame = 0
-        scene.style.setProperty('--mx', x.toFixed(3))
-        scene.style.setProperty('--my', y.toFixed(3))
-      })
-    }
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
-    return () => {
-      window.removeEventListener('pointermove', onPointerMove)
-      cancelAnimationFrame(frame)
-      scene.style.removeProperty('--mx')
-      scene.style.removeProperty('--my')
-    }
-  }, [parallax])
+  // Pauses the scene off screen and drives the mouse parallax (--mx / --my).
+  useHeroSceneMotion(sceneRef)
 
   return <div ref={sceneRef} className="xmas-hero" aria-hidden="true">
     <div className="xmas-sky"><span className="xmas-sleigh-path"><span className="xmas-sleigh-bob"><ChristmasSleigh className="size-full" /></span></span></div>

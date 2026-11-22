@@ -1,0 +1,501 @@
+/* ═══════════════════════════════════════════════════════════
+   NEW YEAR seasonal template — "Midnight Gold"
+   Markup: components/site/new-year/*. Only active under
+   .restaurant-appearance[data-seasonal-template="new_year"].
+   Shared motion (tilt, reveal, scroll scenes, page-scene layout): app/seasonal.css.
+
+   Contrast (WCAG AA): light gold ink #8a6416 5.2:1 on cream; white on the violet
+   button 4.6–5.9:1; outline violet #4f44c0 6.9:1; dark gold #f4d58d 11.5:1 and
+   violet #b3acf5 7.9:1 on night cards. --ny-gold is decoration only, never text.
+
+   Motion rules: transform/opacity only for anything that loops; every loop is 3s or
+   slower except tiny sparkler flicker; prefers-reduced-motion turns it all off.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Tokens ─────────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="new_year"] {
+  --ny-gold: #e0b04f;
+  --ny-gold-light: #f7dc93;
+  --ny-ink: #8a6416;
+  --ny-violet: #4f44c0;
+  --ny-rose: #d6466f;
+  --ny-teal: #2f9fb0;
+  --ny-card: #fffaf0;
+  --ny-card-2: #f6f2ff;
+  --ny-card-edge: rgb(224 176 79 / 38%);
+  --ny-speck: rgb(224 176 79 / 45%);
+  --ny-section-a: #fffaf0;
+  --ny-section-b: #f5f1ff;
+  --ny-shadow: 0 1px 2px rgb(79 68 192 / 7%), 0 8px 20px rgb(79 68 192 / 8%), 0 18px 36px -20px rgb(224 176 79 / 30%);
+  --ny-shadow-hover: 0 2px 4px rgb(79 68 192 / 10%), 0 16px 32px rgb(79 68 192 / 14%), 0 28px 48px -22px rgb(224 176 79 / 40%);
+  --ny-city-far: #cfcbf0;
+  --ny-city-near: #9a95d6;
+  --ny-wheel: #6a5fd0;
+  --ny-river: #ece7fd;
+  --ny-hero-skyline: rgb(79 68 192 / 8%);
+  --ny-hero-skyline-front: rgb(79 68 192 / 14%);
+  --seasonal-glare: rgb(255 255 255 / 40%);
+  --seasonal-shadow-hover: var(--ny-shadow-hover);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="new_year"] {
+  --ny-gold: #f2c662;
+  --ny-gold-light: #f7dc93;
+  --ny-ink: #f4d58d;
+  --ny-violet: #b3acf5;
+  --ny-rose: #f07a9c;
+  --ny-teal: #6fd3e0;
+  --ny-card: #161c42;
+  --ny-card-2: #11173a;
+  --ny-card-edge: rgb(244 213 141 / 26%);
+  --ny-speck: rgb(244 213 141 / 18%);
+  --ny-section-a: #0d1230;
+  --ny-section-b: #121840;
+  --ny-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px rgb(0 0 0 / 35%);
+  --ny-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(244 213 141 / 22%);
+  --ny-city-far: #1d2452;
+  --ny-city-near: #283170;
+  --ny-wheel: #f4d58d;
+  --ny-river: #0c1131;
+  --ny-hero-skyline: rgb(179 172 245 / 9%);
+  --ny-hero-skyline-front: rgb(10 14 40 / 55%);
+  --seasonal-glare: rgb(255 255 255 / 10%);
+}
+
+/* ── Hero background, buttons, nav ──────────────────────── */
+.restaurant-appearance[data-seasonal-template="new_year"] .hero-bg {
+  background-color: #fffaf0;
+  background-image:
+    radial-gradient(ellipse 45% 55% at 74% 40%, rgb(224 176 79 / 26%), transparent 70%),
+    radial-gradient(ellipse 40% 45% at 6% 92%, rgb(125 115 216 / 16%), transparent 70%),
+    radial-gradient(ellipse 30% 35% at 100% 0%, rgb(214 70 111 / 12%), transparent 70%),
+    linear-gradient(180deg, #f4f0ff 0%, #fffaf0 55%, #fff4e2 100%);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="new_year"] .hero-bg {
+  background-color: #0b1030;
+  background-image:
+    radial-gradient(ellipse 45% 55% at 74% 40%, rgb(242 198 98 / 14%), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 8% 90%, rgb(125 115 216 / 22%), transparent 70%),
+    radial-gradient(ellipse 35% 40% at 100% 0%, rgb(240 122 156 / 14%), transparent 70%),
+    linear-gradient(170deg, #141a46 0%, #0b1030 55%, #090c22 100%);
+}
+.restaurant-appearance[data-seasonal-template="new_year"] .hero-bg::before { background-image: radial-gradient(circle at 1px 1px, rgb(224 176 79 / 75%) 1px, transparent 0); }
+
+.restaurant-appearance[data-seasonal-template="new_year"] .btn-primary:not(:disabled) {
+  background: linear-gradient(165deg, #6c61e0 0%, #5b4fd6 55%, #4338b0 100%);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(67 56 176 / 60%), inset 0 0 0 1px rgb(247 220 147 / 45%), inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+.restaurant-appearance[data-seasonal-template="new_year"] .btn-primary:not(:disabled):hover { box-shadow: 0 10px 26px -8px rgb(67 56 176 / 70%), inset 0 0 0 1px rgb(247 220 147 / 75%), inset 0 1px 0 rgb(255 255 255 / 28%); }
+.restaurant-appearance[data-seasonal-template="new_year"] .btn-outline { background: rgb(255 255 255 / 72%); color: var(--ny-violet); border-color: rgb(79 68 192 / 55%); }
+.restaurant-appearance[data-seasonal-template="new_year"] .btn-outline:hover { background: #f1eeff; border-color: var(--ny-violet); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="new_year"] .btn-outline { background: rgb(22 28 66 / 60%); color: #f4efe6; border-color: rgb(244 213 141 / 55%); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="new_year"] .btn-outline:hover { background: rgb(244 213 141 / 12%); border-color: var(--ny-gold); }
+.restaurant-appearance[data-seasonal-template="new_year"] .nav-link.is-active { background: rgb(125 115 216 / 12%); box-shadow: inset 0 -2px 0 var(--ny-gold); }
+
+/* ── Cards: champagne paper (light) / midnight glass (dark), gold hairline ── */
+.restaurant-appearance[data-seasonal-template="new_year"] :is(.season-step-card, .season-menu-card, .season-card) {
+  border-color: var(--ny-card-edge);
+  background:
+    radial-gradient(circle at 20% 30%, var(--ny-speck) 0 .8px, transparent 1.4px) 0 0 / 38px 38px,
+    radial-gradient(circle at 70% 75%, var(--ny-speck) 0 1px, transparent 1.6px) 0 0 / 56px 56px,
+    linear-gradient(165deg, var(--ny-card), var(--ny-card-2));
+  box-shadow: var(--ny-shadow);
+  isolation: isolate;
+}
+.restaurant-appearance[data-seasonal-template="new_year"] .season-step-card { z-index: 2; }
+.restaurant-appearance[data-seasonal-template="new_year"] :is(.season-step-card, .season-menu-card, .season-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ny-gold) 18%, #fff3c4 50%, var(--ny-gold) 82%, transparent);
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="new_year"] .season-step-row { position: relative; overflow: hidden; }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-step-row > span:first-child { color: var(--ny-violet); }
+
+/* Icon chips: violet / gold / rose by card or row. */
+.restaurant-appearance[data-seasonal-template="new_year"] .season-chip { color: var(--ny-violet); background: rgb(125 115 216 / 12%); box-shadow: inset 0 0 0 1px rgb(125 115 216 / 26%); }
+.restaurant-appearance[data-seasonal-template="new_year"] :is(article.season-card:nth-child(3n + 2) .season-chip, div:nth-child(3n + 2) > .season-chip) { color: var(--ny-ink); background: rgb(224 176 79 / 14%); box-shadow: inset 0 0 0 1px rgb(224 176 79 / 30%); }
+.restaurant-appearance[data-seasonal-template="new_year"] :is(article.season-card:nth-child(3n) .season-chip, div:nth-child(3n) > .season-chip) { color: var(--ny-rose); background: rgb(214 70 111 / 10%); box-shadow: inset 0 0 0 1px rgb(214 70 111 / 24%); }
+
+/* About quote: midnight panel with gold quotation marks and starlight. */
+.restaurant-appearance[data-seasonal-template="new_year"] .season-quote {
+  border-color: rgb(244 213 141 / 30%) !important;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 55%) 0 1px, transparent 1.6px) 0 0 / 46px 46px,
+    radial-gradient(circle, rgb(244 213 141 / 50%) 0 1px, transparent 1.6px) 23px 23px / 70px 70px,
+    radial-gradient(ellipse at 50% 110%, rgb(125 115 216 / 40%), transparent 60%),
+    linear-gradient(160deg, #1d2560, #121840 60%, #0b1030) !important;
+  box-shadow: var(--ny-shadow);
+}
+.restaurant-appearance[data-seasonal-template="new_year"] .season-quote > [aria-hidden="true"] { display: none; }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-quote::before,
+.restaurant-appearance[data-seasonal-template="new_year"] .season-quote::after {
+  position: absolute;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 7rem;
+  line-height: 1;
+  color: #f4d58d;
+  opacity: .4;
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="new_year"] .season-quote::before { content: '\201C'; top: .4rem; left: 1.2rem; }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-quote::after { content: '\201D'; bottom: -2.6rem; right: 1.4rem; }
+
+/* Menu categories: champagne pills; the selected one is violet with a gold edge. */
+.restaurant-appearance[data-seasonal-template="new_year"] .season-category { color: var(--text-secondary); background: var(--ny-card); border: 1px solid var(--ny-card-edge); box-shadow: 0 1px 2px rgb(79 68 192 / 8%); }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-category:hover { color: var(--text-primary); border-color: var(--ny-gold); }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-category.is-active {
+  color: #fff;
+  background: linear-gradient(165deg, #6c61e0, #5b4fd6 55%, #4338b0);
+  border-color: transparent;
+  box-shadow: 0 6px 16px -6px rgb(67 56 176 / 60%), inset 0 0 0 1px rgb(247 220 147 / 55%);
+}
+
+/* ── Greeting ribbon with live countdown ────────────────── */
+.restaurant-appearance[data-seasonal-template="new_year"] .ny-ribbon {
+  position: relative;
+  flex-wrap: wrap;
+  overflow: hidden;
+  color: var(--ny-violet);
+  border-color: var(--ny-card-edge);
+  background: linear-gradient(90deg, rgb(125 115 216 / 10%), rgb(224 176 79 / 14%));
+  box-shadow: var(--ny-shadow);
+}
+.restaurant-appearance[data-seasonal-template="new_year"] .ny-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 45%) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: nySheen 6s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+.ny-ribbon-sparkle { color: var(--ny-gold); animation: nySpin 10s linear infinite; }
+.ny-countdown {
+  padding: .1rem .55rem;
+  border-radius: 999px;
+  color: #fff;
+  background: #4f44c0;
+  font-variant-numeric: tabular-nums;
+  font-size: .78rem;
+  letter-spacing: .01em;
+}
+.ny-countdown small { margin-left: 1px; font-size: .68em; opacity: .85; }
+
+/* ── Hero scene ─────────────────────────────────────────── */
+.ny-hero { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.ny-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -1px), 0);
+  transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+}
+.ny-hero[data-paused] * { animation-play-state: paused !important; }
+.ny-hero-sparkle {
+  position: absolute;
+  width: 12px;
+  aspect-ratio: 1;
+  color: var(--ny-gold);
+  opacity: 0;
+  animation: nyTwinkle var(--twinkle, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+.ny-hero-balloons .ny-year-balloons { position: absolute; top: 2%; right: 1%; width: clamp(150px, 24vw, 310px); height: auto; overflow: visible; filter: drop-shadow(0 10px 14px rgb(154 107 23 / 30%)); }
+.ny-hero-city {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(56px, 7vw, 96px);
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
+  mask-image: linear-gradient(to top, #000 55%, transparent);
+}
+.ny-hero-window { animation: nyTwinkleSoft 4s ease-in-out infinite; }
+@media (max-width: 767px) {
+  /* Phones: only the two highest fireworks, small and soft, so the heading stays clear. */
+  .ny-hero-sky .ny-firework:is(:nth-child(2), :nth-child(4), :nth-child(5)) { display: none; }
+  .ny-hero-sky .ny-firework { top: 1.5% !important; width: 80px; opacity: .6; } /* overrides the inline desktop position */
+  .ny-hero-balloons { display: none; } /* the countdown ribbon already shows the year; no room for both */
+  .ny-hero-sparkle:nth-of-type(n+4) { display: none; }
+}
+
+/* Year balloons: chunky foil digits bobbing on strings. */
+.ny-balloon-digit { font: 900 64px/1 'Playfair Display', Georgia, serif; }
+.ny-balloon-shine { font: 900 64px/1 'Playfair Display', Georgia, serif; mix-blend-mode: soft-light; }
+.ny-balloon { transform-box: fill-box; transform-origin: 50% 100%; animation: nyBob 4.2s ease-in-out infinite alternate; }
+
+/* ── Fireworks (Firework in NewYearArt.tsx) ──────────────
+   One cycle (--dur): a trail rises (0–24%), then two rings burst and fall away. */
+.ny-firework { position: absolute; width: calc(150px * var(--size, 1)); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.ny-firework-trail {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 140%;
+  margin-left: -1px;
+  border-radius: 2px;
+  opacity: 0;
+  transform-origin: 50% 0;
+  animation: nyTrail var(--dur, 5.5s) ease-out var(--delay, 0s) infinite;
+}
+.ny-firework-burst { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; filter: drop-shadow(0 0 6px rgb(255 230 170 / 55%)); animation: nyBurst var(--dur, 5.5s) ease-out var(--delay, 0s) infinite; }
+.ny-firework-ring.is-inner { transform-box: fill-box; transform-origin: 50% 50%; animation: nySpin 6s linear infinite; }
+
+/* ── Confetti (Confetti.tsx) ────────────────────────────── */
+.ny-confetti { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.ny-confetti-piece { position: absolute; top: -24px; opacity: .9; will-change: transform; animation: nyFall var(--fall) linear var(--delay) infinite; }
+.ny-confetti-paper {
+  display: block;
+  width: 9px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: var(--colour);
+  animation: nyTumble var(--spin) linear infinite;
+}
+.ny-confetti-piece.is-strip .ny-confetti-paper { width: 4px; height: 14px; }
+.ny-confetti-piece.is-dot .ny-confetti-paper { width: 7px; height: 7px; border-radius: 50%; }
+@media (max-width: 639px) { .ny-confetti-piece:nth-child(n+14) { display: none; } }
+
+/* ── Small decorations ──────────────────────────────────── */
+.ny-section-bunting { position: absolute; top: -1px; left: 0; right: 0; z-index: 2; width: 100%; height: 30px; pointer-events: none; }
+.ny-flag { transform-box: fill-box; transform-origin: 50% 0; animation: nyFlag 3.4s ease-in-out infinite alternate; }
+.ny-header-beads { position: absolute; left: 0; right: 0; bottom: -10px; width: 100%; height: 14px; pointer-events: none; }
+.ny-bead { animation: nyTwinkleSoft 3.2s ease-in-out infinite; }
+.ny-label-mark { width: 14px; height: 14px; flex-shrink: 0; color: var(--ny-gold); animation: nySpin 12s linear infinite; }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
+.ny-gold-rule { position: relative; display: block; width: 96px; height: 5px; overflow: hidden; border-radius: 999px; background: linear-gradient(90deg, #9a6b17, #f7dc93 50%, #9a6b17); box-shadow: 0 1px 3px rgb(154 107 23 / 30%); }
+.ny-gold-rule::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 85%) 50%, transparent 70%); transform: translateX(-120%); animation: nySheen 4.5s ease-in-out infinite; }
+
+/* Logo party hat. */
+.ny-logo-hat { position: absolute; top: -13px; right: -7px; width: 18px; pointer-events: none; transform: rotate(16deg); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); }
+.ny-logo-hat svg { display: block; width: 100%; height: auto; transform-origin: 50% 100%; animation: nyHatBob 4s ease-in-out infinite; }
+
+/* Mirror ball on menu cards. */
+.ny-menu-tag { position: absolute; top: 0; right: 28px; z-index: 4; pointer-events: none; }
+.ny-discoball {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  width: var(--size);
+  margin-left: calc(var(--size) / -2);
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: nyPendulum 4.6s ease-in-out infinite alternate;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 25%));
+}
+.ny-discoball-thread { width: 1.5px; height: var(--len); background: var(--ny-gold); }
+.ny-discoball-ball {
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0 6%, #dfe3ee 20%, #8f97ad 70%, #4a5066 100%);
+  box-shadow: inset -2px -3px 5px rgb(0 0 0 / 30%);
+}
+.ny-discoball-facets {
+  position: absolute;
+  inset: 0 -100% 0 0;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0) 0 70%, rgb(255 255 255 / 70%) 70% 76%, rgb(255 255 255 / 0) 76%) 0 0 / 6px 6px,
+    linear-gradient(0deg, rgb(0 0 0 / 18%) 0 1px, transparent 1px) 0 0 / 6px 6px,
+    linear-gradient(90deg, rgb(0 0 0 / 18%) 0 1px, transparent 1px) 0 0 / 6px 6px;
+  mix-blend-mode: overlay;
+  animation: nyFacets 5s linear infinite;
+}
+
+/* Steps: glass badge + watermark. */
+.ny-step-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--ny-card-edge);
+  border-radius: 16px;
+  color: var(--ny-violet);
+  background: rgb(255 255 255 / 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), var(--ny-shadow);
+}
+[data-theme="dark"] .ny-step-badge { background: rgb(255 255 255 / 6%); }
+.ny-step-badge::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 50%) 50%, transparent 65%); transform: translateX(-120%); animation: nySheen 7s ease-in-out infinite; }
+.ny-step-badge-art { display: grid; place-items: center; animation: nyFloat 6s ease-in-out infinite; }
+.ny-step-watermark { position: absolute; right: -14px; bottom: -18px; z-index: 0; width: 120px; height: 120px; color: var(--ny-violet); opacity: .08; transform: rotate(-10deg); pointer-events: none; }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-step-card:nth-child(2) :is(.ny-step-badge, .ny-step-watermark) { color: var(--ny-ink); }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-step-card:nth-child(3) :is(.ny-step-badge, .ny-step-watermark) { color: var(--ny-rose); }
+
+/* Sections. */
+.restaurant-appearance[data-seasonal-template="new_year"] .season-steps {
+  background:
+    radial-gradient(ellipse 40% 60% at 0% 100%, rgb(125 115 216 / 10%), transparent 70%),
+    radial-gradient(ellipse 35% 50% at 100% 0%, rgb(224 176 79 / 12%), transparent 70%),
+    linear-gradient(180deg, var(--ny-section-a), var(--ny-section-b));
+}
+.restaurant-appearance[data-seasonal-template="new_year"] .season-story {
+  background:
+    radial-gradient(ellipse 35% 55% at 25% 50%, rgb(224 176 79 / 16%), transparent 70%),
+    linear-gradient(180deg, var(--ny-section-b), var(--ny-section-a));
+}
+
+/* Story photo: gold frame, streamers, confetti and a party popper. */
+.restaurant-appearance[data-seasonal-template="new_year"] .season-photo {
+  box-shadow: 0 0 0 3px var(--ny-gold), 0 0 0 7px var(--ny-card), 0 0 0 8px var(--ny-card-edge), 0 26px 50px -22px rgb(79 68 192 / 40%);
+}
+.ny-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.ny-photo-streamers { position: absolute; top: -18px; left: -2%; width: 104%; height: auto; overflow: visible; }
+.ny-streamer { animation: nyStreamer 4s ease-in-out infinite alternate; }
+.ny-streamer.is-b { animation-delay: -1.4s; }
+.ny-streamer.is-c { animation-delay: -2.6s; }
+.ny-photo-confetti { position: absolute; top: -10px; left: 0; width: 100%; height: auto; overflow: visible; }
+.ny-photo-bit { transform-box: fill-box; transform-origin: 50% 50%; animation: nyBitFloat 4.2s ease-in-out infinite; }
+.ny-photo-popper { position: absolute; bottom: -18px; left: -18px; width: clamp(56px, 6.5vw, 80px); height: auto; overflow: visible; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+.ny-popper-bit { transform-box: fill-box; transform-origin: 50% 50%; animation: nyPop 3.2s ease-out infinite; }
+@media (min-width: 768px) { .ny-photo-streamers { top: -24px; } }
+
+/* ── Inner pages ────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="new_year"] .season-page-figure { filter: drop-shadow(0 6px 10px rgb(79 68 192 / 16%)); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="new_year"] .season-page-figure { filter: none; }
+
+/* Menu banner: midnight sky with bunting and starlight (its heading stays light in both themes). */
+.restaurant-appearance[data-seasonal-template="new_year"] .season-banner {
+  background:
+    radial-gradient(ellipse at 50% 115%, rgb(242 198 98 / 22%), transparent 60%),
+    radial-gradient(ellipse at 10% 0%, rgb(125 115 216 / 35%), transparent 55%),
+    linear-gradient(165deg, #1d2560 0%, #121840 55%, #0b1030 100%);
+}
+.ny-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.ny-banner-bunting { position: absolute; top: 0; left: 0; right: 0; width: 100%; height: 28px; }
+.ny-banner-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 75%) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgb(244 213 141 / 75%) 0 1px, transparent 1.6px);
+  background-size: 120px 90px, 190px 130px;
+  background-position: 10px 30px, 70px 60px;
+  opacity: .6;
+  animation: nyTwinkleSoft 6s ease-in-out infinite;
+}
+
+/* Page scenes (PageScenes.tsx): each moving part pivots on its own box. */
+.ny-scene { display: block; overflow: visible; }
+.ny-scene :is(.ny-flute, .ny-clink, .ny-bubble, .ny-sparkler, .ny-sparkler-glow, .ny-clock-minute, .ny-clock-pendulum, .ny-cork, .ny-horn-curl, .ny-float-bit,
+  .ny-bunch-balloon, .ny-cloud, .ny-airballoon, .ny-spark, .ny-twinkle) { transform-box: fill-box; }
+.ny-flute.is-left { transform-origin: 50% 100%; animation: nyToastLeft 3.6s ease-in-out infinite; }
+.ny-flute.is-right { transform-origin: 50% 100%; animation: nyToastRight 3.6s ease-in-out infinite; }
+.ny-clink { transform-origin: 50% 50%; opacity: 0; animation: nyClink 3.6s ease-out infinite; }
+.ny-bubble { transform-origin: 50% 50%; opacity: 0; animation: nyBubble 3.4s ease-in infinite; }
+.ny-sparkler { transform-origin: 50% 50%; animation: nySparkle 1.2s steps(4) infinite; }
+.ny-sparkler-glow { transform-origin: 50% 50%; animation: nyGlow 3s ease-in-out infinite; }
+.ny-clock-minute { transform-origin: 50% 100%; animation: nyTick 4s ease-in-out infinite; }
+.ny-clock-pendulum { transform-origin: 50% 0; animation: nyPendulum 3.2s ease-in-out infinite alternate; }
+.ny-cork { transform-origin: 50% 50%; animation: nyCork 4s cubic-bezier(.2, .7, .2, 1) infinite; }
+.ny-horn-curl { transform-origin: 0% 50%; animation: nyHorn 3.4s ease-in-out infinite; }
+.ny-float-bit { transform-origin: 50% 50%; animation: nyBitFloat 3.8s ease-in-out infinite; }
+.ny-bunch-balloon { transform-origin: 50% 100%; animation: nyBob 4.4s ease-in-out infinite alternate; }
+.ny-cloud { animation: nyCloud 9s ease-in-out infinite alternate; }
+.ny-airballoon { transform-origin: 50% 100%; animation: nyAirBalloon 6s ease-in-out infinite alternate; }
+.ny-spark, .ny-twinkle { transform-origin: 50% 50%; animation: nyTwinkle 3s ease-in-out infinite; }
+
+/* ── Footer: night city (City.tsx) ──────────────────────── */
+.restaurant-appearance[data-seasonal-template="new_year"] .season-footer {
+  border-top: 0;
+  background: linear-gradient(180deg, var(--ny-section-a) 0%, var(--ny-section-b) 45%, var(--ny-section-a) 100%);
+}
+.restaurant-appearance[data-seasonal-template="new_year"] .season-footer .site-footer-accent { display: none; }
+.ny-city { background: linear-gradient(180deg, transparent, rgb(125 115 216 / 10%)); }
+.ny-city :is(.ny-city-sky, .ny-city-far, .ny-city-near, .ny-city-river) { transition: transform .35s ease-out; }
+.ny-city-sky { opacity: 0; transform: translateY(calc((1 - var(--p, 1)) * 40px)); }
+[data-theme="dark"] .ny-city-sky { opacity: 1; }
+.ny-city-far { transform: translateY(calc((1 - var(--p, 1)) * 30px)); }
+.ny-city-near { transform: translateY(calc((1 - var(--p, 1)) * 14px)); }
+.ny-city-river { transform: translateY(calc((1 - var(--p, 1)) * 4px)); }
+.ny-city-star { animation: nyTwinkleSoft 3.6s ease-in-out infinite; }
+.ny-wheel { transform-box: fill-box; transform-origin: 50% 50%; animation: nySpin 40s linear infinite; }
+.ny-wheel-light { animation: nyTwinkleSoft 3s ease-in-out infinite; }
+.ny-city-beacon { animation: nyTwinkle 3s ease-in-out infinite; }
+.ny-river-glint { animation: nyGlint 4s ease-in-out infinite; }
+.ny-city-fireworks { overflow: visible; }
+.ny-city-fireworks-box { position: relative; width: 100%; height: 100%; }
+/* Windows switch on one by one, and fireworks fly, only while the city is on screen. */
+.ny-city-window { transition: opacity .6s ease var(--d, 0s); }
+[data-reveal-ready] .ny-city:not([data-lit]) .ny-city-window { opacity: .15; transition-delay: 0s; }
+[data-reveal-ready] .ny-city:not([data-lit]) .ny-city-fireworks { opacity: 0; }
+[data-reveal-ready] .ny-city:not([data-lit]) .ny-city-fireworks * { animation-play-state: paused; }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-footer .footer-qr-strip {
+  border-color: var(--ny-card-edge);
+  background: linear-gradient(165deg, var(--ny-card), var(--ny-card-2));
+  box-shadow: var(--ny-shadow), inset 3px 0 var(--ny-gold);
+}
+.restaurant-appearance[data-seasonal-template="new_year"] .season-footer .footer-qr-mark { color: var(--ny-violet); background: rgb(125 115 216 / 12%); border-color: rgb(125 115 216 / 28%); }
+.ny-footer-wish { display: inline-flex; align-items: center; gap: .45rem; color: var(--ny-ink); font-weight: 600; }
+.ny-footer-wish svg { color: var(--ny-gold); }
+
+/* ── Keyframes ──────────────────────────────────────────── */
+@keyframes nySheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes nySpin { to { transform: rotate(360deg); } }
+@keyframes nyTwinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: .95; transform: scale(1) rotate(45deg); } }
+@keyframes nyTwinkleSoft { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes nyBob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-7px) rotate(3deg); } }
+@keyframes nyFloat { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-3px); } }
+@keyframes nyTrail {
+  0% { opacity: 0; transform: translateY(70%) scaleY(.2); }
+  6% { opacity: .9; }
+  22% { opacity: .8; transform: translateY(0) scaleY(1); }
+  26%, 100% { opacity: 0; transform: translateY(0) scaleY(.2); }
+}
+@keyframes nyBurst {
+  0%, 22% { opacity: 0; transform: scale(.1); }
+  27% { opacity: 1; transform: scale(.55); }
+  55% { opacity: .95; transform: scale(1); }
+  80% { opacity: 0; transform: scale(1.06) translateY(8%); }
+  100% { opacity: 0; transform: scale(1.06) translateY(8%); }
+}
+@keyframes nyFall {
+  0% { transform: translate3d(0, -4vh, 0); opacity: 0; }
+  8%, 88% { opacity: .9; }
+  100% { transform: translate3d(var(--dx, 0px), 104vh, 0); opacity: 0; }
+}
+@keyframes nyTumble { to { transform: rotate3d(var(--tilt-x, 1), var(--tilt-y, 1), .3, 360deg); } }
+@keyframes nyFlag { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes nyHatBob { 0%, 100% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(-6deg) translateY(-1px); } }
+@keyframes nyPendulum { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes nyFacets { to { transform: translateX(50%); } }
+@keyframes nyStreamer { from { transform: translateY(0); } to { transform: translateY(3px); } }
+@keyframes nyBitFloat { 0%, 100% { transform: translateY(0) rotate(0deg); opacity: .9; } 50% { transform: translateY(-5px) rotate(120deg); opacity: 1; } }
+@keyframes nyPop { 0% { opacity: 0; transform: translate(-6px, 6px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -8px) scale(1.1); } }
+@keyframes nyToastLeft { 0%, 40%, 100% { transform: rotate(-12deg); } 55%, 70% { transform: rotate(4deg); } }
+@keyframes nyToastRight { 0%, 40%, 100% { transform: rotate(12deg); } 55%, 70% { transform: rotate(-4deg); } }
+@keyframes nyClink { 0%, 54% { opacity: 0; transform: scale(.4); } 60% { opacity: 1; transform: scale(1); } 78%, 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes nyBubble { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-26px) scale(1.1); } }
+@keyframes nySparkle { 0% { transform: rotate(0deg) scale(1); } 25% { transform: rotate(9deg) scale(.88); } 50% { transform: rotate(-6deg) scale(1.06); } 75% { transform: rotate(4deg) scale(.94); } 100% { transform: rotate(0deg) scale(1); } }
+@keyframes nyGlow { 0%, 100% { opacity: .2; transform: scale(.85); } 50% { opacity: .45; transform: scale(1.15); } }
+@keyframes nyTick { 0%, 45% { transform: rotate(-12deg); } 50%, 95% { transform: rotate(0deg); } 100% { transform: rotate(-12deg); } }
+@keyframes nyCork { 0%, 30% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 60% { opacity: 1; transform: translate(-18px, -34px) rotate(-200deg); } 75%, 100% { opacity: 0; transform: translate(-24px, -40px) rotate(-260deg); } }
+@keyframes nyHorn { 0%, 100% { transform: scaleX(.2) scaleY(.6); } 35%, 65% { transform: scaleX(1) scaleY(1); } }
+@keyframes nyCloud { from { transform: translateX(-6px); } to { transform: translateX(8px); } }
+@keyframes nyAirBalloon { from { transform: translateY(4px) rotate(-2deg); } to { transform: translateY(-8px) rotate(2deg); } }
+@keyframes nyGlint { 0%, 100% { opacity: .25; transform: translateX(0); } 50% { opacity: .9; transform: translateX(6px); } }
+
+/* ── Reduced motion: a still, festive scene ─────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ny-ribbon-sparkle, .ny-hero-sparkle, .ny-balloon, .ny-firework-ring, .ny-flag, .ny-bead, .ny-label-mark, .ny-logo-hat svg,
+  .ny-discoball, .ny-discoball-facets, .ny-step-badge-art, .ny-streamer, .ny-photo-bit, .ny-popper-bit, .ny-banner-stars,
+  .ny-city-star, .ny-hero-window, .ny-wheel, .ny-wheel-light, .ny-city-beacon, .ny-river-glint, .ny-scene * { animation: none !important; }
+  .restaurant-appearance[data-seasonal-template="new_year"] .ny-ribbon::after, .ny-gold-rule::before, .ny-step-badge::after { animation: none; opacity: 0; }
+  .ny-hero-sparkle { opacity: .7; }
+  .ny-firework-trail { animation: none; opacity: 0; }
+  .ny-firework-burst { animation: none; opacity: .85; transform: scale(.9); }
+  .ny-confetti-piece { animation: none; opacity: .55; transform: translateY(var(--still-y)); }
+  .ny-confetti-paper { animation: none; transform: rotate(35deg); }
+  .ny-scene .ny-clink, .ny-scene .ny-bubble, .ny-scene .ny-spark, .ny-scene .ny-twinkle { opacity: .8; }
+}

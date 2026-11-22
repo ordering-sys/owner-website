@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import './seasonal.css'
 import './christmas.css'
+import './new-year.css'
 import { ThemeProvider } from '@/lib/theme-context'
 import { THEME_BOOT_SCRIPT } from '@/lib/theme-boot'
 

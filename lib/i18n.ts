@@ -169,6 +169,13 @@ const strings = {
   /* ── Seasonal ── */
   xmasGreeting:       { en: 'Merry Christmas',                 km: 'រីករាយបុណ្យណូអែល' },
   xmasFooterWish:     { en: 'Merry Christmas & a happy New Year', km: 'រីករាយបុណ្យណូអែល និងឆ្នាំថ្មី' },
+  nyGreeting:         { en: 'Happy New Year',                  km: 'សួស្តីឆ្នាំថ្មី' },
+  nyCountdownLabel:   { en: 'Countdown to midnight',           km: 'រាប់ថយក្រោយដល់ពាក់កណ្ដាលអធ្រាត្រ' },
+  nyDays:             { en: 'd',                               km: 'ថ្ងៃ' },
+  nyHours:            { en: 'h',                               km: 'ម៉ោង' },
+  nyMinutes:          { en: 'm',                               km: 'នាទី' },
+  nySeconds:          { en: 's',                               km: 'វិនាទី' },
+  nyFooterWish:       { en: 'Wishing you a bright New Year',   km: 'សូមជូនពរឆ្នាំថ្មីដ៏ភ្លឺស្វាង' },
 } satisfies Record<string, { en: string; km: string }>
 
 export type StringKey = keyof typeof strings

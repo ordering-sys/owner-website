@@ -408,8 +408,8 @@
 .xmas-blink { transform-origin: 50% 50%; animation: xmasBlink 5.5s linear infinite; }
 .xmas-snowman .xmas-blink { animation-delay: -2.4s; }
 /* White snow and paper need an edge on the light page. */
-.xmas-page-figure, .xmas-hero-snowman { filter: drop-shadow(0 0 1px rgb(31 94 70 / 30%)) drop-shadow(0 6px 10px rgb(31 94 70 / 14%)); }
-[data-theme="dark"] :is(.xmas-page-figure, .xmas-hero-snowman) { filter: drop-shadow(0 8px 14px rgb(0 0 0 / 45%)); }
+.restaurant-appearance[data-seasonal-template="christmas"] :is(.season-page-figure, .xmas-hero-snowman) { filter: drop-shadow(0 0 1px rgb(31 94 70 / 30%)) drop-shadow(0 6px 10px rgb(31 94 70 / 14%)); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] :is(.season-page-figure, .xmas-hero-snowman) { filter: drop-shadow(0 8px 14px rgb(0 0 0 / 45%)); }
 
 /* Hero: sleigh crossing the sky, snowman beside the gifts (tablet and up). */
 .xmas-sky { position: absolute; top: clamp(8px, 2.5vh, 24px); left: 0; right: 0; display: none; height: 90px; container-type: inline-size; }
@@ -442,22 +442,11 @@
 .xmas-hero-snowman { width: 72px; height: auto; aspect-ratio: 100 / 150; margin-right: 4px; }
 @media (min-width: 768px) { .xmas-sky { display: block; } }
 
-/* About / contact / map: a scene on each side of the centred title.
-   The wrapper's aspect-ratio comes from the artwork (inline style in ChristmasDecor.tsx). */
-.xmas-page-art { display: flex; justify-content: center; align-items: flex-end; gap: 40px; height: 84px; margin-bottom: 14px; pointer-events: none; }
-.xmas-page-figure { display: block; height: 100%; animation: xmasPopIn .7s cubic-bezier(.2, .8, .3, 1.25) both; }
-.xmas-page-figure.is-right { animation-delay: .12s; }
-@media (min-width: 768px) {
-  .restaurant-appearance[data-seasonal-template="christmas"] .season-page-head { position: relative; padding-inline: 150px; }
-  .xmas-page-art { position: absolute; inset: 0; height: auto; margin: 0; justify-content: space-between; align-items: center; }
-  .xmas-page-figure { height: 128px; }
-}
+/* Page-scene and banner-figure layout is shared by all templates: app/seasonal.css. */
 
 /* Menu banner: winter night with lights, stars, a snow bank and both characters.
    The banner keeps its light heading colour, so the background stays dark in both themes. */
 .restaurant-appearance[data-seasonal-template="christmas"] .season-banner {
-  padding-bottom: 5.4rem;
-  border-bottom: 0;
   background:
     radial-gradient(ellipse at 50% 115%, rgb(242 201 122 / 18%), transparent 60%),
     linear-gradient(165deg, #1b4a3a 0%, #0f2a21 55%, #0a1c16 100%);
@@ -476,19 +465,6 @@
   animation: xmasTwinkle 6s ease-in-out infinite;
 }
 .xmas-banner-drift { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 34px; transform: scaleY(-1); }
-.xmas-banner-figure {
-  position: absolute;
-  bottom: 12px;
-  height: 64px;
-  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 40%));
-  animation: xmasPopIn .8s cubic-bezier(.2, .8, .3, 1.25) .1s both;
-}
-.xmas-banner-figure.is-left { left: max(4%, calc((100% - 1100px) / 2)); }
-.xmas-banner-figure.is-right { right: max(4%, calc((100% - 1100px) / 2)); animation-delay: .25s; }
-@media (min-width: 768px) {
-  .restaurant-appearance[data-seasonal-template="christmas"] .season-banner { padding: 3.6rem 150px 3.6rem; }
-  .xmas-banner-figure { bottom: 10px; height: 122px; }
-}
 
 /* ── Page scenes (PageScenes.tsx) ───────────────────────────
    Each moving part pivots on its own box. Loops are 3s or slower and only
@@ -497,7 +473,7 @@
 /* Black ironwork vanishes on the dark page, so it becomes antique brass. */
 [data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] { --xmas-smoke: #e8eef0; --xmas-metal: #a07a3c; }
 /* The dark page needs no shadow edge; filters on animated art also cost paint time. */
-[data-theme="dark"] .xmas-page-figure { filter: none; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] .season-page-figure { filter: none; }
 .xmas-scene { display: block; overflow: visible; transform-origin: 50% 100%; }
 .xmas-scene :is(.xmas-ginger-hop, .xmas-ginger-arm, .xmas-steam, .xmas-marshmallow, .xmas-cane-sway, .xmas-tree-sway, .xmas-star-halo,
   .xmas-tree-star, .xmas-smoke, .xmas-mailbox-hop, .xmas-letter-peek, .xmas-mail-flag, .xmas-letter-fly, .xmas-wing, .xmas-letter-flap,
@@ -539,11 +515,6 @@
 .xmas-lantern-glow { transform-origin: 50% 50%; animation: xmasHalo 3.2s ease-in-out infinite; }
 .xmas-flame { transform-origin: 50% 100%; animation: xmasFlame 3s ease-in-out infinite; }
 
-/* A little hop of joy when a mouse visits a scene. Figures never overlap content. */
-@media (hover: hover) {
-  .xmas-page-figure, .xmas-banner-figure { pointer-events: auto; }
-  :is(.xmas-page-figure, .xmas-banner-figure):hover .xmas-scene { animation: xmasJoy .9s cubic-bezier(.3, .7, .3, 1.3); }
-}
 
 /* ── Inner pages: about, contact, map, menu ───────────────── */
 /* Christmas paper card for page content. These elements keep their neutral inline
@@ -695,7 +666,6 @@
 /* Village (Village.tsx). SeasonalScrollEffects sets --p (0 → 1 while it rises into view) and
    [data-lit] while it is on screen. Without script --p is 1 and everything is lit and still.
    Height follows the width (viewBox 1800×160 ≈ 8.9vw) so the sky is never cropped. */
-.season-footer-scene { display: block; width: 100%; height: clamp(110px, 8.9vw, 200px); }
 .xmas-village-flake { fill: var(--xmas-flake); opacity: 0; animation: xmasVillageFlake var(--fall, 7s) linear var(--delay, 0s) infinite; }
 .xmas-village-shooting { opacity: 0; animation: xmasShootingStar 9s ease-in 3s infinite; }
 .xmas-village :is(.xmas-village-sky, .xmas-village-far, .xmas-village-mid, .xmas-village-near) { transition: transform .35s ease-out; }
@@ -805,8 +775,6 @@
   70% { transform: scale(1.03, .96) skewX(-2deg); }
   85% { transform: scale(.98, 1.05) skewX(2deg); }
 }
-@keyframes xmasJoy { 0%, 100% { transform: none; } 30% { transform: translateY(-8px) rotate(-4deg); } 60% { transform: translateY(0) rotate(3deg); } 80% { transform: rotate(-1deg); } }
-@keyframes xmasPopIn { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
 @keyframes xmasFall {
   0% { transform: translate3d(0, -4vh, 0); opacity: 0; }
   10%, 85% { opacity: var(--o); }
@@ -833,7 +801,7 @@
   .xmas-ribbon-flake, .xmas-step-badge, .xmas-step-badge-art, .xmas-twinkle, .xmas-twinkle-alt { animation: none; }
   .xmas-step-badge::after { animation: none; opacity: 0; }
   .xmas-snowman-body, .xmas-snowman-arm, .xmas-snowman-hat, .xmas-snowman-scarf,
-  .xmas-blink, .xmas-sleigh-bob, .xmas-page-figure, .xmas-banner-figure, .xmas-banner-stars,
+  .xmas-blink, .xmas-sleigh-bob, .xmas-banner-stars,
   .xmas-reindeer, .xmas-sleigh-dust, .xmas-bough-bow, .xmas-holly, .xmas-candy-rule::before, .xmas-wreath-sway,
   .xmas-photo-decor .xmas-bulb, .xmas-bough .xmas-bulb, .xmas-deer-legs { animation: none; }
   .xmas-scene, .xmas-scene * { animation: none !important; }

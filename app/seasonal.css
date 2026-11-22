@@ -46,7 +46,50 @@
   transition: filter 240ms ease-out, opacity .7s ease calc(var(--reveal-i, 0) * 90ms), translate .8s cubic-bezier(.2, .7, .2, 1) calc(var(--reveal-i, 0) * 90ms);
 }
 
+/* ── Page scenes beside a centred inner-page title (decor.PageArt) ──
+   Phones: a small pair in the flow above the title. md+: absolutely placed at the sides,
+   with side padding reserved on the header so long titles never run under the art.
+   Each figure's aspect-ratio comes from its artwork (inline style). */
+.season-page-art { display: flex; justify-content: center; align-items: flex-end; gap: 40px; height: 84px; margin-bottom: 14px; pointer-events: none; }
+.season-page-figure { display: block; height: 100%; animation: seasonPopIn .7s cubic-bezier(.2, .8, .3, 1.25) both; }
+.season-page-figure.is-right { animation-delay: .12s; }
+@media (min-width: 768px) {
+  .restaurant-appearance[data-seasonal-template] .season-page-head { position: relative; padding-inline: 150px; }
+  .season-page-art { position: absolute; inset: 0; height: auto; margin: 0; justify-content: space-between; align-items: center; }
+  .season-page-figure { height: 128px; }
+}
+
+/* ── Menu banner figures (decor.BannerArt); the banner's colours are per template ── */
+.restaurant-appearance[data-seasonal-template] .season-banner { padding-bottom: 5.4rem; border-bottom: 0; }
+.season-banner-figure {
+  position: absolute;
+  bottom: 12px;
+  height: 64px;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 40%));
+  animation: seasonPopIn .8s cubic-bezier(.2, .8, .3, 1.25) .1s both;
+}
+.season-banner-figure.is-left { left: max(4%, calc((100% - 1100px) / 2)); }
+.season-banner-figure.is-right { right: max(4%, calc((100% - 1100px) / 2)); animation-delay: .25s; }
+@media (min-width: 768px) {
+  .restaurant-appearance[data-seasonal-template] .season-banner { padding: 3.6rem 150px 3.6rem; }
+  .season-banner-figure { bottom: 10px; height: 122px; }
+}
+
+/* A little hop of joy when a mouse visits a scene. Figures never overlap content. */
+:is(.season-page-figure, .season-banner-figure) > svg { display: block; transform-origin: 50% 100%; }
+@media (hover: hover) {
+  .season-page-figure, .season-banner-figure { pointer-events: auto; }
+  :is(.season-page-figure, .season-banner-figure):hover > svg { animation: seasonJoy .9s cubic-bezier(.3, .7, .3, 1.3); }
+}
+
+@keyframes seasonPopIn { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes seasonJoy { 0%, 100% { transform: none; } 30% { transform: translateY(-8px) rotate(-4deg); } 60% { transform: translateY(0) rotate(3deg); } 80% { transform: rotate(-1deg); } }
+
 @media (prefers-reduced-motion: reduce) {
   .restaurant-appearance[data-seasonal-template] [data-tilt] { transition: none !important; }
   .restaurant-appearance[data-seasonal-template] :is([data-reveal], .hover-3d[data-reveal]) { transition: none; }
+  .season-page-figure, .season-banner-figure, :is(.season-page-figure, .season-banner-figure) > svg { animation: none !important; }
 }
+
+/* Footer scene (decor.FooterScene): height follows the width so a 1800-wide scene is never cropped. */
+.season-footer-scene { display: block; width: 100%; height: clamp(110px, 8.9vw, 200px); }

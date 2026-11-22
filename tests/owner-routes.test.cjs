@@ -146,7 +146,8 @@ test('Christmas artwork never uses an icon library', () => {
 
 test('Christmas hero scene renders 3D ornaments as hidden decoration', () => {
   const art = load('components/site/christmas/ChristmasArt.tsx', { react: React })
-  const motion = load('components/site/seasonal/useFinePointerMotion.ts', { react: React })
+  const pointer = load('components/site/seasonal/useFinePointerMotion.ts', { react: React })
+  const motion = load('components/site/seasonal/useHeroSceneMotion.ts', { react: React, '@/components/site/seasonal/useFinePointerMotion': pointer })
   const ornaments = load('components/site/christmas/Ornaments3D.tsx', { react: React })
   const bough = load('components/site/christmas/PineBough.tsx', { react: React })
   const characters = load('components/site/christmas/Characters.tsx', { react: React })
@@ -156,7 +157,7 @@ test('Christmas hero scene renders 3D ornaments as hidden decoration', () => {
     '@/components/site/christmas/Ornaments3D': ornaments,
     '@/components/site/christmas/Characters': characters,
     '@/components/site/christmas/PineBough': bough,
-    '@/components/site/seasonal/useFinePointerMotion': motion,
+    '@/components/site/seasonal/useHeroSceneMotion': motion,
   })
   const render = () => renderToStaticMarkup(React.createElement(ChristmasHeroScene))
   const html = render()

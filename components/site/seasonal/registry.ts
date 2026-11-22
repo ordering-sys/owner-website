@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import type { Lang } from '@/lib/i18n'
 import type { SeasonalTemplateKey } from '@/lib/seasonal-template'
 import { christmasDecor } from '@/components/site/christmas/ChristmasDecor'
+import { newYearDecor } from '@/components/site/new-year/NewYearDecor'
 
 /*
  * One entry per fully designed seasonal template. Pages ask for the active template's
@@ -53,6 +54,7 @@ export type SeasonalDecor = {
 
 const registry: Partial<Record<SeasonalTemplateKey, SeasonalDecor>> = {
   christmas: christmasDecor,
+  new_year: newYearDecor,
 }
 
 export function seasonalDecorFor(template: SeasonalTemplateKey | null | undefined): SeasonalDecor | null {

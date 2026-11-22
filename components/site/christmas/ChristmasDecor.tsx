@@ -60,9 +60,9 @@ const pageScenes = {
  */
 export function ChristmasPageArt({ scene }: { scene: PageScene }) {
   const { left: Left, leftRatio, right: Right, rightRatio } = pageScenes[scene]
-  return <div className={`xmas-page-art is-${scene}`} aria-hidden="true">
-    <span className="xmas-page-figure is-left" style={{ aspectRatio: leftRatio }}><Left className="size-full" /></span>
-    <span className="xmas-page-figure is-right" style={{ aspectRatio: rightRatio }}><Right className="size-full" /></span>
+  return <div className={`season-page-art is-${scene}`} aria-hidden="true">
+    <span className="season-page-figure is-left" style={{ aspectRatio: leftRatio }}><Left className="size-full" /></span>
+    <span className="season-page-figure is-right" style={{ aspectRatio: rightRatio }}><Right className="size-full" /></span>
   </div>
 }
 
@@ -72,8 +72,8 @@ export function ChristmasBannerArt() {
     <ChristmasLights className="xmas-banner-lights" />
     <span className="xmas-banner-stars" />
     <ChristmasSnowDrift className="xmas-banner-drift" />
-    <span className="xmas-banner-figure is-left" style={{ aspectRatio: '100 / 130' }}><GingerbreadMan className="size-full" /></span>
-    <span className="xmas-banner-figure is-right" style={{ aspectRatio: '110 / 130' }}><CocoaMug className="size-full" /></span>
+    <span className="season-banner-figure is-left" style={{ aspectRatio: '100 / 130' }}><GingerbreadMan className="size-full" /></span>
+    <span className="season-banner-figure is-right" style={{ aspectRatio: '110 / 130' }}><CocoaMug className="size-full" /></span>
   </div>
 }
 
