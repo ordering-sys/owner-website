@@ -3,21 +3,11 @@ import { serverSecret } from '@/lib/server-secret'
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 
-/** Same AES-GCM format and restaurant binding as admin-dashboard/lib/telegram-settings.ts. */
-function decryptRestaurantToken(value: string, restaurantId: string): string {
-  const secret = serverSecret('TELEGRAM_ENCRYPTION_KEY') || serverSecret('NEXTAUTH_SECRET')
-  if (!secret) throw new Error('Telegram encryption key is not configured')
-  const key = createHash('sha256').update(secret).digest()
-  const [iv, tag, encrypted] = value.split('.').map(part => Buffer.from(part, 'base64url'))
-  const cipher = createDecipheriv('aes-256-gcm', key, iv)
-  cipher.setAAD(Buffer.from(restaurantId))
-  cipher.setAuthTag(tag)
-  return Buffer.concat([cipher.update(encrypted), cipher.final()]).toString('utf8')
-}
-
 /**
- * Decrypt a bot token saved by the admin dashboard's Telegram settings.
+ * Decrypt a bot token saved by the admin dashboard's Telegram settings
+ * (same AES-GCM format and restaurant binding as admin-dashboard/lib/telegram-settings.ts).
  * Must use the same key as the admin app: TELEGRAM_ENCRYPTION_KEY, or NEXTAUTH_SECRET when unset.
+ * Returns null, with a log that names the likely cause, when the key is missing or wrong.
  */
 function decryptTelegramToken(value: string, restaurantId: string): string | null {
   const secret = serverSecret('TELEGRAM_ENCRYPTION_KEY') || serverSecret('NEXTAUTH_SECRET')
@@ -121,7 +111,9 @@ export async function sendRestaurantTelegram(restaurantId: string, message: stri
     if (settingsError && !['42P01', 'PGRST205'].includes(settingsError.code)) return false
     if (settings) {
       if (!settings.enabled) return false
-      const token = decryptRestaurantToken(settings.token_encrypted, restaurantId)
+      // A missing or wrong key must never fall back to another bot or chat.
+      const token = decryptTelegramToken(settings.token_encrypted, restaurantId)
+      if (!token) return false
       return await sendTelegramToChat(token, settings.chat_id, message)
     }
     const token = serverSecret('TELEGRAM_BOT_TOKEN')
