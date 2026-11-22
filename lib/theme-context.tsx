@@ -5,12 +5,14 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useState,
 } from 'react'
 import type { Lang } from '@/lib/i18n'
+import { resolveInitialTheme, THEME_STORAGE_KEY, type Theme } from '@/lib/theme-boot'
 
 /* ─── Types ─── */
-export type Theme = 'dark' | 'light'
+export type { Theme }
 
 interface ThemeContextValue {
   theme: Theme
@@ -33,23 +35,26 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [lang,  setLangState] = useState<Lang>('km')
   const [mounted, setMounted] = useState(false)
 
+  /* The inline head script (lib/theme-boot.ts) already put the right theme on <html> before
+     paint. In development, React's Strict Mode remount resets <html> to its JSX attributes
+     (data-theme="dark"), so re-apply the same theme before paint. No-op in production. */
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute('data-theme', resolveInitialTheme())
+  }, [])
+
   /* Read persisted prefs on first mount */
   useEffect(() => {
     let active = true
     queueMicrotask(() => {
       if (!active) return
-      let savedTheme: Theme | null = null
       let savedLang: Lang | null = null
       try {
-        const themeValue = localStorage.getItem('cafe-theme')
         const langValue = localStorage.getItem('cafe-lang')
-        if (themeValue === 'dark' || themeValue === 'light') savedTheme = themeValue
         if (langValue === 'en' || langValue === 'km') savedLang = langValue
       } catch {
-        // Browser storage may be disabled; use system and language defaults.
+        // Browser storage may be disabled; use the language default.
       }
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      setTheme(savedTheme ?? (prefersDark ? 'dark' : 'light'))
+      setTheme(resolveInitialTheme())
       setLangState(savedLang ?? 'km')
       setMounted(true)
     })
@@ -61,7 +66,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     if (!mounted) return
     document.documentElement.setAttribute('data-theme', theme)
     document.documentElement.setAttribute('lang', lang === 'km' ? 'km' : 'en')
-    try { localStorage.setItem('cafe-theme', theme) } catch { /* Storage is optional. */ }
+    try { localStorage.setItem(THEME_STORAGE_KEY, theme) } catch { /* Storage is optional. */ }
   }, [theme, mounted, lang])
 
   /* Apply lang attr */
