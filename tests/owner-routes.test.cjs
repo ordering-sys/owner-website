@@ -148,13 +148,13 @@ test('Christmas hero scene renders 3D ornaments as hidden decoration', () => {
   const art = load('components/site/christmas/ChristmasArt.tsx', { react: React })
   const pointer = load('components/site/seasonal/useFinePointerMotion.ts', { react: React })
   const motion = load('components/site/seasonal/useHeroSceneMotion.ts', { react: React, '@/components/site/seasonal/useFinePointerMotion': pointer })
-  const ornaments = load('components/site/christmas/Ornaments3D.tsx', { react: React })
+  const ornaments = load('components/site/seasonal/Ornaments3D.tsx', { react: React })
   const bough = load('components/site/christmas/PineBough.tsx', { react: React })
   const characters = load('components/site/christmas/Characters.tsx', { react: React })
   const { ChristmasHeroScene } = load('components/site/christmas/ChristmasHeroScene.tsx', {
     react: React,
     '@/components/site/christmas/ChristmasArt': art,
-    '@/components/site/christmas/Ornaments3D': ornaments,
+    '@/components/site/seasonal/Ornaments3D': ornaments,
     '@/components/site/christmas/Characters': characters,
     '@/components/site/christmas/PineBough': bough,
     '@/components/site/seasonal/useHeroSceneMotion': motion,
@@ -162,9 +162,9 @@ test('Christmas hero scene renders 3D ornaments as hidden decoration', () => {
   const render = () => renderToStaticMarkup(React.createElement(ChristmasHeroScene))
   const html = render()
   assert.match(html, /^<div class="xmas-hero" aria-hidden="true">/)
-  assert.equal((html.match(/class="xmas-orb xmas-orb-/g) ?? []).length, 4)
-  assert.equal((html.match(/class="xmas-star3d-face"/g) ?? []).length, 5)
-  assert.equal((html.match(/class="xmas-gift-face /g) ?? []).length, 12)
+  assert.equal((html.match(/class="orn-orb orn-orb-/g) ?? []).length, 4)
+  assert.equal((html.match(/class="orn-star3d-face"/g) ?? []).length, 5)
+  assert.equal((html.match(/class="orn-gift-face /g) ?? []).length, 12)
   assert.match(html, /class="xmas-character xmas-sleigh /)
   assert.match(html, /class="xmas-bough xmas-hero-branch"/)
   assert.doesNotMatch(html, /NaN|Infinity/, 'bough geometry must be finite')

@@ -36,6 +36,7 @@
   --xmas-shadow-hover: 0 2px 4px rgb(31 94 70 / 8%), 0 14px 30px rgb(31 94 70 / 12%), 0 28px 48px -22px rgb(194 59 69 / 28%);
   /* Hooks for the shared motion styles in app/seasonal.css (they follow the dark overrides below). */
   --seasonal-glare: var(--xmas-glare);
+  --orn-gold: var(--xmas-gold);
   --seasonal-shadow-hover: var(--xmas-shadow-hover);
 }
 [data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] {
@@ -121,138 +122,6 @@
 .restaurant-appearance[data-seasonal-template="christmas"] .season-menu-card:focus-visible { outline: 2px solid var(--xmas-berry); outline-offset: 3px; }
 
 
-/* ── Glass ornaments (Ornaments3D.tsx) ───────────────────── */
-.xmas-pendulum {
-  position: absolute;
-  display: flex;
-  width: var(--size);
-  margin-left: calc(var(--size) / -2);
-  flex-direction: column;
-  align-items: center;
-  transform-origin: 50% 0;
-  animation: xmasPendulum var(--swing, 5s) ease-in-out var(--swing-delay, 0s) infinite alternate;
-  pointer-events: none;
-}
-.xmas-thread { width: 1.5px; height: var(--len); background: linear-gradient(var(--xmas-gold), color-mix(in srgb, var(--xmas-gold) 60%, transparent)); }
-.xmas-cap {
-  width: 34%;
-  height: calc(var(--size) * .16);
-  margin-bottom: -2%;
-  border-radius: 2px 2px 1px 1px;
-  background: linear-gradient(90deg, #7a5313, #f6dc9a 35%, #b9862f 60%, #f6dc9a 80%, #7a5313);
-}
-.xmas-orb {
-  --hi: #ff9a9a; --base: #c23b45; --lo: #4f0f15;
-  position: relative;
-  width: var(--size);
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 50%;
-  font-size: var(--size);
-  background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 95%) 0 4%, var(--hi) 13%, var(--base) 46%, var(--lo) 100%);
-  box-shadow: inset -.06em -.1em .16em rgb(0 0 0 / 30%), inset .04em .04em .1em rgb(255 255 255 / 25%), 0 .14em .24em -.06em rgb(0 0 0 / 35%);
-}
-.xmas-orb-gold { --hi: #fff1c2; --base: #d9a441; --lo: #5c3f0c; }
-.xmas-orb-pine { --hi: #9be7bf; --base: #2c7a59; --lo: #0a2c1f; }
-.xmas-orb-silver { --hi: #ffffff; --base: #c3d1d8; --lo: #4d5f69; }
-/* Glitter band slides sideways, which reads as the ball slowly turning. */
-.xmas-orb-band {
-  position: absolute;
-  top: 50%;
-  left: -50%;
-  width: 200%;
-  height: 13%;
-  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 55%) 0 4%, transparent 4% 8%);
-  mix-blend-mode: soft-light;
-  animation: xmasOrbTurn 7s linear infinite;
-}
-
-/* Extruded star: five faces spread along Z inside a turning 3D box. */
-.xmas-pendulum-star { perspective: 320px; }
-.xmas-star3d {
-  position: relative;
-  width: var(--size);
-  aspect-ratio: 1;
-  transform-style: preserve-3d;
-  animation: xmasStarSpin 9s linear infinite;
-}
-.xmas-star3d-face {
-  position: absolute;
-  inset: 0;
-  transform: translateZ(calc((var(--layer) - 2) * var(--size) * .035));
-  filter: drop-shadow(0 0 calc(var(--size) * .12) rgb(242 201 122 / 45%));
-}
-
-/* Gift: CSS cube with ribbon cross and a standing bow. */
-.xmas-gift { --gift: #c23b45; --gift-dark: #8d2630; --ribbon: #f2c97a; position: relative; display: block; width: var(--s); height: var(--s); perspective: 600px; }
-.xmas-gift-pine { --gift: #2c7a59; --gift-dark: #1a4f39; }
-.xmas-ribbon-snow { --ribbon: #f4efe6; }
-.xmas-gift-cube {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  animation: xmasGiftTurn var(--turn, 18s) linear var(--turn-delay, 0s) infinite;
-}
-.xmas-gift-face {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
-    linear-gradient(160deg, var(--gift), var(--gift-dark));
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
-}
-.xmas-gift-face.is-front { transform: translateZ(calc(var(--s) / 2)); }
-.xmas-gift-face.is-back { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); filter: brightness(.8); }
-.xmas-gift-face.is-right { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.88); }
-.xmas-gift-face.is-left { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.88); }
-.xmas-gift-face.is-top {
-  transform: rotateX(90deg) translateZ(calc(var(--s) / 2));
-  background:
-    linear-gradient(90deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
-    linear-gradient(0deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
-    linear-gradient(160deg, var(--gift), var(--gift-dark));
-  filter: brightness(1.12);
-}
-.xmas-gift-face.is-bottom { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.6); }
-.xmas-gift-bow {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: calc(var(--s) * .56);
-  height: calc(var(--s) * .3);
-  transform: translate(-50%, -88%);
-}
-.xmas-gift-bow::before,
-.xmas-gift-bow::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  width: 50%;
-  height: 100%;
-  border: max(2px, calc(var(--s) * .06)) solid var(--ribbon);
-  border-radius: 50% 50% 10% 50%;
-}
-.xmas-gift-bow::before { left: 0; transform: rotate(-18deg); transform-origin: 100% 100%; }
-.xmas-gift-bow::after { right: 0; border-radius: 50% 50% 50% 10%; transform: rotate(18deg); transform-origin: 0 100%; }
-.xmas-gift-shadow {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -14%;
-  height: 18%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgb(0 0 0 / 28%), transparent 70%);
-}
-
-.xmas-sparkle {
-  position: absolute;
-  width: 3.2cqw;
-  min-width: 7px;
-  color: var(--xmas-gold);
-  opacity: 0;
-  animation: xmasTwinkleStar var(--twinkle, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
-}
-
 /* ── Hero scene (ChristmasHeroScene.tsx) ─────────────────── */
 .xmas-hero { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .xmas-hero-corner {
@@ -284,7 +153,7 @@
 @media (min-width: 768px) { .xmas-hero-gifts { display: flex; } }
 @media (max-width: 639px) {
   .xmas-hero-corner { width: 150px; opacity: .8; }
-  .xmas-sparkle { display: none; }
+  .orn-sparkle { display: none; }
 }
 
 /* ── Greeting ribbon ─────────────────────────────────────── */
@@ -310,7 +179,7 @@
 
 /* ── Menu cards ─────────────────────────────────────────── */
 .xmas-menu-tag { position: absolute; top: 0; right: 28px; z-index: 4; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 22%)); pointer-events: none; }
-.xmas-menu-tag .xmas-pendulum { left: 0; top: 0; }
+.xmas-menu-tag .orn-pendulum { left: 0; top: 0; }
 
 /* ── Steps: frosted badge turning in 3D + watermark ─────── */
 .xmas-step-badge {
@@ -366,7 +235,7 @@
 .xmas-twinkle-alt { animation: xmasTwinkle 6.5s ease-in-out -2.5s infinite; }
 /* Zero-size anchor on the logo's right edge; the bauble hangs down so it overlaps the bottom corner. */
 .xmas-logo-bauble { position: absolute; right: -2px; bottom: 16px; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); }
-.xmas-logo-bauble .xmas-pendulum { left: 0; top: 0; animation-duration: 4s; }
+.xmas-logo-bauble .orn-pendulum { left: 0; top: 0; animation-duration: 4s; }
 
 /* ── Snowfall (Snowfall.tsx) ─────────────────────────────
    Fixed layer below positioned content: cards z-20, hero text z-2, header z-50. */
@@ -783,10 +652,6 @@
 @keyframes xmasSway { from { transform: translateX(calc(var(--dx) * -1)) rotate(-18deg); } to { transform: translateX(var(--dx)) rotate(18deg); } }
 @keyframes xmasDust { to { transform: translateY(1870px); } }
 @keyframes xmasPendulum { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
-@keyframes xmasOrbTurn { to { transform: translateX(25%); } }
-@keyframes xmasStarSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
-@keyframes xmasGiftTurn { from { transform: rotateX(-16deg) rotateY(0deg); } to { transform: rotateX(-16deg) rotateY(360deg); } }
-@keyframes xmasTwinkleStar { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: .9; transform: scale(1) rotate(45deg); } }
 @keyframes xmasBranch { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-1.2deg); } }
 @keyframes xmasBadge { 0%, 100% { transform: perspective(320px) rotateY(-14deg) rotateX(4deg); } 50% { transform: perspective(320px) rotateY(14deg) rotateX(-4deg); } }
 @keyframes xmasFloat { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-3px); } }
@@ -797,7 +662,7 @@
 /* ── Reduced motion: a still, decorated scene ───────────── */
 @media (prefers-reduced-motion: reduce) {
   .xmas-flake { animation: none; opacity: calc(var(--o) * .55); transform: translateY(var(--still-y)); }
-  .xmas-flake-sway, .xmas-snow-dust, .xmas-pendulum, .xmas-orb-band, .xmas-star3d, .xmas-gift-cube, .xmas-hero-branch,
+  .xmas-flake-sway, .xmas-snow-dust, .xmas-hero-branch,
   .xmas-ribbon-flake, .xmas-step-badge, .xmas-step-badge-art, .xmas-twinkle, .xmas-twinkle-alt { animation: none; }
   .xmas-step-badge::after { animation: none; opacity: 0; }
   .xmas-snowman-body, .xmas-snowman-arm, .xmas-snowman-hat, .xmas-snowman-scarf,
@@ -809,8 +674,5 @@
   .xmas-steam, .xmas-float-heart { opacity: .7; }
   .xmas-smoke { opacity: .6; transform: translate(4px, -10px) scale(1.1); }
   .xmas-sky { display: none; }
-  .xmas-sparkle { animation: none; opacity: .6; }
-  .xmas-gift-cube { transform: rotateX(-16deg) rotateY(-28deg); }
-  .xmas-star3d { transform: rotateY(-20deg); }
   .restaurant-appearance[data-seasonal-template="christmas"] .xmas-ribbon::after { animation: none; opacity: 0; }
 }

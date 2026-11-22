@@ -9,7 +9,7 @@
    violet #b3acf5 7.9:1 on night cards. --ny-gold is decoration only, never text.
 
    Motion rules: transform/opacity only for anything that loops; every loop is 3s or
-   slower except tiny sparkler flicker; prefers-reduced-motion turns it all off.
+   slower except tiny sparkler flicker and the plane propeller; prefers-reduced-motion turns it all off.
    ═══════════════════════════════════════════════════════════ */
 
 /* ── Tokens ─────────────────────────────────────────────── */
@@ -36,6 +36,7 @@
   --ny-hero-skyline-front: rgb(79 68 192 / 14%);
   --seasonal-glare: rgb(255 255 255 / 40%);
   --seasonal-shadow-hover: var(--ny-shadow-hover);
+  --orn-gold: var(--ny-gold);
 }
 [data-theme="dark"] .restaurant-appearance[data-seasonal-template="new_year"] {
   --ny-gold: #f2c662;
@@ -202,7 +203,33 @@
   opacity: 0;
   animation: nyTwinkle var(--twinkle, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
 }
-.ny-hero-balloons .ny-year-balloons { position: absolute; top: 2%; right: 1%; width: clamp(150px, 24vw, 310px); height: auto; overflow: visible; filter: drop-shadow(0 10px 14px rgb(154 107 23 / 30%)); }
+/* Top-right corner: tinsel garland, mirror balls, bauble and 3D star (same frame as the Christmas bough). */
+.ny-hero-corner { position: absolute; top: 0; right: 0; width: clamp(150px, 30vw, 400px); aspect-ratio: 100 / 62; container-type: inline-size; }
+.ny-hero-garland { position: absolute; top: 0; right: 0; width: 100%; height: auto; transform-origin: 100% 0; filter: drop-shadow(0 4px 6px rgb(154 107 23 / 25%)); animation: nyGarland 8s ease-in-out infinite; }
+.ny-garland-glint { transform-box: fill-box; transform-origin: 50% 50%; animation: nyTwinkle 3.2s ease-in-out infinite; }
+.ny-garland-rosette { transform-box: fill-box; transform-origin: 50% 30%; animation: nyFlag 4.4s ease-in-out infinite alternate; }
+.ny-garland-swag { animation: nyStreamer 4.6s ease-in-out infinite alternate; }
+.ny-corner-ball { position: absolute; }
+.ny-hero-corner .orn-pendulum, .ny-corner-ball .ny-discoball { filter: drop-shadow(0 6px 8px rgb(0 0 0 / 22%)); }
+
+/* Sky: a small plane towing the year across now and then (tablet and up). */
+.ny-flyer { position: absolute; top: clamp(8px, 2.5vh, 24px); left: 0; right: 0; display: none; height: 70px; container-type: inline-size; }
+.ny-flyer-path { position: absolute; top: 0; left: 0; width: clamp(180px, 18vw, 260px); aspect-ratio: 260 / 60; transform: translateX(-110%); animation: nyFly 28s linear 3s infinite; }
+.ny-flyer-bob { display: block; width: 100%; height: 100%; animation: nyFlyBob 3.4s ease-in-out infinite alternate; filter: drop-shadow(0 6px 8px rgb(79 68 192 / 20%)); }
+.ny-plane-year { font: 800 22px/1 'Playfair Display', Georgia, serif; letter-spacing: .04em; }
+.ny-plane-banner { transform-box: fill-box; transform-origin: 100% 50%; animation: nyBannerWave 3s ease-in-out infinite alternate; }
+.ny-plane-body { transform-box: fill-box; transform-origin: 50% 50%; animation: nyFloat 3s ease-in-out infinite; }
+.ny-plane-prop { transform-box: fill-box; transform-origin: 50% 50%; animation: nyProp .4s linear infinite; }
+@media (min-width: 768px) { .ny-flyer { display: block; } }
+
+/* Ground: year balloons, a champagne tower and two turning gifts (tablet and up). */
+.ny-hero-ground { position: absolute; right: clamp(16px, 5vw, 72px); bottom: 18px; z-index: 1; display: none; align-items: flex-end; gap: 12px; }
+.ny-ground-balloons { width: 112px; height: auto; margin-right: -18px; overflow: visible; filter: drop-shadow(0 6px 8px rgb(154 107 23 / 25%)); }
+.ny-ground-tower { width: 92px; height: auto; filter: drop-shadow(0 6px 10px rgb(154 107 23 / 25%)); }
+.ny-tower-bubble { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: nyBubble 3.4s ease-in infinite; }
+.ny-tower-pour { animation: nyTwinkleSoft 3s ease-in-out infinite; }
+@media (min-width: 768px) { .ny-hero-ground { display: flex; } }
+
 .ny-hero-city {
   position: absolute;
   left: 0;
@@ -216,10 +243,12 @@
 .ny-hero-window { animation: nyTwinkleSoft 4s ease-in-out infinite; }
 @media (max-width: 767px) {
   /* Phones: only the two highest fireworks, small and soft, so the heading stays clear. */
-  .ny-hero-sky .ny-firework:is(:nth-child(2), :nth-child(4), :nth-child(5)) { display: none; }
+  .ny-hero-sky .ny-firework:is(:nth-child(2), :nth-child(3), :nth-child(5)) { display: none; }
   .ny-hero-sky .ny-firework { top: 1.5% !important; width: 80px; opacity: .6; } /* overrides the inline desktop position */
-  .ny-hero-balloons { display: none; } /* the countdown ribbon already shows the year; no room for both */
   .ny-hero-sparkle:nth-of-type(n+4) { display: none; }
+  /* Corner garland scales down like the Christmas bough. */
+  .ny-hero-corner { width: 150px; opacity: .85; }
+  .ny-hero-corner .orn-sparkle { display: none; }
 }
 
 /* Year balloons: chunky foil digits bobbing on strings. */
@@ -258,7 +287,27 @@
 }
 .ny-confetti-piece.is-strip .ny-confetti-paper { width: 4px; height: 14px; }
 .ny-confetti-piece.is-dot .ny-confetti-paper { width: 7px; height: 7px; border-radius: 50%; }
-@media (max-width: 639px) { .ny-confetti-piece:nth-child(n+14) { display: none; } }
+/* Depth, like the Christmas snow: far pieces small and soft, near ones larger and bright. */
+.ny-confetti-piece.is-far { opacity: .55; filter: blur(.7px); }
+.ny-confetti-piece.is-far .ny-confetti-paper { width: 6px; height: 4px; }
+.ny-confetti-piece.is-far.is-strip .ny-confetti-paper { width: 3px; height: 9px; }
+.ny-confetti-piece.is-near .ny-confetti-paper { width: 12px; height: 8px; box-shadow: 0 0 6px rgb(255 240 200 / 45%); }
+.ny-confetti-piece.is-near.is-strip .ny-confetti-paper { width: 5px; height: 18px; }
+.ny-confetti-piece.is-near.is-dot .ny-confetti-paper { width: 9px; height: 9px; }
+/* Fine gold dust drifting down behind the confetti: one tiled sheet; 1870px is the LCM of
+   the 110px and 170px tiles, so the loop is seamless. */
+.ny-confetti-dust {
+  position: absolute;
+  inset: -1870px 0 0;
+  background-image:
+    radial-gradient(circle, rgb(224 176 79 / 80%) 0 .9px, transparent 1.5px),
+    radial-gradient(circle, rgb(125 115 216 / 60%) 0 .8px, transparent 1.4px);
+  background-size: 90px 110px, 140px 170px;
+  background-position: 0 0, 45px 60px;
+  opacity: .45;
+  animation: nyDust 70s linear infinite;
+}
+@media (max-width: 639px) { .ny-confetti-piece:nth-child(n+15) { display: none; } }
 
 /* ── Small decorations ──────────────────────────────────── */
 .ny-section-bunting { position: absolute; top: -1px; left: 0; right: 0; z-index: 2; width: 100%; height: 30px; pointer-events: none; }
@@ -327,6 +376,10 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), var(--ny-shadow);
 }
 [data-theme="dark"] .ny-step-badge { background: rgb(255 255 255 / 6%); }
+.ny-step-badge { animation: nyBadge 7s ease-in-out infinite; }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-step-card:nth-child(2) :is(.ny-step-badge, .ny-step-badge-art) { animation-delay: -2.3s; }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-step-card:nth-child(2) .ny-step-badge::after { animation-delay: -2.3s; }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-step-card:nth-child(3) :is(.ny-step-badge, .ny-step-badge-art) { animation-delay: -4.6s; }
 .ny-step-badge::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 50%) 50%, transparent 65%); transform: translateX(-120%); animation: nySheen 7s ease-in-out infinite; }
 .ny-step-badge-art { display: grid; place-items: center; animation: nyFloat 6s ease-in-out infinite; }
 .ny-step-watermark { position: absolute; right: -14px; bottom: -18px; z-index: 0; width: 120px; height: 120px; color: var(--ny-violet); opacity: .08; transform: rotate(-10deg); pointer-events: none; }
@@ -485,15 +538,26 @@
 @keyframes nyCloud { from { transform: translateX(-6px); } to { transform: translateX(8px); } }
 @keyframes nyAirBalloon { from { transform: translateY(4px) rotate(-2deg); } to { transform: translateY(-8px) rotate(2deg); } }
 @keyframes nyGlint { 0%, 100% { opacity: .25; transform: translateX(0); } 50% { opacity: .9; transform: translateX(6px); } }
+@keyframes nyGarland { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-1.2deg); } }
+@keyframes nyFly { 0% { transform: translate(-110%, 20px); } 25% { transform: translate(calc(50cqw - 55%), 4px); } 50%, 100% { transform: translate(calc(100cqw + 10%), 14px); } }
+@keyframes nyFlyBob { from { transform: translateY(-4px) rotate(-1.5deg); } to { transform: translateY(4px) rotate(1deg); } }
+@keyframes nyBannerWave { from { transform: skewY(-2deg) scaleY(.96); } to { transform: skewY(2deg) scaleY(1.03); } }
+@keyframes nyProp { to { transform: scaleY(-1); } }
+@keyframes nyDust { to { transform: translateY(1870px); } }
+@keyframes nyBadge { 0%, 100% { transform: perspective(320px) rotateY(-14deg) rotateX(4deg); } 50% { transform: perspective(320px) rotateY(14deg) rotateX(-4deg); } }
 
 /* ── Reduced motion: a still, festive scene ─────────────── */
 @media (prefers-reduced-motion: reduce) {
   .ny-ribbon-sparkle, .ny-hero-sparkle, .ny-balloon, .ny-firework-ring, .ny-flag, .ny-bead, .ny-label-mark, .ny-logo-hat svg,
   .ny-discoball, .ny-discoball-facets, .ny-step-badge-art, .ny-streamer, .ny-photo-bit, .ny-popper-bit, .ny-banner-stars,
+  .ny-confetti-dust, .ny-step-badge,
+  .ny-hero-garland, .ny-garland-glint, .ny-garland-rosette, .ny-garland-swag, .ny-flyer-bob, .ny-plane-banner, .ny-plane-body, .ny-plane-prop, .ny-tower-bubble, .ny-tower-pour,
   .ny-city-star, .ny-hero-window, .ny-wheel, .ny-wheel-light, .ny-city-beacon, .ny-river-glint, .ny-scene * { animation: none !important; }
   .restaurant-appearance[data-seasonal-template="new_year"] .ny-ribbon::after, .ny-gold-rule::before, .ny-step-badge::after { animation: none; opacity: 0; }
   .ny-hero-sparkle { opacity: .7; }
   .ny-firework-trail { animation: none; opacity: 0; }
+  .ny-flyer { display: none; }
+  .ny-tower-bubble { opacity: .7; }
   .ny-firework-burst { animation: none; opacity: .85; transform: scale(.9); }
   .ny-confetti-piece { animation: none; opacity: .55; transform: translateY(var(--still-y)); }
   .ny-confetti-paper { animation: none; transform: rotate(35deg); }

@@ -4,7 +4,7 @@ import { useRef, type CSSProperties } from 'react'
 import { ChristmasSnowDrift } from '@/components/site/christmas/ChristmasArt'
 import { PineBough } from '@/components/site/christmas/PineBough'
 import { ChristmasSleigh, ChristmasSnowman } from '@/components/site/christmas/Characters'
-import { Gift3D, HangingOrb, HangingStar3D, Sparkle, type OrbColor } from '@/components/site/christmas/Ornaments3D'
+import { Gift3D, HangingOrb, HangingStar3D, Sparkle, type OrbColor } from '@/components/site/seasonal/Ornaments3D'
 import { useHeroSceneMotion } from '@/components/site/seasonal/useHeroSceneMotion'
 
 /*
