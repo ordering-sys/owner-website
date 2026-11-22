@@ -106,8 +106,8 @@ test('owner website always mounts restaurant verification and the shop layout', 
     react: React,
     ...Object.fromEntries(['TableLocationGate', 'TableCartProvider', 'SiteFooter', 'SiteHeader', 'MobileBottomNav', 'RestaurantProvider'].map(name => [`@/components/site/${name}`, { [name]: name }])),
     '@/components/site/christmas/Snowfall': { Snowfall: 'Snowfall' },
-    '@/components/site/christmas/ChristmasTilt': { ChristmasTilt: 'ChristmasTilt' },
-    '@/components/site/christmas/ChristmasScrollFx': { ChristmasScrollFx: 'ChristmasScrollFx' },
+    '@/components/site/seasonal/TiltCards': { SeasonalTiltCards: 'SeasonalTiltCards' },
+    '@/components/site/seasonal/ScrollEffects': { SeasonalScrollEffects: 'SeasonalScrollEffects' },
   }).default
   const result = Layout({ children: 'Shop content' })
   assert.equal(result.type, React.Suspense)
@@ -146,7 +146,7 @@ test('Christmas artwork never uses an icon library', () => {
 
 test('Christmas hero scene renders 3D ornaments as hidden decoration', () => {
   const art = load('components/site/christmas/ChristmasArt.tsx', { react: React })
-  const motion = load('components/site/christmas/useFinePointerMotion.ts', { react: React })
+  const motion = load('components/site/seasonal/useFinePointerMotion.ts', { react: React })
   const ornaments = load('components/site/christmas/Ornaments3D.tsx', { react: React })
   const bough = load('components/site/christmas/PineBough.tsx', { react: React })
   const characters = load('components/site/christmas/Characters.tsx', { react: React })
@@ -156,7 +156,7 @@ test('Christmas hero scene renders 3D ornaments as hidden decoration', () => {
     '@/components/site/christmas/Ornaments3D': ornaments,
     '@/components/site/christmas/Characters': characters,
     '@/components/site/christmas/PineBough': bough,
-    '@/components/site/christmas/useFinePointerMotion': motion,
+    '@/components/site/seasonal/useFinePointerMotion': motion,
   })
   const render = () => renderToStaticMarkup(React.createElement(ChristmasHeroScene))
   const html = render()
@@ -225,7 +225,7 @@ test('Christmas footer village has depth layers, lights and a sleigh, rendered d
   const { ChristmasVillage } = load('components/site/christmas/Village.tsx', { react: React, '@/components/site/christmas/Characters': characters })
   const render = () => renderToStaticMarkup(React.createElement(ChristmasVillage, { className: 'xmas-footer-village' }))
   const village = render()
-  assert.match(village, /^<svg viewBox="0 0 1800 160" preserveAspectRatio="xMidYMax slice" class="xmas-scene xmas-village xmas-footer-village" aria-hidden="true"/)
+  assert.match(village, /^<svg viewBox="0 0 1800 160" preserveAspectRatio="xMidYMax slice" class="xmas-scene xmas-village xmas-footer-village" data-scroll-scene="" aria-hidden="true"/)
   for (const layer of ['sky', 'snowfall', 'far', 'mid', 'near']) assert.match(village, new RegExp(`<g class="xmas-village-${layer}">`), layer)
   assert(village.match(/class="xmas-village-window"/g).length >= 16, 'houses and lamps have windows that light up')
   assert.match(village, /class="xmas-village-sleigh"/)
@@ -237,7 +237,16 @@ test('Christmas footer village has depth layers, lights and a sleigh, rendered d
   assert.equal(render(), village, 'village markup must be deterministic')
 })
 
-test('Christmas scroll effects render nothing on the server', () => {
-  const { ChristmasScrollFx } = load('components/site/christmas/ChristmasScrollFx.tsx', { react: React })
-  assert.equal(renderToStaticMarkup(React.createElement(ChristmasScrollFx)), '')
+test('seasonal scroll effects render nothing on the server', () => {
+  const { SeasonalScrollEffects } = load('components/site/seasonal/ScrollEffects.tsx', { react: React })
+  assert.equal(renderToStaticMarkup(React.createElement(SeasonalScrollEffects)), '')
+})
+
+test('seasonal motion is shared: no template-specific motion hooks remain in markup or Christmas CSS', () => {
+  const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
+  const sources = ['app/(site)/page.tsx', 'app/(site)/about/page.tsx', 'app/(site)/contact/page.tsx', 'app/(site)/map/page.tsx', 'components/site/order/OrderContent.tsx', 'components/site/TemplatePreviewContent.tsx', 'app/christmas.css']
+  for (const file of sources) assert.doesNotMatch(read(file), /data-xmas-(reveal|tilt)|xmas-reveal-ready/, file)
+  const shared = read('app/seasonal.css')
+  for (const hook of ['[data-tilt]', '[data-reveal]', '[data-reveal-ready]', 'prefers-reduced-motion']) assert(shared.includes(hook), `seasonal.css covers ${hook}`)
+  assert.match(read('app/layout.tsx'), /import '\.\/seasonal\.css'\s+import '\.\/christmas\.css'/, 'shared styles load before template styles')
 })

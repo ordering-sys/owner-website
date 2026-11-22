@@ -5,9 +5,9 @@ import { ChristmasSleigh } from '@/components/site/christmas/Characters'
  * Storybook winter village for the top of the footer.
  *
  * Four depth layers (sky, far forest, houses, foreground) are separate groups so
- * ChristmasScrollFx can move them at different speeds while the page scrolls
+ * SeasonalScrollEffects can move them at different speeds while the page scrolls
  * (CSS reads the --p progress variable). When the village scrolls into view,
- * ChristmasScrollFx sets [data-lit]: windows and lamps switch on one by one and
+ * SeasonalScrollEffects sets [data-lit]: windows and lamps switch on one by one and
  * Santa's sleigh crosses the sky every ~16s while it stays in view. Snow falls over the town
  * throughout. Without script everything is simply lit and still.
  *
@@ -133,7 +133,7 @@ const townTreeBulbs = [[-14, -48], [12, -42], [-8, -32], [6, -24], [-16, -16], [
 
 export function ChristmasVillage({ className = '' }: { className?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  return <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className={`xmas-scene xmas-village ${className}`} aria-hidden="true" focusable="false">
+  return <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className={`xmas-scene xmas-village ${className}`} data-scroll-scene="" aria-hidden="true" focusable="false">
     <defs>
       {/* The snowy ground fades out at the bottom, so it melts into the footer with no band. */}
       <linearGradient id={`${id}-ground`} x1="0" y1="0" x2="0" y2="1">

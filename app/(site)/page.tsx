@@ -71,7 +71,7 @@ export default function OwnerHome() {
         {loading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label={lang === 'km' ? 'កំពុងផ្ទុកម៉ឺនុយ' : 'Loading menu'}>
           {[1, 2, 3, 4].map(index => <div key={index} className="skeleton h-64 rounded-xl" />)}
         </div> : featuredItems.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredItems.map((item, index) => <Link key={item.id} href={`/order${qs}`} data-xmas-tilt={christmas ? '' : undefined} data-xmas-reveal={christmas ? '' : undefined} className={`card card-hover group overflow-hidden rounded-xl border ${christmas ? 'christmas-menu-card' : ''}`} style={christmas ? { textDecoration: 'none', '--reveal-i': index } as CSSProperties : { borderColor: 'var(--bg-border)', textDecoration: 'none' }}>
+          {featuredItems.map((item, index) => <Link key={item.id} href={`/order${qs}`} data-tilt={christmas ? '' : undefined} data-reveal={christmas ? '' : undefined} className={`card card-hover group overflow-hidden rounded-xl border ${christmas ? 'christmas-menu-card' : ''}`} style={christmas ? { textDecoration: 'none', '--reveal-i': index } as CSSProperties : { borderColor: 'var(--bg-border)', textDecoration: 'none' }}>
             <div className="aspect-[4/3] overflow-hidden" style={{ background: 'var(--bg-elevated)' }}>
               <MenuImage src={item.image_url} alt={lang === 'km' ? item.name_km : item.name_en} className="size-full object-cover transition-transform duration-150 group-hover:scale-105">
                 <div className="flex size-full items-center justify-center"><UtensilsCrossed className="size-8" style={{ color: 'var(--text-dim)' }} aria-hidden="true" /></div>
@@ -101,7 +101,7 @@ export default function OwnerHome() {
             { Icon: QrCode, title: t('how1Title', lang), description: t('how1Desc', lang) },
             { Icon: UtensilsCrossed, title: t('how2Title', lang), description: t('how2Desc', lang) },
             { Icon: ArrowRight, title: t('how3Title', lang), description: t('how3Desc', lang) },
-          ].map(({ Icon, title, description }, index) => <article key={title} data-xmas-tilt={christmas ? '' : undefined} data-xmas-reveal={christmas ? '' : undefined} className={`home-step-card relative overflow-hidden rounded-xl border p-6 ${christmas ? 'christmas-step-card' : ''}`} style={christmas ? { '--reveal-i': index } as CSSProperties : { borderColor: 'var(--bg-border)', background: 'var(--bg-base)' }}>
+          ].map(({ Icon, title, description }, index) => <article key={title} data-tilt={christmas ? '' : undefined} data-reveal={christmas ? '' : undefined} className={`home-step-card relative overflow-hidden rounded-xl border p-6 ${christmas ? 'christmas-step-card' : ''}`} style={christmas ? { '--reveal-i': index } as CSSProperties : { borderColor: 'var(--bg-border)', background: 'var(--bg-base)' }}>
             {template === 'christmas' ? <ChristmasStepArt index={index} /> : <Icon className="mb-5 size-6" style={{ color: 'var(--primary)' }} aria-hidden="true" />}
             <h3 className="relative z-10 mb-2 font-bold" style={{ color: 'var(--text-primary)' }}>{title}</h3>
             <p className="relative z-10 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>{description}</p>
@@ -113,13 +113,13 @@ export default function OwnerHome() {
     <section className={`border-t ${christmas ? 'xmas-story-section' : ''}`} style={{ borderColor: 'var(--bg-border)' }} aria-labelledby="home-about-title">
       <div className={`mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:px-6 sm:py-16 md:grid-cols-2 md:gap-12 ${christmas ? 'xmas-story-grid' : ''}`}>
         {/* The frame decoration hangs past the photo's edges, so it sits outside the clipped image box. */}
-        <div className="relative" data-xmas-reveal={christmas ? '' : undefined}>
+        <div className="relative" data-reveal={christmas ? '' : undefined}>
           <div className={`relative aspect-[4/3] overflow-hidden rounded-2xl border ${christmas ? 'xmas-photo' : ''}`} style={{ borderColor: 'var(--bg-border)', background: 'var(--bg-surface)' }}>
             <Image src="/images/hero-coffee-3d.jpg" alt={lang === 'km' ? 'កាហ្វេនៅក្នុងពែង' : 'Coffee in a cup'} fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
           </div>
           {christmas && <ChristmasPhotoDecor />}
         </div>
-        <div data-xmas-reveal={christmas ? '' : undefined} style={christmas ? { '--reveal-i': 2 } as CSSProperties : undefined}>
+        <div data-reveal={christmas ? '' : undefined} style={christmas ? { '--reveal-i': 2 } as CSSProperties : undefined}>
           <p className={`label-overline mb-2 ${christmas ? 'xmas-overline' : ''}`}>{christmas && <ChristmasHolly />}{t('storyBadge', lang)}</p>
           <h2 id="home-about-title" className={`heading-section ${christmas ? 'mb-3' : 'mb-4'}`}>{restaurant?.name ?? t('storyTitle', lang)}</h2>
           {christmas && <div className="mb-5"><ChristmasCandyRule /></div>}

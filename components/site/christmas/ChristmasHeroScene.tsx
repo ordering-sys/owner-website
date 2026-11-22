@@ -5,7 +5,7 @@ import { ChristmasSnowDrift } from '@/components/site/christmas/ChristmasArt'
 import { PineBough } from '@/components/site/christmas/PineBough'
 import { ChristmasSleigh, ChristmasSnowman } from '@/components/site/christmas/Characters'
 import { Gift3D, HangingOrb, HangingStar3D, Sparkle, type OrbColor } from '@/components/site/christmas/Ornaments3D'
-import { useFinePointerMotion } from '@/components/site/christmas/useFinePointerMotion'
+import { useFinePointerMotion } from '@/components/site/seasonal/useFinePointerMotion'
 
 /*
  * Hero decoration: a full pine bough in the top-right corner with glass baubles and a 3D star,

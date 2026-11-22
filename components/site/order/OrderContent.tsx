@@ -134,7 +134,7 @@ export default function OrderContent() {
                 key={item.id}
                 className="hover-3d group w-full h-full cursor-pointer"
                 onClick={() => setDetailItem(item)}
-                data-xmas-reveal={christmas ? '' : undefined}
+                data-reveal={christmas ? '' : undefined}
                 style={christmas ? { '--reveal-i': index % 4 } as CSSProperties : undefined}
               >
                 <article className={`card flex flex-col h-full overflow-hidden ${khmerNewYear ? 'khmer-menu-product' : ''} ${christmas ? 'christmas-menu-card relative' : ''}`} style={{ zIndex: 2, pointerEvents: 'none' }}>

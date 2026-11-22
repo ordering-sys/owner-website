@@ -1,0 +1,52 @@
+/* ═══════════════════════════════════════════════════════════
+   Shared motion for every seasonal template.
+   Script: components/site/seasonal/* (mounted for any active template).
+   Markup opts in with attributes, so a template only adds art and colours:
+
+     data-tilt          3D tilt + glare under the mouse (TiltCards.tsx)
+     data-reveal        fade and rise in on scroll; --reveal-i staggers (ScrollEffects.tsx)
+     data-scroll-scene  gets [data-lit] while on screen and a --p scroll progress
+
+   Templates can tune the look with --seasonal-glare and --seasonal-shadow-hover.
+   Motion rules: transform/opacity only; prefers-reduced-motion turns it all off.
+   ═══════════════════════════════════════════════════════════ */
+
+/* 3D tilt + glare. TiltCards writes --rx/--ry/--gx/--gy on mouse devices only;
+   touch devices still get the plain lift on :hover. The scroll reveal (opacity and
+   the separate `translate` property) shares this transition list, because the tilt
+   rule must win over the cards' own transitions. */
+.restaurant-appearance[data-seasonal-template] [data-tilt] {
+  --reveal-delay: calc(var(--reveal-i, 0) * 110ms);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1), box-shadow .3s ease, opacity .7s ease var(--reveal-delay), translate .8s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay) !important;
+}
+.restaurant-appearance[data-seasonal-template] [data-tilt]:hover { --lift: -4px; box-shadow: var(--seasonal-shadow-hover, 0 18px 36px -18px rgb(0 0 0 / 35%)); }
+.restaurant-appearance[data-seasonal-template] [data-tilt][data-tilting] { transition: transform .12s ease-out, box-shadow .3s ease, opacity .7s ease, translate .8s cubic-bezier(.2, .7, .2, 1) !important; }
+.restaurant-appearance[data-seasonal-template] [data-tilt]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), var(--seasonal-glare, rgb(255 255 255 / 25%)), transparent 55%);
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template] [data-tilt][data-tilting]::after { opacity: 1; }
+
+/* Scroll reveal. Content is hidden only after the script has marked <html> ready,
+   so nothing is lost without script; reduced motion never sets the flag. */
+.restaurant-appearance[data-seasonal-template] [data-reveal] {
+  transition: opacity .7s ease calc(var(--reveal-i, 0) * 110ms), translate .8s cubic-bezier(.2, .7, .2, 1) calc(var(--reveal-i, 0) * 110ms);
+}
+[data-reveal-ready] .restaurant-appearance[data-seasonal-template] [data-reveal]:not([data-shown]) { opacity: 0; translate: 0 32px; }
+/* Menu cards keep DaisyUI's filter transition for their hover shadow alongside the reveal. */
+.restaurant-appearance[data-seasonal-template] .hover-3d[data-reveal] {
+  transition: filter 240ms ease-out, opacity .7s ease calc(var(--reveal-i, 0) * 90ms), translate .8s cubic-bezier(.2, .7, .2, 1) calc(var(--reveal-i, 0) * 90ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .restaurant-appearance[data-seasonal-template] [data-tilt] { transition: none !important; }
+  .restaurant-appearance[data-seasonal-template] :is([data-reveal], .hover-3d[data-reveal]) { transition: none; }
+}

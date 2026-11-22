@@ -37,7 +37,7 @@ function AboutContent() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
-        <div data-xmas-reveal={christmas ? '' : undefined} className={`relative rounded-3xl overflow-hidden flex items-center justify-center p-10 min-h-72 sm:min-h-96 ${christmas ? 'xmas-quote' : ''}`}
+        <div data-reveal={christmas ? '' : undefined} className={`relative rounded-3xl overflow-hidden flex items-center justify-center p-10 min-h-72 sm:min-h-96 ${christmas ? 'xmas-quote' : ''}`}
           style={{ background: 'linear-gradient(145deg, #2a2118, #12100d)', border: '1px solid var(--bg-border)' }}>
           <div aria-hidden="true" className="absolute -top-20 -right-20 w-72 h-72 rounded-full" style={{ background: 'radial-gradient(circle, rgba(240,167,66,0.25), transparent 70%)' }} />
           <div aria-hidden="true" className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(48,201,160,0.16), transparent 70%)' }} />
@@ -46,7 +46,7 @@ function AboutContent() {
           </p>
         </div>
 
-        <div data-xmas-reveal={christmas ? '' : undefined} style={revealAt(christmas, 1)}>
+        <div data-reveal={christmas ? '' : undefined} style={revealAt(christmas, 1)}>
           <div className="inline-flex items-center gap-2 mb-5" style={{ color: 'var(--primary)' }}>
             <Coffee className="w-5 h-5" aria-hidden="true" />
             <span className="font-semibold">{visit?.restaurant.name ?? (lang === 'km' ? 'ហាងរបស់អ្នក' : 'Your restaurant')}</span>
@@ -72,7 +72,7 @@ function AboutContent() {
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {highlights.map(({ title, description, Icon }, index) => (
-            <article key={title} data-xmas-reveal={christmas ? '' : undefined} className={`rounded-2xl border p-6 ${christmas ? 'xmas-card relative overflow-hidden' : ''}`} style={christmas ? revealAt(true, index) : { background: 'var(--bg-surface)', borderColor: 'var(--bg-border)' }}>
+            <article key={title} data-reveal={christmas ? '' : undefined} className={`rounded-2xl border p-6 ${christmas ? 'xmas-card relative overflow-hidden' : ''}`} style={christmas ? revealAt(true, index) : { background: 'var(--bg-surface)', borderColor: 'var(--bg-border)' }}>
               <div className="flex items-start justify-between gap-4 mb-8">
                 <span className={`inline-flex size-11 items-center justify-center rounded-xl ${christmas ? 'xmas-icon-chip' : ''}`} style={christmas ? undefined : { background: 'var(--primary-glow)', color: 'var(--primary)' }}>
                   <Icon className="size-5" aria-hidden="true" />
@@ -88,7 +88,7 @@ function AboutContent() {
 
       <section className="mt-20 grid gap-8 lg:grid-cols-2 lg:items-center" aria-labelledby="about-table-title">
         {/* The Christmas frame decoration hangs past the photo's edges, so it sits outside the clipped box. */}
-        <div className="relative lg:h-full" data-xmas-reveal={christmas ? '' : undefined}>
+        <div className="relative lg:h-full" data-reveal={christmas ? '' : undefined}>
           <div className={`relative min-h-80 aspect-[4/3] overflow-hidden rounded-2xl border lg:aspect-auto lg:h-full ${christmas ? 'xmas-photo' : ''}`} style={{ borderColor: 'var(--bg-border)', background: 'var(--bg-elevated)' }}>
             <Image
               src="/images/hero-coffee-3d.jpg"
@@ -100,7 +100,7 @@ function AboutContent() {
           </div>
           {christmas && <ChristmasPhotoDecor />}
         </div>
-        <div className="lg:pl-6" data-xmas-reveal={christmas ? '' : undefined} style={revealAt(christmas, 1)}>
+        <div className="lg:pl-6" data-reveal={christmas ? '' : undefined} style={revealAt(christmas, 1)}>
           <p className={`label-overline mb-2 ${christmas ? 'xmas-overline' : ''}`}>{christmas && <ChristmasHolly />}{t('aboutTableBadge', lang)}</p>
           <h2 id="about-table-title" className={`heading-section ${christmas ? 'mb-3' : 'mb-4'}`}>{t('aboutTableTitle', lang)}</h2>
           {christmas && <div className="mb-4"><ChristmasCandyRule /></div>}
@@ -116,7 +116,7 @@ function AboutContent() {
         </div>
       </section>
 
-      <section data-xmas-reveal={christmas ? '' : undefined} className={`mt-20 rounded-2xl border p-6 sm:p-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between ${christmas ? 'xmas-card xmas-visit-card relative overflow-hidden' : ''}`} style={christmas ? undefined : { background: 'var(--bg-surface)', borderColor: 'var(--bg-border)' }} aria-labelledby="about-visit-title">
+      <section data-reveal={christmas ? '' : undefined} className={`mt-20 rounded-2xl border p-6 sm:p-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between ${christmas ? 'xmas-card xmas-visit-card relative overflow-hidden' : ''}`} style={christmas ? undefined : { background: 'var(--bg-surface)', borderColor: 'var(--bg-border)' }} aria-labelledby="about-visit-title">
         <div className="max-w-xl">
           <h2 id="about-visit-title" className="heading-section mb-2">{t('aboutVisitTitle', lang)}</h2>
           <p style={{ color: 'var(--text-secondary)' }}>{lang === 'km' ? 'មើលម៉ឺនុយ ឬទីតាំងហាងរបស់អ្នក។' : 'Explore your restaurant’s menu or find its location.'}</p>

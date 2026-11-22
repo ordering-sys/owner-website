@@ -34,6 +34,9 @@
   --xmas-glare: rgb(255 255 255 / 38%);
   --xmas-shadow: 0 1px 2px rgb(31 94 70 / 6%), 0 6px 16px rgb(31 94 70 / 7%), 0 18px 36px -20px rgb(194 59 69 / 18%);
   --xmas-shadow-hover: 0 2px 4px rgb(31 94 70 / 8%), 0 14px 30px rgb(31 94 70 / 12%), 0 28px 48px -22px rgb(194 59 69 / 28%);
+  /* Hooks for the shared motion styles in app/seasonal.css (they follow the dark overrides below). */
+  --seasonal-glare: var(--xmas-glare);
+  --seasonal-shadow-hover: var(--xmas-shadow-hover);
 }
 [data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] {
   --xmas-pine: #0f2a21;
@@ -117,36 +120,6 @@
 }
 .restaurant-appearance[data-seasonal-template="christmas"] .christmas-menu-card:focus-visible { outline: 2px solid var(--xmas-berry); outline-offset: 3px; }
 
-/* 3D tilt + glare. ChristmasTilt.tsx writes --rx/--ry/--gx/--gy on mouse devices only;
-   touch devices still get the plain lift on :hover. */
-/* The scroll reveal (opacity + the separate `translate` property) shares this transition list,
-   because the tilt rule must win over the cards' own transitions. */
-.restaurant-appearance[data-seasonal-template="christmas"] [data-xmas-tilt] {
-  --reveal-delay: calc(var(--reveal-i, 0) * 110ms);
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
-  transition: transform .5s cubic-bezier(.2, .7, .2, 1), box-shadow .3s ease, opacity .7s ease var(--reveal-delay), translate .8s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay) !important;
-}
-.restaurant-appearance[data-seasonal-template="christmas"] [data-xmas-tilt]:hover { --lift: -4px; box-shadow: var(--xmas-shadow-hover); }
-.restaurant-appearance[data-seasonal-template="christmas"] [data-xmas-tilt][data-tilting] { transition: transform .12s ease-out, box-shadow .3s ease, opacity .7s ease, translate .8s cubic-bezier(.2, .7, .2, 1) !important; }
-
-/* Scroll reveal (ChristmasScrollFx.tsx). Hidden only after the script has marked <html> ready,
-   so content is never lost without script; reduced motion never sets the flag. */
-.restaurant-appearance[data-seasonal-template="christmas"] [data-xmas-reveal] {
-  transition: opacity .7s ease calc(var(--reveal-i, 0) * 110ms), translate .8s cubic-bezier(.2, .7, .2, 1) calc(var(--reveal-i, 0) * 110ms);
-}
-[data-xmas-reveal-ready] .restaurant-appearance[data-seasonal-template="christmas"] [data-xmas-reveal]:not([data-shown]) { opacity: 0; translate: 0 32px; }
-.restaurant-appearance[data-seasonal-template="christmas"] [data-xmas-tilt]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: inherit;
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), var(--xmas-glare), transparent 55%);
-  opacity: 0;
-  transition: opacity .3s ease;
-  pointer-events: none;
-}
-.restaurant-appearance[data-seasonal-template="christmas"] [data-xmas-tilt][data-tilting]::after { opacity: 1; }
 
 /* ── Glass ornaments (Ornaments3D.tsx) ───────────────────── */
 .xmas-pendulum {
@@ -639,10 +612,6 @@
   border-color: transparent;
   box-shadow: 0 6px 16px -6px rgb(143 34 48 / 60%), inset 0 0 0 1px rgb(242 201 122 / 50%);
 }
-/* Menu cards keep DaisyUI's filter transition for their hover shadow alongside the reveal. */
-.restaurant-appearance[data-seasonal-template="christmas"] .hover-3d[data-xmas-reveal] {
-  transition: filter 240ms ease-out, opacity .7s ease calc(var(--reveal-i, 0) * 90ms), translate .8s cubic-bezier(.2, .7, .2, 1) calc(var(--reveal-i, 0) * 90ms);
-}
 
 /* ── Lower home sections & footer (SectionDecor.tsx) ──────── */
 .restaurant-appearance[data-seasonal-template="christmas"] {
@@ -723,7 +692,7 @@
   background: linear-gradient(180deg, var(--xmas-section-a) 0%, var(--xmas-section-b) 45%, var(--xmas-section-a) 100%);
 }
 .restaurant-appearance[data-seasonal-template="christmas"] .xmas-footer .site-footer-accent { display: none; }
-/* Village (Village.tsx). ChristmasScrollFx sets --p (0 → 1 while it rises into view) and
+/* Village (Village.tsx). SeasonalScrollEffects sets --p (0 → 1 while it rises into view) and
    [data-lit] while it is on screen. Without script --p is 1 and everything is lit and still.
    Height follows the width (viewBox 1800×160 ≈ 8.9vw) so the sky is never cropped. */
 .xmas-footer-village { display: block; width: 100%; height: clamp(110px, 8.9vw, 200px); }
@@ -741,8 +710,8 @@
 /* Lights come on one by one (--d is each window's order) and switch off when the village leaves. */
 .xmas-village-window { transition: opacity .6s ease var(--d, 0s); }
 .xmas-village-glow { opacity: .35; transition: opacity .8s ease var(--d, 0s); }
-:is(.xmas-village[data-lit], :root:not([data-xmas-reveal-ready]) .xmas-village) .xmas-village-glow { animation: xmasGlow 3.4s ease-in-out calc(var(--d, 0s) + .8s) infinite; }
-[data-xmas-reveal-ready] .xmas-village:not([data-lit]) :is(.xmas-village-window, .xmas-village-glow) { opacity: 0; transition-delay: 0s; }
+:is(.xmas-village[data-lit], :root:not([data-reveal-ready]) .xmas-village) .xmas-village-glow { animation: xmasGlow 3.4s ease-in-out calc(var(--d, 0s) + .8s) infinite; }
+[data-reveal-ready] .xmas-village:not([data-lit]) :is(.xmas-village-window, .xmas-village-glow) { opacity: 0; transition-delay: 0s; }
 
 /* Santa flies over as soon as the village lights up, then every 12s while it stays in view.
    Three motions stack: the flight path, a bob-and-rock, and galloping reindeer legs. */
@@ -867,7 +836,6 @@
   .xmas-blink, .xmas-sleigh-bob, .xmas-page-figure, .xmas-banner-figure, .xmas-banner-stars,
   .xmas-reindeer, .xmas-sleigh-dust, .xmas-bough-bow, .xmas-holly, .xmas-candy-rule::before, .xmas-wreath-sway,
   .xmas-photo-decor .xmas-bulb, .xmas-bough .xmas-bulb, .xmas-deer-legs { animation: none; }
-  .restaurant-appearance[data-seasonal-template="christmas"] .hover-3d[data-xmas-reveal] { transition: none; }
   .xmas-scene, .xmas-scene * { animation: none !important; }
   /* Show the moments that tell each story: steam, smoke and hearts visible, letter out, flag up. */
   .xmas-steam, .xmas-float-heart { opacity: .7; }
@@ -877,5 +845,4 @@
   .xmas-gift-cube { transform: rotateX(-16deg) rotateY(-28deg); }
   .xmas-star3d { transform: rotateY(-20deg); }
   .restaurant-appearance[data-seasonal-template="christmas"] .xmas-ribbon::after { animation: none; opacity: 0; }
-  .restaurant-appearance[data-seasonal-template="christmas"] [data-xmas-tilt] { transition: none !important; }
 }

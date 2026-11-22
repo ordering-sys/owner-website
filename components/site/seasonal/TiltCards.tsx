@@ -1,14 +1,15 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useFinePointerMotion } from '@/components/site/christmas/useFinePointerMotion'
+import { useFinePointerMotion } from '@/components/site/seasonal/useFinePointerMotion'
 
 /**
- * One delegated listener that gives every `[data-xmas-tilt]` card a soft 3D tilt
- * and a light glare that follows the mouse. Cheaper than a hook per card, and it
- * writes CSS variables only, so React never re-renders while the mouse moves.
+ * Shared by every seasonal template: one delegated listener that gives each `[data-tilt]`
+ * card a soft 3D tilt and a light glare that follows the mouse (styles in app/seasonal.css).
+ * Cheaper than a hook per card, and it writes CSS variables only, so React never
+ * re-renders while the mouse moves.
  */
-export function ChristmasTilt() {
+export function SeasonalTiltCards() {
   const enabled = useFinePointerMotion()
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function ChristmasTilt() {
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return
       const target = event.target instanceof Element ? event.target : null
-      const card = target?.closest<HTMLElement>('[data-xmas-tilt]') ?? null
+      const card = target?.closest<HTMLElement>('[data-tilt]') ?? null
       if (card !== active) {
         if (active) release(active)
         active = card
