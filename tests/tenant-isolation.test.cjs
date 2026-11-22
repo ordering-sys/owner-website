@@ -161,13 +161,9 @@ test('Wi-Fi credentials belong to the verified restaurant and require fresh GPS'
 
 test('Telegram sends only to the configured restaurant chat and never falls back to global chats', async () => {
   const f = fixture(), deliveries = []
-<<<<<<< HEAD
-  const telegram = load('lib/telegram.ts', { 'node:crypto': require('node:crypto'), 'server-only': {}, '@/lib/supabase/admin': f.database, '@/lib/server-secret': { serverSecret: () => 'test-token' } }, {
-    fetch: async (_url, options) => { deliveries.push(JSON.parse(options.body)); return { ok: true } },
-=======
   const telegram = load('lib/telegram.ts', { 'server-only': {}, 'node:crypto': require('node:crypto'), '@/lib/supabase/admin': f.database, '@/lib/server-secret': { serverSecret: () => 'test-token' } }, {
+    // lib/telegram.ts reads the Bot API body (`body.ok`), so the fake response needs json().
     fetch: async (_url, options) => { deliveries.push(JSON.parse(options.body)); return { ok: true, json: async () => ({ ok: true }) } },
->>>>>>> 72e10de85d146c9588366e9789e604be80caa275
   })
   assert.equal(await telegram.sendRestaurantTelegram('a', 'A order'), true)
   assert.equal(deliveries[0].chat_id, 'chat-a')
@@ -189,7 +185,7 @@ test('Telegram uses the bot a restaurant admin connected in the admin dashboard'
   const f = fixture(), deliveries = []
   const secrets = { NEXTAUTH_SECRET: 'shared-admin-secret' }
   const telegram = load('lib/telegram.ts', { 'node:crypto': crypto, 'server-only': {}, '@/lib/supabase/admin': f.database, '@/lib/server-secret': { serverSecret: name => secrets[name] } }, {
-    fetch: async (url, options) => { deliveries.push({ url, body: JSON.parse(options.body) }); return { ok: true } },
+    fetch: async (url, options) => { deliveries.push({ url, body: JSON.parse(options.body) }); return { ok: true, json: async () => ({ ok: true }) } },
   })
   f.rows.restaurant_telegram_settings.push({ restaurant_id: 'a', token_encrypted: encrypt('123:restaurant-a-bot', 'a', 'shared-admin-secret'), chat_id: '-100555', enabled: true })
   assert.equal(await telegram.sendRestaurantTelegram('a', 'A order'), true)
