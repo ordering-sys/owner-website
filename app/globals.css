@@ -301,6 +301,10 @@ input, select, textarea { font-size: 16px; }
 }
 .btn-outline:hover  { background: rgba(255,255,255,0.12); border-color: rgba(237,240,244,0.6); transform: translateY(-1px); }
 .btn-outline:active { transform: translateY(0); }
+/* The base style is white-on-glass for dark backgrounds; light mode needs dark ink.
+   Contrast on --bg-base: text 17.5:1, border 3.4:1, hover border 3.3:1. */
+[data-theme="light"] .btn-outline { background: var(--bg-surface); color: var(--text-primary); border-color: #7d8796; }
+[data-theme="light"] .btn-outline:hover { background: var(--bg-hover); border-color: var(--primary); }
 
 /* ── Icon button ── */
 .btn-icon {
@@ -527,89 +531,11 @@ input, select, textarea { font-size: 16px; }
 .seasonal-ribbon span { font-size: 1.2rem; line-height: 1; }
 .restaurant-appearance[data-seasonal-template] .animate-bean-fall:nth-child(3n) { color: var(--primary-light); filter: drop-shadow(0 0 8px var(--primary-glow)); }
 .restaurant-appearance[data-seasonal-template="water_festival"] .animate-bean-fall:nth-child(3n) { color: #78d7f2; }
-.restaurant-appearance[data-seasonal-template="christmas"] {
-  --christmas-green: #16734d;
-  --christmas-gold: #9b6916;
-  --christmas-ice: #397b9e;
-}
-[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] {
-  --christmas-green: #8bd7a9;
-  --christmas-gold: #f4ca78;
-  --christmas-ice: #cfebfa;
-}
-
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card {
-  border-color: rgb(var(--brand-rgb) / 28%);
-  background: linear-gradient(135deg, rgb(var(--brand-rgb) / 7%), transparent 68%), var(--bg-card);
-  box-shadow: var(--shadow-sm);
-  isolation: isolate;
-}
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, var(--christmas-green), var(--primary), var(--christmas-gold));
-  opacity: .85;
-  animation: christmasCardGlow 5s ease-in-out infinite;
-}
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-icon {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  margin-bottom: 1.25rem;
-  border-radius: 14px;
-  color: #fff;
-  background: #16734d;
-  box-shadow: 0 8px 18px rgba(22, 115, 77, .18);
-  animation: christmasIconFloat 4.5s ease-in-out infinite;
-}
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(2) .christmas-step-icon { background: #c73343; box-shadow: 0 8px 18px rgba(199, 51, 67, .18); animation-delay: -1.5s; }
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(3) .christmas-step-icon { background: #a97318; box-shadow: 0 8px 18px rgba(169, 115, 24, .18); animation-delay: -3s; }
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-watermark {
-  position: absolute;
-  right: -10px;
-  bottom: -14px;
-  width: 100px;
-  height: 100px;
-  color: var(--christmas-green);
-  opacity: .08;
-  transform: rotate(-12deg);
-  pointer-events: none;
-}
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(2) .christmas-step-watermark { color: var(--primary); }
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(3) .christmas-step-watermark { color: var(--christmas-gold); }
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-menu-card { border-color: rgb(var(--brand-rgb) / 25%); }
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-menu-icon {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgb(var(--brand-rgb) / 18%);
-  border-radius: 11px;
-  color: var(--primary);
-  background: var(--bg-card);
-  box-shadow: var(--shadow-sm);
-}
-@keyframes christmasCardGlow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
-@keyframes christmasIconFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) {
-  .restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card::before,
-  .restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-icon { animation: none; }
-}
-@keyframes seasonalSnow { 0%, 100% { transform: translateX(-9px) rotate(-20deg); } 50% { transform: translateX(13px) rotate(24deg); } }
+/* Christmas template styles live in app/christmas.css */
 @keyframes seasonalFlower { 0%, 100% { transform: translateX(-8px) rotate(-16deg); } 50% { transform: translateX(15px) rotate(30deg); } }
 @keyframes seasonalLantern { 0%, 100% { transform: translateX(0) rotate(-8deg); } 50% { transform: translateX(8px) rotate(8deg); } }
 @keyframes seasonalStars { 0%, 100% { transform: scale(.8) rotate(-12deg); } 50% { transform: scale(1.12) rotate(14deg); } }
 @keyframes seasonalWaves { 0%, 100% { transform: translateX(-12px) translateY(0); } 50% { transform: translateX(12px) translateY(-6px); } }
-.restaurant-appearance[data-seasonal-template="christmas"] .seasonal-ornament { animation-name: seasonalSnow; }
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .seasonal-ornament { animation-name: seasonalFlower; }
 .restaurant-appearance[data-seasonal-template="chinese_new_year"] .seasonal-ornament { animation-name: seasonalLantern; }
 .restaurant-appearance[data-seasonal-template="new_year"] .seasonal-ornament { animation-name: seasonalStars; }
@@ -853,15 +779,6 @@ input, select, textarea { font-size: 16px; }
   }
 }
 
-@keyframes christmasFall {
-  0% { transform: translateY(-80px) rotate(-12deg); opacity: 0; }
-  12%, 88% { opacity: .72; }
-  100% { transform: translateY(calc(100vh + 160px)) rotate(18deg); opacity: 0; }
-}
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-particle { animation-name: christmasFall; }
-@media (max-width: 639px) {
-  .restaurant-appearance[data-seasonal-template="christmas"] .christmas-particle:nth-child(n+9) { display: none; }
-}
 
 .animate-bean-fall {
   animation-name: beanFall;

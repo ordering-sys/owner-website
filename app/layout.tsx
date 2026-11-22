@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import './christmas.css'
 import { ThemeProvider } from '@/lib/theme-context'
 
 const siteTitle = 'Shop QR Scan System'

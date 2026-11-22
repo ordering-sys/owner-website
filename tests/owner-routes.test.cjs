@@ -35,7 +35,7 @@ test('owner home remains accessible and carries QR credentials into its links', 
     '@/components/site/CoffeeBeanRain': { CoffeeBeanRain: 'CoffeeBeanRain' },
     '@/components/site/Hero3DShowcase': { Hero3DShowcase: 'Hero3DShowcase' },
     '@/components/site/SeasonalIcon': { SeasonalIcon: 'SeasonalIcon' },
-    '@/components/site/ChristmasIcon': { ChristmasIcon: 'ChristmasIcon', ChristmasStepDecoration: 'ChristmasStepDecoration' },
+    '@/components/site/christmas/ChristmasDecor': { ChristmasGarland: 'ChristmasGarland', ChristmasGreeting: 'ChristmasGreeting', ChristmasHero: 'ChristmasHero', ChristmasMenuTag: 'ChristmasMenuTag', ChristmasStepArt: 'ChristmasStepArt', ChristmasCandyRule: 'ChristmasCandyRule', ChristmasHolly: 'ChristmasHolly', ChristmasPhotoDecor: 'ChristmasPhotoDecor' },
     '@/components/site/TemplatePreviewContent': { TemplatePreviewContent: 'TemplatePreviewContent' },
     '@/components/site/MenuImage': { MenuImage: 'MenuImage' },
     '@/components/site/RestaurantProvider': { useRestaurant: () => ({ visit: { restaurant: { name: 'Test cafe', description: 'Hello' } }, table, token }) },
@@ -85,7 +85,7 @@ test('without a table QR, the site layout remains and Home shows its own scan pr
       '@/components/site/CoffeeBeanRain': { CoffeeBeanRain: () => { throw new Error('No animation before scan') } },
       '@/components/site/Hero3DShowcase': { Hero3DShowcase: () => { throw new Error('No animation before scan') } },
       '@/components/site/SeasonalIcon': { SeasonalIcon: () => null },
-      '@/components/site/ChristmasIcon': { ChristmasIcon: () => null, ChristmasStepDecoration: () => null },
+      '@/components/site/christmas/ChristmasDecor': { ChristmasGarland: () => null, ChristmasGreeting: () => null, ChristmasHero: () => null, ChristmasMenuTag: () => null, ChristmasStepArt: () => null, ChristmasCandyRule: () => null, ChristmasHolly: () => null, ChristmasPhotoDecor: () => null },
       '@/components/site/TemplatePreviewContent': { TemplatePreviewContent: () => null },
       '@/components/site/MenuImage': { MenuImage: () => { throw new Error('No menu before scan') } },
       '@/components/site/RestaurantProvider': { useRestaurant: () => ({ visit: null, table, token }) },
@@ -105,31 +105,139 @@ test('owner website always mounts restaurant verification and the shop layout', 
   const Layout = load('app/(site)/layout.tsx', {
     react: React,
     ...Object.fromEntries(['TableLocationGate', 'TableCartProvider', 'SiteFooter', 'SiteHeader', 'MobileBottomNav', 'RestaurantProvider'].map(name => [`@/components/site/${name}`, { [name]: name }])),
-    '@/components/site/CoffeeBeanRain': { CoffeeBeanRain: 'CoffeeBeanRain' },
+    '@/components/site/christmas/Snowfall': { Snowfall: 'Snowfall' },
+    '@/components/site/christmas/ChristmasTilt': { ChristmasTilt: 'ChristmasTilt' },
+    '@/components/site/christmas/ChristmasScrollFx': { ChristmasScrollFx: 'ChristmasScrollFx' },
   }).default
   const result = Layout({ children: 'Shop content' })
   assert.equal(result.type, React.Suspense)
   assert.equal(result.props.children.type, 'RestaurantProvider')
 })
 
-test('Christmas replaces every falling coffee bean with a festive icon', () => {
-  const particles = ['tree', 'snowman', 'santa-hat', 'bell', 'star', 'bauble', 'wreath', 'gift', 'snowflake', 'candy-cane', 'holly', 'gingerbread', 'bow', 'candle', 'stocking', 'sleigh']
-  function renderParticles(template) {
-    const { CoffeeBeanRain } = load('components/site/CoffeeBeanRain.tsx', {
-      react: React,
-      'next/image': { default: props => React.createElement('img', { src: props.src, alt: props.alt }) },
-      '@/components/site/RestaurantProvider': { useRestaurant: () => ({ template }) },
-      '@/components/site/SeasonalIcon': { SeasonalIcon: () => null },
-      '@/components/site/ChristmasOrnament': {
-        christmasOrnaments: particles,
-        ChristmasOrnament: ({ name }) => React.createElement('span', { 'data-icon': name }),
-      },
-    })
-    return renderToStaticMarkup(React.createElement(CoffeeBeanRain))
+test('Christmas snowfall uses custom SVG flakes, and coffee beans stay for other templates', () => {
+  const art = load('components/site/christmas/ChristmasArt.tsx', { react: React })
+  const { Snowfall } = load('components/site/christmas/Snowfall.tsx', { react: React, '@/components/site/christmas/ChristmasArt': art })
+  const snow = renderToStaticMarkup(React.createElement(Snowfall))
+  assert.equal((snow.match(/class="xmas-flake is-(far|mid|near)"/g) ?? []).length, 24)
+  for (const depth of ['far', 'mid', 'near']) assert.match(snow, new RegExp(`xmas-flake is-${depth}`))
+  assert.equal((snow.match(/<svg/g) ?? []).length, 24)
+  assert.match(snow, /^<div class="xmas-snowfall" aria-hidden="true">/)
+  assert.doesNotMatch(snow, /<img/)
+
+  const { CoffeeBeanRain } = load('components/site/CoffeeBeanRain.tsx', {
+    react: React,
+    'next/image': { default: props => React.createElement('img', { src: props.src, alt: props.alt }) },
+    '@/components/site/RestaurantProvider': { useRestaurant: () => ({ template: null }) },
+    '@/components/site/SeasonalIcon': { SeasonalIcon: () => null },
+  })
+  assert.match(renderToStaticMarkup(React.createElement(CoffeeBeanRain)), /coffee-bean-3d.png/)
+})
+
+test('Christmas artwork never uses an icon library', () => {
+  const dir = path.join(__dirname, '..', 'components/site/christmas')
+  for (const file of fs.readdirSync(dir)) assert.doesNotMatch(fs.readFileSync(path.join(dir, file), 'utf8'), /lucide-react|react-icons|@heroicons/, file)
+  const art = load('components/site/christmas/ChristmasArt.tsx', { react: React })
+  for (const [name, Art] of Object.entries(art)) {
+    const html = renderToStaticMarkup(React.createElement(Art, {}))
+    assert.match(html, /aria-hidden="true"/, name)
+    assert.match(html, /focusable="false"/, name)
   }
-  const christmas = renderParticles('christmas')
-  assert.equal((christmas.match(/data-icon=/g) ?? []).length, 16)
-  assert.doesNotMatch(christmas, /coffee-bean-3d\.png/)
-  assert.match(christmas, /data-icon="tree"/)
-  assert.match(renderParticles(null), /coffee-bean-3d\.png/)
+})
+
+test('Christmas hero scene renders 3D ornaments as hidden decoration', () => {
+  const art = load('components/site/christmas/ChristmasArt.tsx', { react: React })
+  const motion = load('components/site/christmas/useFinePointerMotion.ts', { react: React })
+  const ornaments = load('components/site/christmas/Ornaments3D.tsx', { react: React })
+  const bough = load('components/site/christmas/PineBough.tsx', { react: React })
+  const characters = load('components/site/christmas/Characters.tsx', { react: React })
+  const { ChristmasHeroScene } = load('components/site/christmas/ChristmasHeroScene.tsx', {
+    react: React,
+    '@/components/site/christmas/ChristmasArt': art,
+    '@/components/site/christmas/Ornaments3D': ornaments,
+    '@/components/site/christmas/Characters': characters,
+    '@/components/site/christmas/PineBough': bough,
+    '@/components/site/christmas/useFinePointerMotion': motion,
+  })
+  const render = () => renderToStaticMarkup(React.createElement(ChristmasHeroScene))
+  const html = render()
+  assert.match(html, /^<div class="xmas-hero" aria-hidden="true">/)
+  assert.equal((html.match(/class="xmas-orb xmas-orb-/g) ?? []).length, 4)
+  assert.equal((html.match(/class="xmas-star3d-face"/g) ?? []).length, 5)
+  assert.equal((html.match(/class="xmas-gift-face /g) ?? []).length, 12)
+  assert.match(html, /class="xmas-character xmas-sleigh /)
+  assert.match(html, /class="xmas-bough xmas-hero-branch"/)
+  assert.doesNotMatch(html, /NaN|Infinity/, 'bough geometry must be finite')
+  assert.match(html, /class="xmas-character xmas-snowman xmas-hero-snowman"/)
+  assert.doesNotMatch(html, /<img|<button|<a /)
+  assert.equal(render(), html, 'server markup must be deterministic to avoid hydration mismatches')
+})
+
+test('Christmas characters are decorative SVG with stable, unique gradient ids', () => {
+  const characters = load('components/site/christmas/Characters.tsx', { react: React })
+  for (const [name, Character] of Object.entries(characters)) {
+    const html = renderToStaticMarkup(React.createElement(Character, { className: 'extra' }))
+    assert.match(html, /^<svg viewBox="[-\d ]+" class="xmas-character /, name)
+    assert.match(html, /focusable="false"/, name)
+    assert.match(html, / extra"/, name)
+    assert.doesNotMatch(html, /<img|<text|<a /, name)
+    for (const [, id] of html.matchAll(/url\(#([^)]+)\)/g)) assert.match(html, new RegExp(`id="${id}"`), `${name} references a missing id ${id}`)
+  }
+  const pair = renderToStaticMarkup(React.createElement(React.Fragment, null, React.createElement(characters.ChristmasSnowman), React.createElement(characters.ChristmasSnowman)))
+  const ids = [...pair.matchAll(/ id="([^"]+)"/g)].map(match => match[1])
+  assert.equal(new Set(ids).size, ids.length, 'two snowmen on one page must not share gradient ids')
+})
+
+test('every Christmas page scene is unique, decorative and hydration-safe', () => {
+  const scenes = load('components/site/christmas/PageScenes.tsx', { react: React })
+  const names = Object.keys(scenes)
+  assert.deepEqual(names.sort(), ['CocoaMug', 'GingerbreadHouse', 'GingerbreadMan', 'RobinSignpost', 'SnowyMailbox', 'SwingingLantern', 'TwinkleTree', 'WingedLetter'])
+  const seen = new Set()
+  for (const [name, Scene] of Object.entries(scenes)) {
+    const render = () => renderToStaticMarkup(React.createElement(Scene, { className: 'extra' }))
+    const html = render()
+    assert.match(html, /^<svg viewBox="[-\d ]+" class="xmas-scene xmas-scene-[a-z]+ extra" focusable="false">/, name)
+    assert.doesNotMatch(html, /<img|<text|<a |NaN/, name)
+    // Animated groups must not carry a transform attribute: the CSS animation would replace it.
+    assert.doesNotMatch(html, /<[a-z]+ class="xmas-[a-z-]+[^"]*"[^>]*transform=/, name)
+    for (const [, id] of html.matchAll(/url\(#([^)]+)\)/g)) assert.match(html, new RegExp(`id="${id}"`), `${name} references a missing id ${id}`)
+    assert.equal(render(), html, `${name} markup must be deterministic`)
+    const kind = html.match(/xmas-scene-([a-z]+)/)[1]
+    assert(!seen.has(kind), `${name} reuses the scene class ${kind}`)
+    seen.add(kind)
+  }
+})
+
+test('Christmas section decor and footer village are hidden, deterministic and self-contained', () => {
+  const decor = load('components/site/christmas/SectionDecor.tsx', { react: React })
+  for (const [name, Piece] of Object.entries(decor)) {
+    const render = () => renderToStaticMarkup(React.createElement(Piece, {}))
+    const html = render()
+    assert.match(html, /^<(svg|span|div)[^>]* aria-hidden="true"/, name)
+    assert.doesNotMatch(html, /<img|<a |<button|NaN|Infinity/, name)
+    assert.doesNotMatch(html, /<[a-z]+ class="xmas-[a-z-]+[^"]*"[^>]*transform=/, name + ' animated part carries a transform attribute')
+    for (const [, id] of html.matchAll(/url\(#([^)]+)\)/g)) assert.match(html, new RegExp('id="' + id + '"'), name + ' references a missing id')
+    assert.equal(render(), html, name + ' markup must be deterministic')
+  }
+})
+
+test('Christmas footer village has depth layers, lights and a sleigh, rendered deterministically', () => {
+  const characters = load('components/site/christmas/Characters.tsx', { react: React })
+  const { ChristmasVillage } = load('components/site/christmas/Village.tsx', { react: React, '@/components/site/christmas/Characters': characters })
+  const render = () => renderToStaticMarkup(React.createElement(ChristmasVillage, { className: 'xmas-footer-village' }))
+  const village = render()
+  assert.match(village, /^<svg viewBox="0 0 1800 160" preserveAspectRatio="xMidYMax slice" class="xmas-scene xmas-village xmas-footer-village" aria-hidden="true"/)
+  for (const layer of ['sky', 'snowfall', 'far', 'mid', 'near']) assert.match(village, new RegExp(`<g class="xmas-village-${layer}">`), layer)
+  assert(village.match(/class="xmas-village-window"/g).length >= 16, 'houses and lamps have windows that light up')
+  assert.match(village, /class="xmas-village-sleigh"/)
+  assert(village.match(/class="xmas-village-flake"/g).length >= 30, 'snow falls over the town')
+  assert.match(village, /class="xmas-village-shooting"/)
+  assert.match(village, /class="xmas-village-star"/)
+  assert.doesNotMatch(village, /NaN|Infinity|<a |<button/)
+  assert.doesNotMatch(village, /<[a-z]+ class="xmas-[a-z-]+[^"]*"[^>]*transform=/, 'animated parts must not carry a transform attribute')
+  assert.equal(render(), village, 'village markup must be deterministic')
+})
+
+test('Christmas scroll effects render nothing on the server', () => {
+  const { ChristmasScrollFx } = load('components/site/christmas/ChristmasScrollFx.tsx', { react: React })
+  assert.equal(renderToStaticMarkup(React.createElement(ChristmasScrollFx)), '')
 })

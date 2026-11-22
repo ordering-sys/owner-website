@@ -12,7 +12,8 @@ import { UtensilsCrossed } from 'lucide-react'
 import { LanguageDropdown } from '@/components/site/LanguageDropdown'
 import { useRestaurant } from '@/components/site/RestaurantProvider'
 import { SeasonalIcon } from '@/components/site/SeasonalIcon'
-import { ChristmasOrnament } from '@/components/site/ChristmasOrnament'
+import { ChristmasLights } from '@/components/site/christmas/ChristmasArt'
+import { HangingOrb } from '@/components/site/christmas/Ornaments3D'
 
 function HeaderInner() {
   const { visit, template } = useRestaurant()
@@ -41,7 +42,7 @@ function HeaderInner() {
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <Link href={`/${qs}`} className="flex items-center gap-2.5 flex-shrink-0" style={{ textDecoration: 'none' }}>
-          <span className="relative shrink-0"><BrandLogo size="md" />{template === 'christmas' ? <ChristmasOrnament name="snowflake" className="absolute -bottom-1 -right-1 size-6 drop-shadow-sm" /> : template && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full border border-[var(--bg-border)] bg-[var(--bg-surface)] text-[var(--primary)]"><SeasonalIcon template={template} className="size-3.5" /></span>}</span>
+          <span className="relative shrink-0"><BrandLogo size="md" />{template === 'christmas' ? <span className="xmas-logo-bauble" aria-hidden="true"><HangingOrb color="berry" size="15px" length="3px" /></span> : template && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full border border-[var(--bg-border)] bg-[var(--bg-surface)] text-[var(--primary)]"><SeasonalIcon template={template} className="size-3.5" /></span>}</span>
           <div className="min-w-0 max-w-[130px] xs:max-w-[190px] sm:max-w-none">
             <p className="font-bold text-sm leading-tight serif truncate" style={{ color: 'var(--text-primary)' }}>
               {visit?.restaurant.name ?? (lang === 'km' ? 'កុម្ម៉ង់តាម QR' : 'Table ordering')}
@@ -104,6 +105,7 @@ function HeaderInner() {
           </Link>
         </div>
       </div>
+      {template === 'christmas' && <ChristmasLights className="xmas-header-lights" />}
     </header>
   )
 }

@@ -8,11 +8,14 @@ import { SiteHeader } from '@/components/site/SiteHeader'
 import { MobileBottomNav } from '@/components/site/MobileBottomNav'
 import { RestaurantProvider } from '@/components/site/RestaurantProvider'
 import { useRestaurant } from '@/components/site/RestaurantProvider'
-import { CoffeeBeanRain } from '@/components/site/CoffeeBeanRain'
+import { Snowfall } from '@/components/site/christmas/Snowfall'
+import { ChristmasTilt } from '@/components/site/christmas/ChristmasTilt'
+import { ChristmasScrollFx } from '@/components/site/christmas/ChristmasScrollFx'
 
 function ChristmasSiteAtmosphere() {
   const { template } = useRestaurant()
-  return template === 'christmas' ? <CoffeeBeanRain /> : null
+  if (template !== 'christmas') return null
+  return <><Snowfall /><ChristmasTilt /><ChristmasScrollFx /></>
 }
 
 export default function OwnerSiteLayout({ children }: { children: ReactNode }) {

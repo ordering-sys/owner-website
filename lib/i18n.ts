@@ -165,6 +165,10 @@ const strings = {
   unavailable:        { en: 'Not available',                   km: 'អស់ស្តុក' },
   tapForDetail:       { en: 'Tap for details',                 km: 'ចុចដើម្បីមើល' },
   inCartBadge:        { en: 'In cart',                         km: 'ក្នុងកន្ត្រក' },
+
+  /* ── Seasonal ── */
+  xmasGreeting:       { en: 'Merry Christmas',                 km: 'រីករាយបុណ្យណូអែល' },
+  xmasFooterWish:     { en: 'Merry Christmas & a happy New Year', km: 'រីករាយបុណ្យណូអែល និងឆ្នាំថ្មី' },
 } satisfies Record<string, { en: string; km: string }>
 
 export type StringKey = keyof typeof strings

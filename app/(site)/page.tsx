@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 import { ArrowRight, MapPin, QrCode, UtensilsCrossed } from 'lucide-react'
 import { CoffeeBeanRain } from '@/components/site/CoffeeBeanRain'
 import { Hero3DShowcase } from '@/components/site/Hero3DShowcase'
@@ -14,10 +15,11 @@ import { t } from '@/lib/i18n'
 import { seasonalTemplates } from '@/lib/seasonal-template'
 import { SeasonalIcon } from '@/components/site/SeasonalIcon'
 import { TemplatePreviewContent } from '@/components/site/TemplatePreviewContent'
-import { ChristmasIcon, ChristmasStepDecoration } from '@/components/site/ChristmasIcon'
+import { ChristmasCandyRule, ChristmasGarland, ChristmasGreeting, ChristmasHero, ChristmasHolly, ChristmasMenuTag, ChristmasPhotoDecor, ChristmasStepArt } from '@/components/site/christmas/ChristmasDecor'
 
 export default function OwnerHome() {
   const { visit, table, token, template, preview } = useRestaurant()
+  const christmas = template === 'christmas'
   const { lang } = useTheme()
   const qs = tableQs(table, token)
   const restaurant = visit?.restaurant
@@ -32,10 +34,11 @@ export default function OwnerHome() {
       <div className="hero-bg" aria-hidden="true" />
       <div className="hero-grain" aria-hidden="true" />
       {template !== 'christmas' && <CoffeeBeanRain />}
+      {template === 'christmas' && <ChristmasHero />}
       <div className="hero-content mx-auto grid w-full max-w-6xl items-center gap-8 px-5 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:py-24">
       <div>
         <p className="label-overline mb-4">{t('heroBadge', lang)}</p>
-        {template && <p className="seasonal-ribbon mb-4"><SeasonalIcon template={template} />{lang === 'km' ? seasonalTemplates[template].labelKm : seasonalTemplates[template].label}</p>}
+        {template === 'christmas' ? <ChristmasGreeting lang={lang} className="mb-4" /> : template && <p className="seasonal-ribbon mb-4"><SeasonalIcon template={template} />{lang === 'km' ? seasonalTemplates[template].labelKm : seasonalTemplates[template].label}</p>}
         <h1 className="heading-hero max-w-xl" style={{ color: 'var(--text-primary)' }}>{restaurant?.name ?? t('cafeName', lang)}</h1>
         <p className="mt-5 max-w-xl text-base leading-8" style={{ color: 'var(--text-secondary)' }}>
           {restaurant?.description ?? t('storyDesc', lang)}
@@ -68,13 +71,13 @@ export default function OwnerHome() {
         {loading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label={lang === 'km' ? 'កំពុងផ្ទុកម៉ឺនុយ' : 'Loading menu'}>
           {[1, 2, 3, 4].map(index => <div key={index} className="skeleton h-64 rounded-xl" />)}
         </div> : featuredItems.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredItems.map(item => <Link key={item.id} href={`/order${qs}`} className={`card card-hover group overflow-hidden rounded-xl border ${template === 'christmas' ? 'christmas-menu-card' : ''}`} style={{ borderColor: template === 'christmas' ? undefined : 'var(--bg-border)', textDecoration: 'none' }}>
+          {featuredItems.map((item, index) => <Link key={item.id} href={`/order${qs}`} data-xmas-tilt={christmas ? '' : undefined} data-xmas-reveal={christmas ? '' : undefined} className={`card card-hover group overflow-hidden rounded-xl border ${christmas ? 'christmas-menu-card' : ''}`} style={christmas ? { textDecoration: 'none', '--reveal-i': index } as CSSProperties : { borderColor: 'var(--bg-border)', textDecoration: 'none' }}>
             <div className="aspect-[4/3] overflow-hidden" style={{ background: 'var(--bg-elevated)' }}>
               <MenuImage src={item.image_url} alt={lang === 'km' ? item.name_km : item.name_en} className="size-full object-cover transition-transform duration-150 group-hover:scale-105">
                 <div className="flex size-full items-center justify-center"><UtensilsCrossed className="size-8" style={{ color: 'var(--text-dim)' }} aria-hidden="true" /></div>
               </MenuImage>
             </div>
-            {template === 'christmas' && <span className="christmas-menu-icon" aria-hidden="true"><ChristmasIcon name="snowflake" className="size-4" /></span>}
+            {template === 'christmas' && <ChristmasMenuTag index={index} />}
             <div className="flex items-start justify-between gap-3 p-4">
               <div>
                 <p className="mb-1 text-xs" style={{ color: 'var(--text-secondary)' }}>{item.category}</p>
@@ -87,17 +90,19 @@ export default function OwnerHome() {
       </div>
     </section>
 
-    <section className="border-t" style={{ borderColor: 'var(--bg-border)', background: 'var(--bg-surface)' }} aria-labelledby="home-how-title">
-      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
-        <p className="label-overline mb-2">{t('howBadge', lang)}</p>
-        <h2 id="home-how-title" className="heading-section mb-8">{t('howTitle', lang)}</h2>
+    <section className={`border-t ${christmas ? 'relative xmas-steps-section' : ''}`} style={christmas ? { borderColor: 'var(--bg-border)' } : { borderColor: 'var(--bg-border)', background: 'var(--bg-surface)' }} aria-labelledby="home-how-title">
+      {christmas && <ChristmasGarland />}
+      <div className="relative mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
+        <p className={`label-overline mb-2 ${christmas ? 'xmas-overline' : ''}`}>{christmas && <ChristmasHolly />}{t('howBadge', lang)}</p>
+        <h2 id="home-how-title" className={`heading-section ${christmas ? 'mb-3' : 'mb-8'}`}>{t('howTitle', lang)}</h2>
+        {christmas && <div className="mb-8"><ChristmasCandyRule /></div>}
         <div className="grid gap-4 md:grid-cols-3">
           {[
             { Icon: QrCode, title: t('how1Title', lang), description: t('how1Desc', lang) },
             { Icon: UtensilsCrossed, title: t('how2Title', lang), description: t('how2Desc', lang) },
             { Icon: ArrowRight, title: t('how3Title', lang), description: t('how3Desc', lang) },
-          ].map(({ Icon, title, description }, index) => <article key={title} className={`home-step-card relative overflow-hidden rounded-xl border p-6 ${template === 'christmas' ? 'christmas-step-card' : ''}`} style={template === 'christmas' ? undefined : { borderColor: 'var(--bg-border)', background: 'var(--bg-base)' }}>
-            {template === 'christmas' ? <ChristmasStepDecoration index={index} /> : <Icon className="mb-5 size-6" style={{ color: 'var(--primary)' }} aria-hidden="true" />}
+          ].map(({ Icon, title, description }, index) => <article key={title} data-xmas-tilt={christmas ? '' : undefined} data-xmas-reveal={christmas ? '' : undefined} className={`home-step-card relative overflow-hidden rounded-xl border p-6 ${christmas ? 'christmas-step-card' : ''}`} style={christmas ? { '--reveal-i': index } as CSSProperties : { borderColor: 'var(--bg-border)', background: 'var(--bg-base)' }}>
+            {template === 'christmas' ? <ChristmasStepArt index={index} /> : <Icon className="mb-5 size-6" style={{ color: 'var(--primary)' }} aria-hidden="true" />}
             <h3 className="relative z-10 mb-2 font-bold" style={{ color: 'var(--text-primary)' }}>{title}</h3>
             <p className="relative z-10 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>{description}</p>
           </article>)}
@@ -105,14 +110,19 @@ export default function OwnerHome() {
       </div>
     </section>
 
-    <section className="border-t" style={{ borderColor: 'var(--bg-border)' }} aria-labelledby="home-about-title">
-      <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:px-6 sm:py-16 md:grid-cols-2 md:gap-12">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border" style={{ borderColor: 'var(--bg-border)', background: 'var(--bg-surface)' }}>
-          <Image src="/images/hero-coffee-3d.jpg" alt={lang === 'km' ? 'កាហ្វេនៅក្នុងពែង' : 'Coffee in a cup'} fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
+    <section className={`border-t ${christmas ? 'xmas-story-section' : ''}`} style={{ borderColor: 'var(--bg-border)' }} aria-labelledby="home-about-title">
+      <div className={`mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:px-6 sm:py-16 md:grid-cols-2 md:gap-12 ${christmas ? 'xmas-story-grid' : ''}`}>
+        {/* The frame decoration hangs past the photo's edges, so it sits outside the clipped image box. */}
+        <div className="relative" data-xmas-reveal={christmas ? '' : undefined}>
+          <div className={`relative aspect-[4/3] overflow-hidden rounded-2xl border ${christmas ? 'xmas-photo' : ''}`} style={{ borderColor: 'var(--bg-border)', background: 'var(--bg-surface)' }}>
+            <Image src="/images/hero-coffee-3d.jpg" alt={lang === 'km' ? 'កាហ្វេនៅក្នុងពែង' : 'Coffee in a cup'} fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
+          </div>
+          {christmas && <ChristmasPhotoDecor />}
         </div>
-        <div>
-          <p className="label-overline mb-2">{t('storyBadge', lang)}</p>
-          <h2 id="home-about-title" className="heading-section mb-4">{restaurant?.name ?? t('storyTitle', lang)}</h2>
+        <div data-xmas-reveal={christmas ? '' : undefined} style={christmas ? { '--reveal-i': 2 } as CSSProperties : undefined}>
+          <p className={`label-overline mb-2 ${christmas ? 'xmas-overline' : ''}`}>{christmas && <ChristmasHolly />}{t('storyBadge', lang)}</p>
+          <h2 id="home-about-title" className={`heading-section ${christmas ? 'mb-3' : 'mb-4'}`}>{restaurant?.name ?? t('storyTitle', lang)}</h2>
+          {christmas && <div className="mb-5"><ChristmasCandyRule /></div>}
           <p className="mb-5 text-base leading-8" style={{ color: 'var(--text-secondary)' }}>{restaurant?.description ?? t('storyDesc', lang)}</p>
           {restaurant?.address && <p className="mb-5 flex items-start gap-2 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{restaurant.address}</p>}
           <div className="flex flex-wrap gap-3">
