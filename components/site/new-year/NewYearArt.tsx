@@ -121,21 +121,6 @@ export function YearBalloons({ year, className = '' }: { year: number; className
 
 /* ── Small decorations ───────────────────────────────────── */
 
-/** Pennant bunting in gold, violet and rose, draped along a section's top edge. */
-export function NewYearBunting({ className = '' }: ArtProps) {
-  const flags = Array.from({ length: 24 }, (_, i) => {
-    const x = 20 + i * 50
-    const y = 6 + Math.sin((i / 23) * Math.PI * 6) * 2
-    return { x, y, fill: [ny.gold, ny.violet, ny.rose, ny.teal][i % 4] }
-  })
-  return <svg viewBox="0 0 1200 34" preserveAspectRatio="xMidYMin slice" className={`ny-bunting ${className}`} aria-hidden="true" focusable="false">
-    <path d="M0 6Q300 14 600 6T1200 6" fill="none" stroke={ny.goldDeep} strokeWidth="1.2" opacity=".6" />
-    {flags.map(({ x, y, fill }, i) => <g key={x} transform={`translate(${x} ${r1(y)})`}>
-      <path className="ny-flag" style={delay(-i * 0.35)} d="M-10 0H10L0 20Z" fill={fill} />
-    </g>)}
-  </svg>
-}
-
 /** A string of tiny gold beads with twinkling points, along the header's bottom edge. */
 export function NewYearBeads({ className = '' }: ArtProps) {
   return <svg viewBox="0 0 1200 16" preserveAspectRatio="none" className={`ny-beads ${className}`} aria-hidden="true" focusable="false">

@@ -26,11 +26,24 @@ export function NewYearGreeting({ lang, className = '' }: { lang: Lang; classNam
   const year = celebrationYear(now ?? new Date())
   const left: Countdown | null = now ? countdownTo(now) : null
 
-  return <div className={`seasonal-ribbon ny-ribbon ${className}`}>
-    <NewYearSparkle className="ny-ribbon-sparkle size-4 shrink-0" />
-    <span suppressHydrationWarning>{t('nyGreeting', lang)} {year}</span>
-    {left && <span className="ny-countdown" role="timer" aria-label={`${t('nyCountdownLabel', lang)}: ${left.days} ${t('nyDays', lang)} ${left.hours} ${t('nyHours', lang)} ${left.minutes} ${t('nyMinutes', lang)}`}>
-      <span aria-hidden="true">{left.days}<small>{t('nyDays', lang)}</small> {pad(left.hours)}<small>{t('nyHours', lang)}</small> {pad(left.minutes)}<small>{t('nyMinutes', lang)}</small> {pad(left.seconds)}<small>{t('nySeconds', lang)}</small></span>
-    </span>}
+  const tiles = left ? [
+    { value: String(left.days), unit: t('nyDays', lang) },
+    { value: pad(left.hours), unit: t('nyHours', lang) },
+    { value: pad(left.minutes), unit: t('nyMinutes', lang) },
+    { value: pad(left.seconds), unit: t('nySeconds', lang) },
+  ] : []
+
+  return <div className={`ny-greeting ${className}`}>
+    <p className="seasonal-ribbon ny-ribbon">
+      <NewYearSparkle className="ny-ribbon-sparkle size-4 shrink-0" />
+      <span suppressHydrationWarning>{t('nyGreeting', lang)} {year}</span>
+    </p>
+    {/* Deco flip tiles; the number remounts when it changes, so only that tile flips. */}
+    {left && <div className="ny-countdown" role="timer" aria-label={`${t('nyCountdownLabel', lang)}: ${left.days} ${t('nyDays', lang)} ${left.hours} ${t('nyHours', lang)} ${left.minutes} ${t('nyMinutes', lang)}`}>
+      {tiles.map(({ value, unit }) => <span key={unit} className="ny-tile" aria-hidden="true">
+        <b key={value} className="ny-tile-value">{value}</b>
+        <small>{unit}</small>
+      </span>)}
+    </div>}
   </div>
 }

@@ -3,14 +3,14 @@ import type { PageScene, SeasonalDecor } from '@/components/site/seasonal/regist
 import { NewYearHeroScene } from '@/components/site/new-year/NewYearHeroScene'
 import { NewYearGreeting } from '@/components/site/new-year/Greeting'
 import { CitySkyline } from '@/components/site/new-year/City'
-import { Confetti } from '@/components/site/new-year/Confetti'
-import { DiscoBall, NewYearBeads, NewYearBunting, NewYearGiftIcon, NewYearGlassIcon, NewYearGoldRule, NewYearPartyHat, NewYearPhotoDecor, NewYearSparkle, NewYearStarIcon } from '@/components/site/new-year/NewYearArt'
+import { ChampagneBubbles, DecoDivider } from '@/components/site/new-year/Deco'
+import { DiscoBall, NewYearBeads, NewYearGiftIcon, NewYearGlassIcon, NewYearGoldRule, NewYearPartyHat, NewYearPhotoDecor, NewYearSparkle, NewYearStarIcon } from '@/components/site/new-year/NewYearArt'
 import { BalloonBunch, ChampagneBottle, ChampagneToast, HotAirBalloon, MidnightClock, PartyHorn, Sparkler, SparklerCupcake } from '@/components/site/new-year/PageScenes'
 
-/* Page-level New Year decorations ("Midnight Gold"), registered in components/site/seasonal/registry.ts. */
+/* Page-level New Year decorations ("Midnight Gala", Art Deco), registered in components/site/seasonal/registry.ts. */
 
 function NewYearSectionTopper() {
-  return <NewYearBunting className="ny-section-bunting" />
+  return <DecoDivider className="ny-section-divider" />
 }
 
 const stepIcons = [NewYearStarIcon, NewYearGlassIcon, NewYearGiftIcon]
@@ -47,10 +47,10 @@ function NewYearPageArt({ scene }: { scene: PageScene }) {
   </div>
 }
 
-/** Midnight menu banner: bunting, falling sparkles, a champagne toast and a sparkler cupcake. */
+/** Midnight menu banner: a deco divider, starlight, a champagne toast and a sparkler cupcake. */
 function NewYearBannerArt() {
   return <div className="ny-banner-art" aria-hidden="true">
-    <NewYearBunting className="ny-banner-bunting" />
+    <DecoDivider className="ny-banner-divider" />
     <span className="ny-banner-stars" />
     <span className="season-banner-figure is-left" style={{ aspectRatio: '120 / 120' }}><ChampagneToast className="size-full" /></span>
     <span className="season-banner-figure is-right" style={{ aspectRatio: '110 / 130' }}><SparklerCupcake className="size-full" /></span>
@@ -81,5 +81,5 @@ export const newYearDecor: SeasonalDecor = {
   FooterWish: NewYearFooterWish,
   HeaderAccent: NewYearHeaderAccent,
   LogoMark: NewYearPartyHat,
-  Atmosphere: Confetti,
+  Atmosphere: ChampagneBubbles,
 }
