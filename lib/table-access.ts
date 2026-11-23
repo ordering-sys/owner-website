@@ -34,19 +34,26 @@ export async function checkTableAccess(number: string, token: string, location?:
       !Number.isFinite(location.accuracy) || location.accuracy < 0) {
     throw new Error('Please verify your location. / សូមផ្ទៀងផ្ទាត់ទីតាំងរបស់អ្នក។')
   }
+  const allowedMeters = table.radius_meters.toLocaleString('en-US')
   if (location.accuracy > table.radius_meters) {
-    throw new Error('GPS accuracy is too low. Move near a window and try again. / សូមព្យាយាមម្ដងទៀត។')
+    // Say how precise the device's fix is and what this table needs, so guests (and staff
+    // testing on a desktop, whose fix is often several kilometres) can see what to change.
+    const accuracy = formatMeters(location.accuracy)
+    throw new Error(`Location accuracy is about ${accuracy.en}, but this table needs ${allowedMeters} m or better. Use your phone's GPS or move near a window, then try again. / ទីតាំងរបស់អ្នកមានភាពត្រឹមត្រូវប្រហែល ${accuracy.km} ប៉ុន្តែតុនេះត្រូវការ ${allowedMeters} ម៉ែត្រ ឬល្អជាងនេះ។ សូមប្រើ GPS លើទូរស័ព្ទ ឬទៅជិតបង្អួច រួចព្យាយាមម្តងទៀត។`)
   }
   const distance = distanceMeters(table.latitude, table.longitude, location.latitude, location.longitude)
   if (distance > table.radius_meters) {
-    const useKilometers = distance >= 10_000
-    const measuredNumber = useKilometers
-      ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(distance / 1000)
-      : Math.ceil(distance).toLocaleString('en-US')
-    const measuredDistance = `${measuredNumber} ${useKilometers ? 'km' : 'm'}`
-    const measuredDistanceKhmer = `${measuredNumber} ${useKilometers ? 'គីឡូម៉ែត្រ' : 'ម៉ែត្រ'}`
-    const allowedMeters = table.radius_meters.toLocaleString('en-US')
-    throw new Error(`You're about ${measuredDistance} from this table. Move within ${allowedMeters} m to order, then try again. / អ្នកនៅចម្ងាយប្រហែល ${measuredDistanceKhmer} ពីតុនេះ។ សូមចូលមកក្នុងរង្វង់ ${allowedMeters} ម៉ែត្រ រួចព្យាយាមម្តងទៀត។`)
+    const measured = formatMeters(distance)
+    throw new Error(`You're about ${measured.en} from this table. Move within ${allowedMeters} m to order, then try again. / អ្នកនៅចម្ងាយប្រហែល ${measured.km} ពីតុនេះ។ សូមចូលមកក្នុងរង្វង់ ${allowedMeters} ម៉ែត្រ រួចព្យាយាមម្តងទៀត។`)
   }
   return table
+}
+
+/** "850 m" / "12.4 km" in English and Khmer (kilometres from 10 km up). */
+function formatMeters(meters: number) {
+  const useKilometers = meters >= 10_000
+  const value = useKilometers
+    ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(meters / 1000)
+    : Math.ceil(meters).toLocaleString('en-US')
+  return { en: `${value} ${useKilometers ? 'km' : 'm'}`, km: `${value} ${useKilometers ? 'គីឡូម៉ែត្រ' : 'ម៉ែត្រ'}` }
 }

@@ -82,7 +82,15 @@ test('rejects outside locations and inaccurate fixes without expanding the radiu
     assert.match(error.message, /within 100 m to order/)
     return true
   })
-  await assert.rejects(access().checkTableAccess('T1', 'secret', { ...fix, accuracy: 101 }), /accuracy/)
+  await assert.rejects(access().checkTableAccess('T1', 'secret', { ...fix, accuracy: 101 }), error => {
+    assert.match(error.message, /Location accuracy is about 101 m, but this table needs 100 m or better/)
+    assert.match(error.message, / \/ .*101 ម៉ែត្រ.*100 ម៉ែត្រ/, 'Khmer half carries the same numbers')
+    return true
+  })
+  // A desktop without GPS often reports a fix that is kilometres wide.
+  await assert.rejects(access().checkTableAccess('T1', 'secret', { ...fix, accuracy: 15_000 }), /accuracy is about 15 km/)
+  // The check itself is unchanged: a fix exactly as precise as the radius is accepted.
+  await access().checkTableAccess('T1', 'secret', { ...fix, accuracy: 100 })
 })
 
 test('guest Wi-Fi details are returned only after table access succeeds', async () => {
