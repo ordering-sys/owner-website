@@ -274,3 +274,6 @@
 :root[data-motion="lite"] .ny-pendant { filter: none; }
 /* New Year sunburst: a large masked gradient layer; still and smaller in lite. */
 :root[data-motion="lite"] .ny-sunburst { animation: none; width: 60vmax; opacity: .3; }
+/* Water Festival: fewer drifting lights on phones; no lamp/lotus drop-shadows on moving layers. */
+:root[data-motion="lite"] .wf-glow:nth-child(n+9) { display: none; }
+:root[data-motion="lite"] :is(.wf-lamp, .wf-logo-lotus) { filter: none; }

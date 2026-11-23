@@ -30,11 +30,12 @@ function load(file) {
 
 const { seasonalDecorFor } = load(path.join(root, 'components/site/seasonal/registry.ts'))
 const PIECES = ['Hero', 'Greeting', 'SectionTopper', 'StepArt', 'MenuTag', 'LabelMark', 'HeadingRule', 'PhotoDecor', 'PageArt', 'BannerArt', 'FooterScene', 'FooterWish', 'HeaderAccent', 'LogoMark', 'Atmosphere']
-const DESIGNED = ['christmas', 'new_year']
+const DESIGNED = ['christmas', 'new_year', 'water_festival']
 // The eager decor objects behind each template's lazy entry.
 const DECOR = {
   christmas: () => load(path.join(root, 'components/site/christmas/ChristmasDecor.tsx')).christmasDecor,
   new_year: () => load(path.join(root, 'components/site/new-year/NewYearDecor.tsx')).newYearDecor,
+  water_festival: () => load(path.join(root, 'components/site/water-festival/WaterDecor.tsx')).waterFestivalDecor,
 }
 
 test('designed templates are registered lazily, one chunk per template', () => {
@@ -44,7 +45,7 @@ test('designed templates are registered lazily, one chunk per template', () => {
     assert.deepEqual(Object.keys(entry).sort(), [...PIECES].sort(), `${key} registers every piece`)
     for (const piece of PIECES) assert.equal(entry[piece].lazy, true, `${key}.${piece} is code-split`)
   }
-  for (const [file, module] of [['christmas/lazy.ts', 'christmas/ChristmasDecor'], ['new-year/lazy.ts', 'new-year/NewYearDecor']]) {
+  for (const [file, module] of [['christmas/lazy.ts', 'christmas/ChristmasDecor'], ['new-year/lazy.ts', 'new-year/NewYearDecor'], ['water-festival/lazy.ts', 'water-festival/WaterDecor']]) {
     const source = fs.readFileSync(path.join(root, 'components/site', file), 'utf8')
     assert.equal(source.match(new RegExp(`import\\('@/components/site/${module}'\\)`, 'g')).length, PIECES.length, `${file} names its chunk literally for every piece`)
   }

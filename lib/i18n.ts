@@ -176,6 +176,8 @@ const strings = {
   nyMinutes:          { en: 'm',                               km: 'នាទី' },
   nySeconds:          { en: 's',                               km: 'វិនាទី' },
   nyFooterWish:       { en: 'Wishing you a bright New Year',   km: 'សូមជូនពរឆ្នាំថ្មីដ៏ភ្លឺស្វាង' },
+  wfGreeting:         { en: 'Happy Water Festival',            km: 'រីករាយបុណ្យអុំទូក បណ្ដែតប្រទីប និងសំពះព្រះខែ' },
+  wfFooterWish:       { en: 'Wishing you a joyful Water Festival', km: 'សូមជូនពរបុណ្យអុំទូកប្រកបដោយសេចក្ដីសុខ' },
 } satisfies Record<string, { en: string; km: string }>
 
 export type StringKey = keyof typeof strings
