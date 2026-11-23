@@ -17,14 +17,25 @@ const jitter = (seed: number) => {
   return value - Math.floor(value)
 }
 
-/** One Khmer roof: two steep tiers with upturned (chovea) tips above a wall line at y = base - 10. */
-function roof(x: number, base: number, w: number, h: number) {
+/** One Khmer pagoda roof above a wall line at y = base - 10: two tiers with concave slopes,
+ *  upturned chovea finials at the eaves and, when spire is set, a tapering spire on top. */
+function roof(x: number, base: number, w: number, h: number, spire: boolean) {
   const eave = base - 10
-  const lower = `M${x - 6} ${eave}L${x + w / 2} ${eave - h}L${x + w + 6} ${eave}Z`
-  const upper = `M${x + w * 0.24} ${eave - h * 0.45}L${x + w / 2} ${eave - h * 1.35}L${x + w * 0.76} ${eave - h * 0.45}Z`
-  const tips = `M${x - 6} ${eave}L${x - 11} ${eave - 7}L${x - 2} ${eave - 3}ZM${x + w + 6} ${eave}L${x + w + 11} ${eave - 7}L${x + w + 2} ${eave - 3}Z`
-  return lower + upper + tips
+  const cx = x + w / 2
+  const tier = (left: number, right: number, bottom: number, top: number) => {
+    const peakLeft = cx - (right - left) * 0.14
+    const peakRight = cx + (right - left) * 0.14
+    return `M${left} ${bottom}Q${r1(left + (peakLeft - left) * 0.65)} ${r1(bottom - (bottom - top) * 0.2)} ${r1(peakLeft)} ${r1(top)}H${r1(peakRight)}Q${r1(right - (right - peakRight) * 0.65)} ${r1(bottom - (bottom - top) * 0.2)} ${right} ${bottom}Z`
+  }
+  const lower = tier(x - 6, x + w + 6, eave, eave - h * 0.6)
+  const upper = tier(r1(x + w * 0.16), r1(x + w * 0.84), r1(eave - h * 0.45), r1(eave - h))
+  const finials = `M${x - 6} ${eave}L${x - 12} ${eave - 8}L${x - 2} ${eave - 2}ZM${x + w + 6} ${eave}L${x + w + 12} ${eave - 8}L${x + w + 2} ${eave - 2}Z`
+  const top = r1(eave - h)
+  const tip = spire ? `M${r1(cx - 2.5)} ${top}L${r1(cx)} ${r1(top - h * 0.9)}L${r1(cx + 2.5)} ${top}Z` : ''
+  return lower + upper + finials + tip
 }
+
+const r1 = (value: number) => Math.round(value * 10) / 10
 
 const shore = (() => {
   let d = ''
@@ -32,8 +43,8 @@ const shore = (() => {
   let i = 0
   while (x < W) {
     const w = 60 + Math.round(jitter(i) * 70)
-    const h = 22 + Math.round(jitter(i + 9) * 30)
-    if (jitter(i + 3) > 0.45) d += roof(x, 112, w, h) + `M${x} 112V${112 - 10}H${x + w}V112Z`
+    const h = 16 + Math.round(jitter(i + 9) * 14)
+    if (jitter(i + 3) > 0.45) d += roof(x, 112, w, h, jitter(i + 7) > 0.6) + `M${x} 112V${112 - 10}H${x + w}V112Z`
     else d += `M${x} 112V${112 - h * 0.6}H${x + w}V112Z`
     x += w + 10 + Math.round(jitter(i + 5) * 30)
     i++

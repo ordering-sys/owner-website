@@ -10,7 +10,8 @@
    on night cards. --wf-gold is decoration only, never text.
 
    Motion: every loop runs on HTML layers with transform/opacity (composited); animations
-   inside SVG artwork are a desktop extra that the lite profile stops. Loops are 3s or slower.
+   inside SVG artwork are a desktop extra that the lite profile stops. Loops are 3s or slower,
+   except the paddle stroke (a desktop-only SVG detail).
    ═══════════════════════════════════════════════════════════ */
 
 /* ── Tokens ─────────────────────────────────────────────── */
@@ -160,7 +161,7 @@
 .wf-river::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgb(47 163 196 / 22%) 30%, rgb(13 90 115 / 30%)); }
 [data-theme="dark"] .wf-river::before { background: linear-gradient(180deg, transparent, rgb(11 42 58 / 70%) 30%, rgb(4 18 26 / 90%)); }
 /* Moonlight on the water: a shimmering column under the moon. */
-.wf-moon-path { position: absolute; top: 18%; right: calc(4% + clamp(96px, 15vw, 210px) / 2 - 40px); width: 80px; height: 80%; background: repeating-linear-gradient(180deg, rgb(255 241 201 / 60%) 0 2px, transparent 2px 9px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); opacity: .55; animation: wfShimmer 3.6s ease-in-out infinite alternate; }
+.wf-moon-path { position: absolute; top: 6%; right: calc(4% + clamp(96px, 15vw, 210px) / 2 - 45px); width: 90px; height: 94%; background: repeating-linear-gradient(180deg, rgb(255 241 201 / 70%) 0 1.5px, transparent 1.5px 7px); -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 10%, transparent 80%); mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 10%, transparent 80%); opacity: .45; animation: wfShimmer 3.6s ease-in-out infinite alternate; }
 /* Wave bands: wide tiled stripes sliding sideways (one composited layer each). */
 .wf-wave { position: absolute; left: -200px; right: -200px; height: 14px; background: radial-gradient(ellipse 30px 7px at 30px 14px, transparent 6px, rgb(127 211 234 / 55%) 6.5px 8px, transparent 8.5px) 0 0 / 60px 14px repeat-x; }
 .wf-wave.is-far { top: 18%; opacity: .5; animation: wfFlow 9s linear infinite; }
@@ -172,9 +173,9 @@
 .wf-boat-bob { display: block; width: 100%; height: 100%; animation: wfBob 3.2s ease-in-out infinite alternate; }
 @media (min-width: 768px) { .wf-boat-lane { display: block; } }
 /* Illuminated floats and candle boats bobbing on the current. */
-.wf-float { position: absolute; bottom: 14%; width: clamp(90px, 11vw, 150px); aspect-ratio: 160 / 110; animation: wfDrift 7s ease-in-out infinite alternate; }
-.wf-float.is-a { left: 52%; }
-.wf-float.is-b { left: 76%; animation-delay: -3.5s; }
+.wf-float { position: absolute; bottom: 12%; width: clamp(110px, 13vw, 190px); aspect-ratio: 160 / 110; animation: wfDrift 7s ease-in-out infinite alternate; }
+.wf-float.is-a { left: 50%; }
+.wf-float.is-b { left: 74%; animation-delay: -3.5s; }
 .wf-candle { position: absolute; bottom: 6%; width: clamp(34px, 4vw, 52px); aspect-ratio: 120 / 130; animation: wfDrift 6s ease-in-out infinite alternate; }
 .wf-candle.is-a { left: 44%; animation-delay: -1.6s; }
 .wf-candle.is-b { left: 92%; animation-delay: -4.2s; }
@@ -185,8 +186,11 @@
   .wf-moon-path { display: none; }
 }
 
+/* Light theme: a deep teal halo behind the float lights so they read on the pale river. */
+:root:not([data-theme="dark"]) .wf-prateep-halo { stroke: #0d5a73; opacity: .28; }
+
 /* Artwork details (desktop extra; the lite profile keeps these still). */
-.wf-paddles { transform-box: fill-box; transform-origin: 50% 0; animation: wfPaddle 3s ease-in-out infinite; }
+.wf-paddles { transform-box: fill-box; transform-origin: 50% 0; animation: wfPaddle 1.6s ease-in-out infinite; }
 .wf-float-light { animation: wfLight 3.4s ease-in-out infinite; }
 .wf-moon { overflow: visible; }
 
@@ -314,7 +318,8 @@
 @keyframes wfRace { 0% { transform: translateX(-110%); } 70%, 100% { transform: translateX(calc(100cqw + 10%)); } }
 @keyframes wfBob { from { transform: translateY(-2px) rotate(-1deg); } to { transform: translateY(2px) rotate(1deg); } }
 @keyframes wfDrift { from { transform: translate(-6px, 0) rotate(-1.5deg); } to { transform: translate(6px, -3px) rotate(1.5deg); } }
-@keyframes wfPaddle { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+/* The whole crew strokes together: skewing from the top sweeps every blade, grips stay put. */
+@keyframes wfPaddle { 0%, 100% { transform: skewX(18deg); } 50% { transform: skewX(-14deg); } }
 @keyframes wfLight { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes wfSwing { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 @keyframes wfSteam { 0% { opacity: 0; transform: translateY(6px) scaleX(.8); } 30% { opacity: .8; } 100% { opacity: 0; transform: translateY(-14px) scaleX(1.25); } }
