@@ -81,7 +81,7 @@ const glows = Array.from({ length: 18 }, (_, i) => {
     '--size': `${Math.round(5 + ((i * 11) % 8))}px`,
     '--wobble': `${Math.round(((i * 23) % 30) - 15)}px`,
     '--hue': ['#f2b84b', '#f29a3a', '#ffd88a'][i % 3],
-    '--still-y': `${10 + ((i * 47) % 80)}vh`,
+    '--still-y': `calc(${10 + ((i * 47) % 80)} * var(--vh))`,
   } as CSSProperties
 })
 

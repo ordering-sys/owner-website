@@ -1,0 +1,401 @@
+/* ═══════════════════════════════════════════════════════════
+   KHMER NEW YEAR seasonal template — "Angkor Sunrise"
+   (Choul Chnam Thmey · rumduol · krama · sand stupa · water blessing · chhoung)
+   Markup: components/site/khmer-new-year/*. Only active under
+   .restaurant-appearance[data-seasonal-template="khmer_new_year"].
+   Shared motion and layout: app/seasonal.css.
+
+   Contrast (WCAG AA): light saffron ink #8f3a0f 7.2:1, krama ink #a51d24 7.1:1, leaf ink
+   #2c6b3a 6.1:1 and gold ink #8a5a10 5.6:1 on cream; white on the saffron button 4.8–7:1;
+   dark gold #f4c46a 10.1:1, saffron #ffb37a 9.3:1 and leaf #8fd6a0 9.6:1 on night cards.
+   --kny-gold is decoration only.
+
+   Motion: every loop runs on HTML layers with transform/opacity (composited); animations inside
+   SVG artwork (flags fluttering, water drops) are a desktop extra that the lite profile stops.
+   Viewport units go through var(--vw)/var(--vh) (page scale, see lib/page-scale.ts).
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Tokens ─────────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] {
+  --kny-gold: #f2b632;
+  --kny-ink: #8f3a0f;
+  --kny-krama-ink: #a51d24;
+  --kny-leaf-ink: #2c6b3a;
+  --kny-gold-ink: #8a5a10;
+  --kny-krama: #c8242c;
+  --kny-card: #fff8ec;
+  --kny-card-2: #fcefd9;
+  --kny-card-edge: rgb(232 116 42 / 24%);
+  --kny-section-a: #fff8ec;
+  --kny-section-b: #fbeed6;
+  --kny-shadow: 0 1px 2px rgb(143 58 15 / 7%), 0 8px 20px rgb(143 58 15 / 9%), 0 18px 36px -20px rgb(242 182 50 / 40%);
+  --kny-shadow-hover: 0 2px 4px rgb(143 58 15 / 10%), 0 16px 32px rgb(143 58 15 / 14%), 0 28px 48px -22px rgb(242 182 50 / 50%);
+  --kny-stone-top: #a07650;
+  --kny-stone: #6e5238;
+  --kny-pool: #7cc3e0;
+  --kny-temple: #b98a5e;
+  --kny-silhouette: #b99a74;
+  --kny-edge: #a8761f;
+  --kny-ground: #f1dfbd;
+  --seasonal-glare: rgb(255 255 255 / 40%);
+  --seasonal-shadow-hover: var(--kny-shadow-hover);
+  --orn-gold: var(--kny-gold);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] {
+  --kny-gold: #f4c046;
+  --kny-ink: #f4c46a;
+  --kny-krama-ink: #ff9a8a;
+  --kny-leaf-ink: #8fd6a0;
+  --kny-gold-ink: #f4c46a;
+  --kny-krama: #d83a3f;
+  --kny-card: #2a1d14;
+  --kny-card-2: #20160f;
+  --kny-card-edge: rgb(244 192 70 / 20%);
+  --kny-section-a: #150f0a;
+  --kny-section-b: #1d140d;
+  --kny-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px rgb(0 0 0 / 35%);
+  --kny-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(244 192 70 / 24%);
+  --kny-stone-top: #5a3f2a;
+  --kny-stone: #2a1c12;
+  --kny-pool: #2b4f63;
+  --kny-temple: #3d2a1c;
+  --kny-silhouette: #2e2117;
+  --kny-edge: #f2b632;
+  --kny-ground: #22180f;
+  --seasonal-glare: rgb(255 255 255 / 10%);
+}
+
+/* ── Hero background, buttons, nav ──────────────────────── */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .hero-bg {
+  background-color: #fff3df;
+  background-image:
+    radial-gradient(ellipse 45% 50% at 76% 62%, rgb(255 205 110 / 55%), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 30% 0%, rgb(255 236 200 / 70%), transparent 70%),
+    linear-gradient(180deg, #ffe4bd 0%, #fff6e6 55%, #ffe9c7 100%);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] .hero-bg {
+  background-color: #150d0a;
+  background-image:
+    radial-gradient(ellipse 45% 50% at 76% 62%, rgb(255 150 60 / 30%), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 30% 0%, rgb(90 50 110 / 30%), transparent 70%),
+    linear-gradient(180deg, #24161f 0%, #1a110c 55%, #2a170c 100%);
+}
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .hero-bg::before { background-image: radial-gradient(circle at 1px 1px, rgb(232 116 42 / 45%) 1px, transparent 0); }
+
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .btn-primary:not(:disabled) {
+  background: linear-gradient(165deg, #b84d16 0%, #a8461a 55%, #8a3912 100%);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(138 57 18 / 60%), inset 0 0 0 1px rgb(255 224 138 / 50%), inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .btn-primary:not(:disabled):hover { box-shadow: 0 10px 26px -8px rgb(138 57 18 / 70%), inset 0 0 0 1px rgb(255 224 138 / 80%), inset 0 1px 0 rgb(255 255 255 / 28%); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .btn-outline { background: rgb(255 255 255 / 72%); color: #8f3a0f; border-color: rgb(143 58 15 / 45%); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .btn-outline:hover { background: #fdeedb; border-color: #8f3a0f; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] .btn-outline { background: rgb(42 29 20 / 60%); color: #f6efe6; border-color: rgb(244 196 106 / 55%); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] .btn-outline:hover { background: rgb(244 196 106 / 12%); border-color: var(--kny-gold); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .nav-link.is-active { background: rgb(232 116 42 / 13%); box-shadow: inset 0 -2px 0 var(--kny-gold); }
+
+/* ── Cards: sandstone paper with a krama-check band ────── */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] :is(.season-step-card, .season-menu-card, .season-card) {
+  border-color: var(--kny-card-edge);
+  background:
+    radial-gradient(circle at 30% 20%, rgb(232 116 42 / 12%) 0 .8px, transparent 1.4px) 0 0 / 34px 34px,
+    linear-gradient(165deg, var(--kny-card), var(--kny-card-2));
+  box-shadow: var(--kny-shadow);
+  isolation: isolate;
+}
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-step-card { z-index: 2; }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] :is(.season-step-card, .season-menu-card, .season-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 6px;
+  background:
+    repeating-linear-gradient(90deg, var(--kny-krama) 0 6px, transparent 6px 12px) 0 0 / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--kny-krama) 6px 12px) 0 3px / 100% 3px no-repeat;
+  opacity: .8;
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-step-row { position: relative; overflow: hidden; }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-step-row > span:first-child { color: var(--kny-ink); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-chip { color: var(--kny-ink); background: rgb(232 116 42 / 11%); box-shadow: inset 0 0 0 1px rgb(232 116 42 / 26%); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] :is(article.season-card:nth-child(3n + 2) .season-chip, div:nth-child(3n + 2) > .season-chip) { color: var(--kny-leaf-ink); background: rgb(63 138 76 / 12%); box-shadow: inset 0 0 0 1px rgb(63 138 76 / 26%); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] :is(article.season-card:nth-child(3n) .season-chip, div:nth-child(3n) > .season-chip) { color: var(--kny-krama-ink); background: rgb(200 36 44 / 9%); box-shadow: inset 0 0 0 1px rgb(200 36 44 / 24%); }
+
+/* About quote: a sunrise panel over Angkor's moat. */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-quote {
+  border-color: rgb(255 224 138 / 35%) !important;
+  background:
+    radial-gradient(circle at 78% 70%, #ffe7a6 0 18px, rgb(255 205 110 / 55%) 19px, rgb(255 170 80 / 18%) 34px, transparent 80px),
+    linear-gradient(180deg, transparent 72%, rgb(255 255 255 / 10%) 72% 73%, transparent 73% 80%, rgb(255 255 255 / 8%) 80% 81%, transparent 81%),
+    linear-gradient(170deg, #b14a17, #8a3912 55%, #4a1f10) !important;
+  box-shadow: var(--kny-shadow), inset 0 0 0 6px rgb(255 224 138 / 8%);
+}
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-quote > [aria-hidden="true"] { display: none; }
+
+/* Menu categories: sand pills; the selected one is saffron with a gold edge. */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-category { color: var(--text-secondary); background: var(--kny-card); border: 1px solid var(--kny-card-edge); box-shadow: 0 1px 2px rgb(143 58 15 / 8%); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-category:hover { color: var(--text-primary); border-color: var(--kny-gold); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-category.is-active {
+  color: #fff;
+  background: linear-gradient(165deg, #b84d16, #a8461a 55%, #8a3912);
+  border-color: transparent;
+  box-shadow: 0 6px 16px -6px rgb(138 57 18 / 60%), inset 0 0 0 1px rgb(255 224 138 / 60%);
+}
+
+/* ── Greeting ribbon ────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .kny-ribbon {
+  position: relative;
+  overflow: hidden;
+  color: var(--kny-ink);
+  border-color: var(--kny-card-edge);
+  /* Solid paper under the tint, so anything behind never shows through the text. */
+  background: linear-gradient(90deg, rgb(232 116 42 / 12%), rgb(242 182 50 / 18%)), var(--kny-card);
+  box-shadow: var(--kny-shadow);
+}
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .kny-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 45%) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: knySheen 6s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+.kny-year-name, .kny-era { white-space: nowrap; }
+
+/* ── Hero: Angkor sunrise ───────────────────────────────── */
+.kny-hero { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; --temple-w: clamp(280px, calc(36 * var(--vw)), calc(540 * var(--scene-u))); }
+.kny-hero[data-paused] * { animation-play-state: paused !important; }
+.kny-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -.4px), 0);
+  transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+}
+/* Angkor Wat at the bottom right, the sun rising behind its central tower. */
+.kny-temple {
+  position: absolute;
+  right: 3%;
+  bottom: 0;
+  width: var(--temple-w);
+  aspect-ratio: 300 / 150;
+  /* The moat and the outer walls fade into the scene instead of ending in a box. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+/* Sun rays: a soft conic fan centred on the sun, turning very slowly. */
+.kny-rays {
+  position: absolute;
+  right: calc(3% + var(--temple-w) / 2 - var(--temple-w) * .75);
+  bottom: calc(var(--temple-w) / 2 * (1 - .2) - var(--temple-w) * .75);
+  width: calc(var(--temple-w) * 1.5);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 210 120 / 30%) 0 6deg, transparent 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 12%, transparent 62%);
+  animation: knySpin 90s linear infinite;
+}
+[data-theme="dark"] .kny-rays { background: repeating-conic-gradient(rgb(255 160 80 / 22%) 0 6deg, transparent 6deg 18deg); }
+/* Light on the pool, sliding gently: a wider strip moved with transform (composited). */
+.kny-shimmer {
+  position: absolute;
+  right: 3%;
+  bottom: 0;
+  width: var(--temple-w);
+  height: calc(var(--temple-w) / 6);
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 50% 60% at 50% 40%, #000, transparent);
+  mask-image: radial-gradient(ellipse 50% 60% at 50% 40%, #000, transparent);
+}
+.kny-shimmer::before {
+  content: '';
+  position: absolute;
+  inset: 0 -104px 0 0;
+  background: repeating-linear-gradient(90deg, transparent 0 18px, rgb(255 255 255 / 35%) 18px 30px, transparent 30px 52px) 0 40% / 104px 2px repeat-x;
+  animation: knyFlow 6s linear infinite;
+}
+.kny-sparkle { position: absolute; bottom: 6%; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px rgb(150 215 245 / 80%); opacity: 0; animation: knySparkle var(--t, 3s) ease-out infinite; }
+.kny-hero-stupa { position: absolute; left: 1.5%; bottom: 0; width: clamp(70px, calc(9 * var(--vw)), calc(130 * var(--scene-u))); aspect-ratio: 120 / 124; filter: drop-shadow(0 6px 10px rgb(110 82 56 / 22%)); }
+
+/* Chhoung throws: the lane carries the ball across (and back, facing the other way); the
+   inner layer lifts it in an arc twice per round trip, so it rises and falls on each throw. */
+:is(.kny-toss, .kny-fair-toss, .kny-banner-toss) { position: absolute; container-type: size; }
+.kny-toss { left: 38%; right: 6%; bottom: calc(var(--temple-w) / 6); height: 32%; }
+.kny-toss.is-b { bottom: calc(var(--temple-w) / 6 + 4%); height: 40%; }
+.kny-arc { position: absolute; left: 0; bottom: 0; width: clamp(52px, calc(5.6 * var(--vw)), calc(86 * var(--scene-u))); aspect-ratio: 90 / 50; animation: knyThrow 6.4s ease-in-out infinite; }
+.kny-spin { display: block; width: 100%; height: 100%; animation: knyHop 3.2s infinite; }
+.kny-toss.is-b .kny-arc { animation-delay: -3.2s; }
+.kny-toss.is-b .kny-spin { animation-delay: -3.2s; }
+
+@media (max-width: 767px) {
+  .kny-hero { --temple-w: clamp(240px, calc(72 * var(--vw)), 320px); }
+  .kny-toss { left: 18%; right: 4%; }
+  .kny-toss.is-b { display: none; }
+  .kny-hero-stupa { width: 60px; }
+}
+
+/* Artwork details (desktop extra; the lite profile keeps these still). */
+.kny-flag-flutter { transform-box: fill-box; transform-origin: 0 50%; animation: knyFlutter 1.4s ease-in-out infinite alternate; }
+.kny-drop { animation: knyDrip 2.4s ease-in infinite; }
+
+/* ── Small decorations ──────────────────────────────────── */
+.kny-section-divider { position: absolute; top: 4px; left: 0; right: 0; z-index: 2; width: 100%; height: 30px; pointer-events: none; }
+.kny-header-bunting { position: absolute; left: 0; right: 0; bottom: -16px; width: 100%; height: 22px; pointer-events: none; }
+.kny-label-mark { width: 16px; height: 16px; flex-shrink: 0; }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
+.kny-krama-rule {
+  display: block;
+  width: 112px;
+  height: 8px;
+  background:
+    repeating-linear-gradient(90deg, var(--kny-krama) 0 4px, transparent 4px 8px) 0 0 / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 4px, var(--kny-krama) 4px 8px) 0 4px / 100% 4px no-repeat;
+  opacity: .85;
+}
+.kny-logo-rumduol { position: absolute; top: -11px; right: -9px; width: 20px; height: 20px; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); animation: knyBreath 4s ease-in-out infinite; }
+
+/* Small jasmine garland hanging on menu cards. */
+.kny-menu-tag { position: absolute; top: 0; right: 28px; z-index: 4; pointer-events: none; }
+.kny-charm { position: absolute; left: 0; top: 0; display: flex; width: 16px; margin-left: -8px; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: knySwing 4.4s ease-in-out infinite alternate; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 22%)); }
+.kny-charm-thread { width: 1.5px; height: var(--len); background: var(--kny-gold); }
+.kny-charm-body { width: 16px; height: auto; overflow: visible; }
+
+/* Steps: badge + watermark. */
+.kny-step-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--kny-card-edge);
+  border-radius: 16px;
+  color: var(--kny-ink);
+  background: rgb(255 255 255 / 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), var(--kny-shadow);
+  animation: knyBob 6s ease-in-out infinite alternate;
+}
+[data-theme="dark"] .kny-step-badge { background: rgb(255 255 255 / 6%); }
+.kny-step-badge-art { display: grid; place-items: center; }
+.kny-step-watermark { position: absolute; right: -14px; bottom: -18px; z-index: 0; width: 120px; height: 120px; color: var(--kny-ink); opacity: .08; transform: rotate(-8deg); pointer-events: none; }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-step-card:nth-child(2) :is(.kny-step-badge, .kny-step-watermark) { color: var(--kny-leaf-ink); animation-delay: -2s; }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-step-card:nth-child(3) :is(.kny-step-badge, .kny-step-watermark) { color: var(--kny-krama-ink); animation-delay: -4s; }
+
+/* Sections. */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-steps {
+  background:
+    radial-gradient(ellipse 40% 60% at 0% 100%, rgb(232 116 42 / 10%), transparent 70%),
+    radial-gradient(ellipse 35% 50% at 100% 0%, rgb(242 182 50 / 14%), transparent 70%),
+    linear-gradient(180deg, var(--kny-section-a), var(--kny-section-b));
+}
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-story {
+  background:
+    radial-gradient(ellipse 35% 55% at 25% 50%, rgb(255 190 100 / 14%), transparent 70%),
+    linear-gradient(180deg, var(--kny-section-b), var(--kny-section-a));
+}
+
+/* Story photo: gold frame with a krama band, a jasmine garland swag, rumduol corners. */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-photo { box-shadow: 0 0 0 3px var(--kny-gold), 0 0 0 7px var(--kny-card), 0 0 0 9px var(--kny-krama), 0 26px 50px -22px rgb(143 58 15 / 40%); }
+.kny-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.kny-photo-garland { position: absolute; top: -8px; left: -2%; width: 104%; height: auto; overflow: visible; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 18%)); }
+.kny-photo-rumduol { position: absolute; bottom: -16px; width: clamp(38px, calc(4.6 * var(--vw)), 56px); aspect-ratio: 1; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+.kny-photo-rumduol.is-left { left: -14px; }
+.kny-photo-rumduol.is-right { right: -14px; }
+
+/* ── Inner pages ────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-page-figure { filter: drop-shadow(0 6px 10px rgb(143 58 15 / 16%)); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-page-figure { filter: none; }
+
+/* Menu banner: a saffron sunrise (its heading stays light in both themes). */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-banner {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgb(255 205 110 / 35%), transparent 60%),
+    linear-gradient(170deg, #b14a17 0%, #9a3f12 55%, #5a2410 100%);
+}
+.kny-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.kny-banner-sun { position: absolute; left: 50%; bottom: -60px; width: 220px; aspect-ratio: 1; margin-left: -110px; border-radius: 50%; background: radial-gradient(circle, rgb(255 231 166 / 55%) 0 30%, rgb(255 190 100 / 20%) 50%, transparent 70%); }
+.kny-banner-toss { left: 8%; right: 8%; bottom: 8px; height: 70%; z-index: 0; }
+.kny-banner-toss .kny-arc { width: 54px; }
+.kny-banner-art .season-banner-figure { z-index: 1; }
+
+/* ── Footer: the pagoda fair ────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-footer {
+  border-top: 0;
+  background: linear-gradient(180deg, var(--kny-section-a) 0%, var(--kny-section-b) 45%, var(--kny-section-a) 100%);
+}
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-footer .site-footer-accent { display: none; }
+/* The fair is 1800 × 240: its height follows the width at every screen size. */
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-footer-scene { height: max(150px, calc(13.4 * var(--vw))); }
+.kny-fair { position: relative; overflow: hidden; }
+.kny-fair-art { display: block; width: 100%; height: 100%; }
+.kny-fair-back { transform: translateY(calc((1 - var(--p, 1)) * 18px)); transition: transform .35s ease-out; }
+.kny-fair-layer { position: absolute; inset: 0; pointer-events: none; }
+.kny-fair-toss { bottom: 10%; height: 55%; }
+.kny-fair-toss.is-a { left: 24%; right: 52%; }
+.kny-fair-toss.is-b { left: 54%; right: 22%; }
+.kny-fair-toss .kny-arc { width: max(40px, calc(3.4 * var(--vw))); animation-play-state: paused; }
+.kny-fair-toss .kny-spin { animation-play-state: paused; }
+.kny-fair[data-lit] .kny-fair-toss :is(.kny-arc, .kny-spin), :root:not([data-reveal-ready]) .kny-fair-toss :is(.kny-arc, .kny-spin) { animation-play-state: running; }
+.kny-fair-toss.is-b :is(.kny-arc, .kny-spin) { animation-delay: -2.4s; }
+/* Bursts of blessing water over the courtyard (transform + opacity only). */
+.kny-splashes { position: absolute; inset: 0; }
+.kny-splash { position: absolute; width: max(46px, calc(4.4 * var(--vw))); aspect-ratio: 1; opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+.kny-splash > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.kny-fair[data-lit] .kny-splash { animation: knySplash 5.4s cubic-bezier(.15, .7, .3, 1) var(--delay, 0s) infinite; }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-footer .footer-qr-strip { border-color: var(--kny-card-edge); background: linear-gradient(165deg, var(--kny-card), var(--kny-card-2)); box-shadow: var(--kny-shadow), inset 3px 0 var(--kny-krama); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-footer .footer-qr-mark { color: var(--kny-ink); background: rgb(232 116 42 / 10%); border-color: rgb(232 116 42 / 26%); }
+.kny-footer-wish { display: inline-flex; align-items: center; gap: .45rem; color: var(--kny-ink); font-weight: 600; }
+
+/* ── Atmosphere: jasmine and rumduol petals, a few drops of blessing water ── */
+.kny-petals { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.kny-petal {
+  position: absolute;
+  top: -24px;
+  width: var(--size);
+  height: calc(var(--size) * .78);
+  border-radius: 60% 60% 60% 10%;
+  background: linear-gradient(135deg, #ffffff, #f3ead8);
+  box-shadow: 0 1px 2px rgb(110 82 56 / 18%);
+  opacity: 0;
+  animation: knyFall var(--fall) linear var(--delay) infinite;
+}
+.kny-petal.is-rumduol { background: linear-gradient(135deg, #fff2c0, #e8c86a); }
+.kny-petal.is-drop { width: calc(var(--size) * .55); height: calc(var(--size) * .75); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: linear-gradient(180deg, #e8f7fd, #5fb3d9); box-shadow: none; }
+@media (max-width: 639px) { .kny-petal:nth-child(n+9) { display: none; } }
+
+/* ── Keyframes ──────────────────────────────────────────── */
+@keyframes knySheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes knySpin { to { transform: rotate(360deg); } }
+@keyframes knyFlow { from { transform: translateX(-104px); } to { transform: translateX(0); } }
+@keyframes knySparkle { 0% { opacity: 0; transform: translateY(0) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(1); } }
+/* One round trip: out facing forward, back facing the other way (tails always trail). */
+@keyframes knyThrow {
+  0% { transform: translateX(0) scaleX(1); }
+  49.9% { transform: translateX(calc(100cqw - 100%)) scaleX(1); }
+  50% { transform: translateX(calc(100cqw - 100%)) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(-1); }
+}
+/* Rise fast, hang, fall: an arc for each throw. */
+@keyframes knyHop {
+  0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  50% { transform: translateY(calc(-100cqh + 100%)); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+}
+@keyframes knyFlutter { from { transform: skewY(-6deg) scaleX(.92); } to { transform: skewY(6deg) scaleX(1); } }
+@keyframes knyDrip { 0% { opacity: 0; transform: translateY(-6px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(14px); } }
+@keyframes knyBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes knySwing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes knyBob { from { transform: translateY(-2px) rotate(-1deg); } to { transform: translateY(2px) rotate(1deg); } }
+@keyframes knySplash { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 6% { opacity: 1; } 36% { opacity: .95; transform: translate(-50%, -50%) scale(1); } 60%, 100% { opacity: 0; transform: translate(-50%, -30%) scale(1.08); } }
+@keyframes knyFall { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); } 8% { opacity: .95; } 50% { transform: translate3d(var(--sway, 0px), calc(55 * var(--vh)), 0) rotate(calc(var(--spin) / 2)); } 90% { opacity: .75; } 100% { opacity: 0; transform: translate3d(0, calc(110 * var(--vh)), 0) rotate(var(--spin)); } }
+
+/* ── Reduced motion: a still sunrise ────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .kny-rays, .kny-shimmer::before, .kny-sparkle, .kny-arc, .kny-spin, .kny-flag-flutter, .kny-drop, .kny-logo-rumduol, .kny-charm, .kny-step-badge { animation: none !important; }
+  .restaurant-appearance[data-seasonal-template="khmer_new_year"] .kny-ribbon::after { animation: none; opacity: 0; }
+  .kny-toss.is-b, .kny-fair-toss, .kny-banner-toss, .kny-splashes { display: none; }
+  .kny-toss.is-a .kny-arc { transform: translateX(calc(60cqw)); }
+  .kny-petal { animation: none; opacity: .55; transform: translateY(var(--still-y)) rotate(var(--spin)); }
+}

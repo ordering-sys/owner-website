@@ -81,7 +81,7 @@ const petals = Array.from({ length: 16 }, (_, i) => {
     '--size': `${Math.round(8 + ((i * 5) % 7))}px`,
     '--sway': `${Math.round(((i * 29) % 60) - 30)}px`,
     '--spin': `${180 + ((i * 53) % 360)}deg`,
-    '--still-y': `${8 + ((i * 41) % 80)}vh`,
+    '--still-y': `calc(${8 + ((i * 41) % 80)} * var(--vh))`,
   } as CSSProperties
 })
 

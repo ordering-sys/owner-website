@@ -34,3 +34,20 @@ export function celebratedLunarYear(date: Date) {
 export function zodiacFor(year: number): ZodiacAnimal {
   return zodiacAnimals[(((year - 4) % 12) + 12) % 12]
 }
+
+/* ── Khmer New Year ───────────────────────────────────────── */
+
+const KHMER_DIGITS = '០១២៣៤៥៦៧៨៩'
+
+/** Arabic digits → Khmer digits (2571 → ២៥៧១). */
+export function khmerDigits(value: number | string) {
+  return String(value).replace(/[0-9]/g, digit => KHMER_DIGITS[Number(digit)])
+}
+
+/**
+ * The Buddhist Era year that starts at Khmer New Year (mid-April) of a Gregorian year:
+ * Khmer New Year 2027 begins BE 2571.
+ */
+export function buddhistEraFor(year: number) {
+  return year + 544
+}

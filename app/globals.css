@@ -884,88 +884,6 @@ input, select, textarea { font-size: 16px; }
   background: linear-gradient(145deg, #1c2030 0%, #10121a 58%, #0d0f12 100%);
 }
 
-.restaurant-appearance[data-seasonal-template="khmer_new_year"] .khmer-new-year-banner {
-  min-height: 250px;
-  display: grid;
-  place-items: center;
-  border-bottom: 3px solid #cba85f;
-  background: linear-gradient(115deg, #17362e, #17493d 52%, #17362e);
-}
-.khmer-new-year-banner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(90deg, transparent 0 78px, rgba(242, 212, 150, .045) 79px 80px);
-}
-.khmer-menu-season-label {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  margin-bottom: 1rem;
-  padding: .4rem .8rem;
-  border: 1px solid rgba(244, 213, 151, .45);
-  border-radius: .6rem;
-  background: rgba(9, 32, 27, .35);
-  color: #f4d597;
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: .03em;
-}
-.khmer-banner-art {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  width: clamp(92px, calc(12 * var(--vw)), 185px);
-  height: clamp(92px, calc(12 * var(--vw)), 185px);
-  color: #e8c77e;
-  opacity: .26;
-  pointer-events: none;
-  animation: khmerFlowerDrift 7s ease-in-out infinite;
-}
-.khmer-banner-art-left { left: max(3%, calc((calc(100 * var(--vw)) - 1200px) / 2)); transform: translateY(-50%) rotate(-18deg); }
-.khmer-banner-art-right { right: max(3%, calc((calc(100 * var(--vw)) - 1200px) / 2)); transform: translateY(-50%) rotate(18deg); animation-delay: -3.5s; }
-.khmer-banner-sparkle { position: absolute; top: 0; right: -15%; width: 22%; height: 22%; color: #f4d597; }
-@keyframes khmerFlowerDrift {
-  0%, 100% { translate: 0 0; opacity: .22; }
-  50% { translate: 0 -8px; opacity: .34; }
-}
-.khmer-menu-wifi > div {
-  background: linear-gradient(90deg, rgb(var(--seasonal-secondary-rgb) / 9%), var(--bg-card));
-  box-shadow: inset 3px 0 var(--primary);
-}
-.khmer-menu-intro {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 1.75rem 0 1rem;
-  padding-bottom: .9rem;
-  border-bottom: 1px solid var(--bg-border);
-  color: var(--primary);
-}
-.khmer-menu-overline { margin-bottom: .25rem; color: var(--primary); font-size: .68rem; font-weight: 800; letter-spacing: .14em; }
-.khmer-menu-intro h2 { color: var(--text-primary); font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.25rem, calc(3 * var(--vw)), 1.7rem); font-weight: 700; }
-.khmer-menu-categories { padding-top: .25rem; }
-.restaurant-appearance[data-seasonal-template="khmer_new_year"] .khmer-menu-product {
-  border-color: rgb(var(--seasonal-secondary-rgb) / 35%);
-  box-shadow: inset 0 3px var(--primary), var(--shadow-sm);
-}
-.khmer-menu-product-flower {
-  position: absolute;
-  right: .65rem;
-  bottom: .65rem;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgb(var(--seasonal-secondary-rgb) / 30%);
-  border-radius: .6rem;
-  background: var(--bg-card);
-  color: var(--primary);
-  box-shadow: var(--shadow-sm);
-}
 .menu-empty-state {
   position: relative;
   display: grid;
@@ -981,15 +899,6 @@ input, select, textarea { font-size: 16px; }
 }
 .menu-empty-state h3 { color: var(--text-primary); font-size: 1.15rem; font-weight: 700; }
 .menu-empty-state p { margin-top: .4rem; color: var(--text-secondary); font-size: .88rem; line-height: 1.6; }
-.khmer-menu-empty { border-color: rgb(var(--seasonal-secondary-rgb) / 35%); background: linear-gradient(135deg, rgb(var(--seasonal-secondary-rgb) / 10%), var(--bg-card) 70%); }
-.menu-empty-flower { position: absolute; right: -36px; bottom: -48px; width: 200px; height: 200px; color: var(--primary); opacity: .08; transform: rotate(-18deg); }
-@media (max-width: 639px) {
-  .khmer-banner-art { opacity: .12; }
-  .khmer-banner-art-left { left: -40px; }
-  .khmer-banner-art-right { right: -40px; }
-}
-@media (prefers-reduced-motion: reduce) { .khmer-banner-art { animation: none; } }
-
 .nav-link {
   padding: 0.5rem 0.8rem;
   white-space: nowrap; /* a menu word never breaks onto two lines */

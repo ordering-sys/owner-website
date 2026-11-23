@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import { t, type Lang } from '@/lib/i18n'
 import { cn } from '@/components/site/chinese-new-year/LunarArt'
-import { celebratedLunarYear, zodiacFor } from '@/components/site/chinese-new-year/zodiac-year'
+import { celebratedLunarYear, zodiacFor } from '@/components/site/seasonal/zodiac-year'
 
 /*
  * The zodiac year, read from the visitor's clock. The server cannot know the visitor's date,
