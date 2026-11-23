@@ -5,7 +5,9 @@ import { AngkorSunrise, SampeahKids, SandStupa, StarCharm } from '@/components/s
 import { useHeroSceneMotion } from '@/components/site/seasonal/useHeroSceneMotion'
 
 /*
- * "Angkor Sunrise" hero for Khmer New Year:
+ * "Angkor Sunrise" hero for Khmer New Year. Light mode is New Year's day (the sun rising, white
+ * clouds drifting); dark mode is New Year's night (a crescent moon and twinkling stars, Angkor lit
+ * from below, the star lanterns glowing). Both share:
  * - paper star lanterns (ផ្កាយ) hanging from the top edge, swaying on their cords;
  * - the sun rising behind the central tower of Angkor Wat, its rays turning slowly, the temple
  *   mirrored in a shimmering pool;
@@ -25,6 +27,10 @@ const stars = [
   { left: 91, len: 40, hue: 3, delay: -2.4, phone: 93 },
 ]
 
+/* Night sky: twinkling stars (left %, top %, twinkle s, delay s). Day sky: clouds (top %, size, speed s, delay s). */
+const nightStars = [[8, 12, 3.2, 0], [22, 6, 4.1, -1.3], [34, 18, 3.6, -2.2], [41, 8, 4.4, -0.7], [55, 22, 3.1, -1.9], [70, 6, 3.9, -2.8], [84, 16, 4.6, -0.4], [96, 9, 3.4, -1.5], [16, 28, 4.2, -3.1], [62, 30, 3.7, -0.9]]
+const clouds = [[10, 1, 95, 0], [22, 0.7, 120, -48], [6, 0.85, 105, -80]]
+
 const sparkles = [[58, 0, 2.6], [66, -0.9, 3.1], [74, -1.7, 2.8], [82, -0.4, 3.4], [90, -2.2, 2.9]]
 
 const vars = (values: Record<string, string | number>) => values as CSSProperties
@@ -35,6 +41,13 @@ export function SongkranHeroScene() {
   useHeroSceneMotion(sceneRef)
 
   return <div ref={sceneRef} className="kny-hero" aria-hidden="true">
+    <div className="kny-layer kny-night-only" style={vars({ '--depth': 3 })}>
+      {nightStars.map(([left, top, twinkle, d]) => <span key={`${left}-${top}`} className="kny-night-star" style={vars({ left: `${left}%`, top: `${top}%`, '--twinkle': `${twinkle}s`, animationDelay: `${d}s` })} />)}
+      <span className="kny-moon" />
+    </div>
+    <div className="kny-day-only kny-clouds">
+      {clouds.map(([top, size, speed, d]) => <span key={top} className="kny-cloud" style={vars({ top: `${top}%`, '--s': size, animationDuration: `${speed}s`, animationDelay: `${d}s` })} />)}
+    </div>
     <div className="kny-layer" style={vars({ '--depth': 6 })}>
       <span className="kny-rays" />
     </div>

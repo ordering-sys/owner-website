@@ -3,8 +3,10 @@ import { ChhoungBall, StarCharm, Villager, flagColours, kn } from '@/components/
 import { chedi, jitter, palm, prang, r1, rect, tieredRoof } from '@/components/site/seasonal/khmer-shapes'
 
 /*
- * Footer scene: a Khmer village on New Year's day, in full colour (an evening version in the
- * dark theme, through CSS variables). Soft green hills, the pagoda with its orange tiered roof,
+ * Footer scene: a Khmer village at the New Year, in full colour. Light mode is the day (white
+ * clouds, bursts of blessing water); dark mode is the night (stars and a crescent moon, lit doors
+ * and windows, glowing star lanterns, fireworks instead of water), through CSS variables and
+ * day-only / night-only layers. Soft green hills, the pagoda with its orange tiered roof,
  * white walls and two chedis, sand stupas in the courtyard, a wooden stilt house with its
  * ladder and water jar, an ox cart, banana and coconut trees, a wooden fence, green grass, and
  * Buddhist-flag bunting with paper stars overhead.
@@ -146,6 +148,16 @@ const village = (() => {
 const girls: [number, [string, string], 'throw' | 'stand'][] = [[704, ['#c8242c', '#f2b632'], 'stand'], [734, ['#2a5bb8', '#f08aa6'], 'stand'], [764, ['#2f8a4c', '#f5c400'], 'throw']]
 const boys: [number, [string, string], 'catch' | 'stand'][] = [[1036, ['#6a3fa0', '#f8f4ea'], 'catch'], [1066, ['#b8242c', '#f8f4ea'], 'stand'], [1096, ['#2a5bb8', '#f8f4ea'], 'stand']]
 
+/* Sky details: day clouds and night stars (scene units). */
+const skyClouds = [[320, 30, 1], [1180, 22, 0.8], [1560, 40, 0.7]].map(([x, y, s]) =>
+  `M${x} ${y}a${14 * s} ${12 * s} 0 0 1 ${24 * s} -6a${16 * s} ${14 * s} 0 0 1 ${30 * s} 4a${12 * s} ${10 * s} 0 0 1 ${8 * s} ${18 * s}H${x - 6 * s}a${8 * s} ${8 * s} 0 0 1 ${6 * s} -16Z`).join('')
+const skyStars = Array.from({ length: 46 }, (_, i) => {
+  const x = 20 + ((i * 397) % 1760)
+  const y = 6 + ((i * 53) % 70)
+  const r = i % 4 === 0 ? 1.6 : 1
+  return `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0`
+}).join('')
+
 const hangingStars = [
   { left: 16, len: 14, hue: 0, delay: 0 },
   { left: 36, len: 26, hue: 2, delay: -1.6 },
@@ -166,6 +178,12 @@ export function PagodaFair({ className = '' }: { className?: string }) {
   const { houses, bananas } = village
   return <div className={`kny-fair ${className}`} data-scroll-scene="" aria-hidden="true">
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className="kny-fair-art" focusable="false">
+      <path className="kny-day-only" d={skyClouds} fill="#ffffff" opacity=".9" />
+      <g className="kny-night-only">
+        <path d={skyStars} fill="#fff6dc" opacity=".8" />
+        <circle cx="1460" cy="34" r="14" fill="#fff1c9" />
+        <circle cx="1467" cy="29" r="12.5" fill="var(--kny-night-sky)" />
+      </g>
       <path d={village.hills} fill="var(--kny-hill)" />
       <g className="kny-fair-back">
         {/* The pagoda and its chedis. */}
@@ -219,7 +237,7 @@ export function PagodaFair({ className = '' }: { className?: string }) {
       <span className="kny-splashes">
         {splashes.map(({ left, top, delay }) => <span key={left} className="kny-splash" style={{ left: `${left}%`, top: `${top}%`, '--delay': `${delay}s` } as CSSProperties}>
           <svg viewBox="-24 -24 48 48" focusable="false">
-            {drops.map(({ x, y, rot }, i) => <path key={i} d="M0 -3.4C-2 0 -2 2.4 0 2.4C2 2.4 2 0 0 -3.4Z" fill={i % 3 ? kn.water : '#dff3fb'} transform={`translate(${x} ${y}) rotate(${rot})`} />)}
+            {drops.map(({ x, y, rot }, i) => <path key={i} d="M0 -3.4C-2 0 -2 2.4 0 2.4C2 2.4 2 0 0 -3.4Z" fill={i % 3 ? 'var(--kny-burst-a)' : 'var(--kny-burst-b)'} transform={`translate(${x} ${y}) rotate(${rot})`} />)}
           </svg>
         </span>)}
       </span>

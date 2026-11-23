@@ -51,6 +51,10 @@
   --kny-leaf-light: #8fc46c;
   --kny-fence: #d3a06a;
   --kny-fence-dark: #9a6a3c;
+  /* Day: blessing water bursts. */
+  --kny-burst-a: #5fb3d9;
+  --kny-burst-b: #dff3fb;
+  --kny-night-sky: #fff8ec;
   --seasonal-glare: rgb(255 255 255 / 40%);
   --seasonal-shadow-hover: var(--kny-shadow-hover);
   --orn-gold: var(--kny-gold);
@@ -69,8 +73,8 @@
   --kny-section-b: #1d140d;
   --kny-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px rgb(0 0 0 / 35%);
   --kny-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(244 192 70 / 24%);
-  --kny-stone-top: #5a3f2a;
-  --kny-stone: #2a1c12;
+  --kny-stone-top: #7d5a3c;
+  --kny-stone: #3e2b1d;
   --kny-pool: #2b4f63;
   --kny-temple: #3d2a1c;
   --kny-silhouette: #2e2117;
@@ -90,6 +94,10 @@
   --kny-leaf-light: #3c5e36;
   --kny-fence: #4a3322;
   --kny-fence-dark: #2e2014;
+  /* Night: fireworks instead of water. */
+  --kny-burst-a: #ffd36b;
+  --kny-burst-b: #ff8fb3;
+  --kny-night-sky: #150f0a;
   --seasonal-glare: rgb(255 255 255 / 10%);
 }
 
@@ -259,6 +267,51 @@
   .kny-hero-kids { display: none; }
 }
 
+/* ── Day and night: light mode is New Year's day, dark mode is New Year's night ── */
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] .kny-day-only,
+:root:not([data-theme="dark"]) .restaurant-appearance[data-seasonal-template="khmer_new_year"] .kny-night-only { display: none; }
+/* Day: soft white clouds drifting across the sky (transform only). */
+.kny-clouds { position: absolute; inset: 0 0 auto; height: 45%; overflow: hidden; }
+.kny-cloud {
+  position: absolute;
+  left: 0;
+  width: calc(190px * var(--s, 1));
+  height: calc(64px * var(--s, 1));
+  background:
+    radial-gradient(circle at 28% 66%, #fff 0 22%, transparent 23%),
+    radial-gradient(circle at 50% 46%, #fff 0 30%, transparent 31%),
+    radial-gradient(circle at 72% 62%, #fff 0 23%, transparent 24%),
+    radial-gradient(ellipse 46% 26% at 50% 78%, #fff 0 99%, transparent 100%);
+  opacity: .8;
+  transform: translateX(-220px);
+  animation: knyCloud 100s linear infinite;
+}
+/* Night: twinkling stars, a crescent moon, Angkor lit from below, glowing star lanterns. */
+.kny-night-star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff6dc; box-shadow: 0 0 6px 1px rgb(255 246 220 / 70%); opacity: .2; animation: knyTwinkle var(--twinkle, 4s) ease-in-out infinite; }
+.kny-moon { position: absolute; top: 9%; left: 30%; width: clamp(34px, calc(3.4 * var(--vw)), 52px); aspect-ratio: 1; border-radius: 50%; box-shadow: inset -11px 7px 0 0 #fff1c9; filter: drop-shadow(0 0 10px rgb(255 241 201 / 45%)); transform: rotate(-20deg); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] :is(.kny-sun-disc, .kny-rays) { display: none; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] .kny-temple::before {
+  content: '';
+  position: absolute;
+  inset: 20% 8% 30%;
+  background: radial-gradient(ellipse 50% 70% at 50% 100%, rgb(255 180 80 / 45%), transparent 70%);
+  animation: knyBreath 5s ease-in-out infinite;
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] .kny-star-charm::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--len) + 34%);
+  left: 50%;
+  z-index: -1;
+  width: 220%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 214 120 / 55%), rgb(255 150 90 / 18%) 40%, transparent 68%);
+  transform: translate(-50%, -50%);
+  animation: knyGlow 2.8s ease-in-out infinite;
+}
+@media (max-width: 767px) { .kny-moon, .kny-cloud:nth-child(3) { display: none; } }
+
 /* Paper star lanterns hanging from the top edge; they sway on their cords (composited). */
 .kny-hero-star { position: absolute; top: -4px; left: var(--left); width: clamp(48px, calc(6 * var(--vw)), 92px); margin-left: calc(clamp(48px, calc(6 * var(--vw)), 92px) / -2); }
 .kny-star-charm { position: relative; display: flex; width: 100%; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: knySwing 4.8s ease-in-out infinite alternate; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
@@ -414,6 +467,9 @@
   0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
   50% { transform: translateY(calc(-100cqh + 100%)); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
 }
+@keyframes knyCloud { from { transform: translateX(-220px); } to { transform: translateX(calc(100 * var(--vw) + 40px)); } }
+@keyframes knyTwinkle { 0%, 100% { opacity: .15; } 50% { opacity: .95; } }
+@keyframes knyGlow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @keyframes knyKids { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg) translateY(-1px); } }
 @keyframes knyFlutter { from { transform: skewY(-6deg) scaleX(.92); } to { transform: skewY(6deg) scaleX(1); } }
 @keyframes knyDrip { 0% { opacity: 0; transform: translateY(-6px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(14px); } }
@@ -425,7 +481,7 @@
 
 /* ── Reduced motion: a still sunrise ────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .kny-rays, .kny-shimmer::before, .kny-sparkle, .kny-star-charm, .kny-streamers, .kny-hero-kids, .kny-arc, .kny-spin, .kny-flag-flutter, .kny-drop, .kny-logo-rumduol, .kny-charm, .kny-step-badge { animation: none !important; }
+  .kny-cloud, .kny-night-star, .kny-star-charm::after, .kny-temple::before, .kny-rays, .kny-shimmer::before, .kny-sparkle, .kny-star-charm, .kny-streamers, .kny-hero-kids, .kny-arc, .kny-spin, .kny-flag-flutter, .kny-drop, .kny-logo-rumduol, .kny-charm, .kny-step-badge { animation: none !important; }
   .restaurant-appearance[data-seasonal-template="khmer_new_year"] .kny-ribbon::after { animation: none; opacity: 0; }
   .kny-splashes { display: none; }
   /* The ball rests in the thrower's hand. */

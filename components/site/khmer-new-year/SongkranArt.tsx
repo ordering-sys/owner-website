@@ -242,12 +242,12 @@ export function AngkorSunrise({ className = '', sun = true }: ArtProps & { sun?:
         <stop offset="0" stopColor="var(--kny-stone-top, #8a6446)" /><stop offset="1" stopColor="var(--kny-stone, #4a3324)" />
       </linearGradient>
     </defs>
-    {sun && <circle cx="150" cy="30" r="30" fill={`url(#${id}-sun)`} />}
+    {sun && <circle className="kny-sun-disc" cx="150" cy="30" r="30" fill={`url(#${id}-sun)`} />}
     <path d={angkor.body} fill={`url(#${id}-stone)`} />
     {/* The reflecting pool. */}
     <rect x="0" y="100" width="300" height="50" fill="var(--kny-pool, #6fb7d6)" opacity=".55" />
     <path d={angkor.body} fill={`url(#${id}-stone)`} opacity=".28" transform="translate(0 200) scale(1 -1)" />
-    {sun && <ellipse cx="150" cy="130" rx="20" ry="4" fill={kn.goldLight} opacity=".55" />}
+    {sun && <ellipse className="kny-sun-disc" cx="150" cy="130" rx="20" ry="4" fill={kn.goldLight} opacity=".55" />}
     <path d="M20 112H100M160 118H260M60 128H140M190 138H280" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity=".45" />
   </svg>
 }
