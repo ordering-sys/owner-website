@@ -9,6 +9,7 @@ import { ThemeProvider } from '@/lib/theme-context'
 import { THEME_BOOT_SCRIPT } from '@/lib/theme-boot'
 import { MOTION_BOOT_SCRIPT } from '@/lib/motion-boot'
 import { PAGE_SCALE_BOOT_SCRIPT } from '@/lib/page-scale'
+import { PageScaleSync } from '@/components/PageScaleSync'
 
 const siteTitle = 'Shop QR Scan System'
 const siteDescription = 'Scan QR codes to view products, promotions, and place orders easily'
@@ -74,6 +75,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: PAGE_SCALE_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col notranslate" translate="no">
+        <PageScaleSync />
         <ThemeProvider>
           {children}
         </ThemeProvider>
