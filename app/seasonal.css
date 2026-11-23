@@ -245,3 +245,33 @@
   .orn-gift-cube { transform: rotateX(-16deg) rotateY(-28deg); }
   .orn-star3d { transform: rotateY(-20deg); }
 }
+
+/* ── Footer scenes rest while off screen (every device) ─────
+   SeasonalScrollEffects marks the scene [data-lit] only while it is visible. */
+[data-reveal-ready] .season-footer-scene:not([data-lit]) * { animation-play-state: paused !important; }
+
+/* ── Lite motion profile (phones and low-power devices) ─────
+   Chosen before first paint by lib/motion-boot.ts. Animations inside SVG artwork repaint
+   the whole drawing on the main thread every frame, and filters/blend modes on moving
+   layers multiply that cost, so lite keeps only cheap composited motion: falling snow or
+   confetti, swinging ornaments, the hero scene's layers and fireworks. Scenes stay as
+   still pictures. Measured on a CPU-throttled phone (see tests/perf notes in the PR). */
+:root[data-motion="lite"] .restaurant-appearance[data-seasonal-template] svg * { animation: none !important; transition: none !important; }
+:root[data-motion="lite"] .restaurant-appearance[data-seasonal-template] :is(.orn-orb-band, .orn-star3d-face) { animation: none !important; filter: none !important; mix-blend-mode: normal; }
+/* Atmosphere: fewer pieces, no blur or glow, no full-screen dust sheet. */
+:root[data-motion="lite"] .xmas-snow-dust { display: none; }
+:root[data-motion="lite"] :is(.xmas-flake, .ny-bubble-rise):nth-of-type(n+12) { display: none; }
+:root[data-motion="lite"] .xmas-flake { filter: none !important; will-change: transform; }
+:root[data-motion="lite"] .xmas-flake-sway { box-shadow: none !important; }
+/* Glass blur and blend modes on moving elements. */
+:root[data-motion="lite"] .xmas-step-badge { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-motion="lite"] .ny-discoball-facets { animation: none; mix-blend-mode: normal; opacity: .6; }
+/* Hero: at most two fireworks, without glow; no plane or sleigh crossing. */
+:root[data-motion="lite"] .ny-hero-sky .ny-firework:nth-child(n+3) { display: none; }
+:root[data-motion="lite"] .ny-firework-burst { filter: none; }
+:root[data-motion="lite"] .xmas-sky { display: none; }
+/* Footer fireworks over the city: one is enough on a phone. */
+:root[data-motion="lite"] .ny-city-fireworks .ny-firework:nth-child(n+2) { display: none; }
+:root[data-motion="lite"] .ny-pendant { filter: none; }
+/* New Year sunburst: a large masked gradient layer; still and smaller in lite. */
+:root[data-motion="lite"] .ny-sunburst { animation: none; width: 60vmax; opacity: .3; }

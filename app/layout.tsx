@@ -5,6 +5,7 @@ import './christmas.css'
 import './new-year.css'
 import { ThemeProvider } from '@/lib/theme-context'
 import { THEME_BOOT_SCRIPT } from '@/lib/theme-boot'
+import { MOTION_BOOT_SCRIPT } from '@/lib/motion-boot'
 
 const siteTitle = 'Shop QR Scan System'
 const siteDescription = 'Scan QR codes to view products, promotions, and place orders easily'
@@ -64,6 +65,8 @@ export default function RootLayout({
         <meta name="google" content="notranslate" />
         {/* Applies the saved/system theme before first paint, so light mode never flashes dark. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        {/* Picks the "lite" seasonal motion profile on phones and low-power devices before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col notranslate" translate="no">
         <ThemeProvider>

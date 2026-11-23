@@ -1,8 +1,8 @@
 import type { ComponentType } from 'react'
 import type { Lang } from '@/lib/i18n'
 import type { SeasonalTemplateKey } from '@/lib/seasonal-template'
-import { christmasDecor } from '@/components/site/christmas/ChristmasDecor'
-import { newYearDecor } from '@/components/site/new-year/NewYearDecor'
+import { christmasLazyDecor } from '@/components/site/christmas/lazy'
+import { newYearLazyDecor } from '@/components/site/new-year/lazy'
 
 /*
  * One entry per fully designed seasonal template. Pages ask for the active template's
@@ -13,6 +13,7 @@ import { newYearDecor } from '@/components/site/new-year/NewYearDecor'
  *
  * Structural styling uses neutral classes (season-card, season-photo, season-label …) that
  * each template styles in its own stylesheet, scoped to [data-seasonal-template="…"].
+ * Entries are lazy (see <template>/lazy.ts): only the active template's art is downloaded.
  * Templates without an entry keep the generic look. All pieces are decorative (aria-hidden),
  * except Greeting and FooterWish, which are short visible text.
  */
@@ -53,8 +54,8 @@ export type SeasonalDecor = {
 }
 
 const registry: Partial<Record<SeasonalTemplateKey, SeasonalDecor>> = {
-  christmas: christmasDecor,
-  new_year: newYearDecor,
+  christmas: christmasLazyDecor,
+  new_year: newYearLazyDecor,
 }
 
 export function seasonalDecorFor(template: SeasonalTemplateKey | null | undefined): SeasonalDecor | null {

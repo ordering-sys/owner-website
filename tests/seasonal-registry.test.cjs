@@ -17,6 +17,8 @@ function load(file) {
   const { outputText } = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } })
   new Function('require', 'module', 'exports', outputText)(spec => {
     if (spec === 'react' || spec === 'react/jsx-runtime') return require(spec)
+    // Lazy pieces are recorded, not loaded: the registry test checks the wiring, the art is tested directly.
+    if (spec === 'next/dynamic') return { default: loader => ({ lazy: true, loader }) }
     if (!spec.startsWith('@/')) throw new Error(`Unexpected import ${spec} in ${path.relative(root, file)}`)
     const base = path.join(root, spec.slice(2))
     const resolved = ['.tsx', '.ts'].map(ext => base + ext).find(candidate => fs.existsSync(candidate))
@@ -29,6 +31,24 @@ function load(file) {
 const { seasonalDecorFor } = load(path.join(root, 'components/site/seasonal/registry.ts'))
 const PIECES = ['Hero', 'Greeting', 'SectionTopper', 'StepArt', 'MenuTag', 'LabelMark', 'HeadingRule', 'PhotoDecor', 'PageArt', 'BannerArt', 'FooterScene', 'FooterWish', 'HeaderAccent', 'LogoMark', 'Atmosphere']
 const DESIGNED = ['christmas', 'new_year']
+// The eager decor objects behind each template's lazy entry.
+const DECOR = {
+  christmas: () => load(path.join(root, 'components/site/christmas/ChristmasDecor.tsx')).christmasDecor,
+  new_year: () => load(path.join(root, 'components/site/new-year/NewYearDecor.tsx')).newYearDecor,
+}
+
+test('designed templates are registered lazily, one chunk per template', () => {
+  for (const key of DESIGNED) {
+    const entry = seasonalDecorFor(key)
+    assert(entry, `${key} is registered`)
+    assert.deepEqual(Object.keys(entry).sort(), [...PIECES].sort(), `${key} registers every piece`)
+    for (const piece of PIECES) assert.equal(entry[piece].lazy, true, `${key}.${piece} is code-split`)
+  }
+  for (const [file, module] of [['christmas/lazy.ts', 'christmas/ChristmasDecor'], ['new-year/lazy.ts', 'new-year/NewYearDecor']]) {
+    const source = fs.readFileSync(path.join(root, 'components/site', file), 'utf8')
+    assert.equal(source.match(new RegExp(`import\\('@/components/site/${module}'\\)`, 'g')).length, PIECES.length, `${file} names its chunk literally for every piece`)
+  }
+})
 
 test('templates without a design keep the generic look', () => {
   assert.equal(seasonalDecorFor(null), null)
@@ -38,8 +58,8 @@ test('templates without a design keep the generic look', () => {
 
 for (const key of DESIGNED) {
   test(`${key}: supplies every decoration piece, rendering deterministic, mostly hidden markup`, () => {
-    const decor = seasonalDecorFor(key)
-    assert(decor, `${key} is registered`)
+    const decor = DECOR[key]()
+    assert(decor, `${key} has a decor object`)
     assert.deepEqual(Object.keys(decor).sort(), [...PIECES].sort())
     const props = { Greeting: { lang: 'en' }, FooterWish: { lang: 'km' }, StepArt: { index: 1 }, MenuTag: { index: 2 }, PageArt: { scene: 'about' } }
     for (const piece of PIECES) {
