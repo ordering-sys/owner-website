@@ -57,7 +57,7 @@ function WaterBannerArt() {
   return <div className="wf-banner-art" aria-hidden="true">
     <span className="wf-banner-stars" />
     <span className="wf-banner-water" />
-    <span className="wf-banner-lane"><span className="wf-banner-boat"><DragonBoat className="size-full" crew={10} /></span></span>
+    <span className="wf-banner-lane"><span className="wf-banner-boat"><DragonBoat className="size-full" crew={10} team={1} /></span></span>
     <span className="season-banner-figure is-left" style={{ aspectRatio: '1 / 1' }}><MoonRabbit className="size-full" /></span>
     <span className="season-banner-figure is-right" style={{ aspectRatio: '120 / 130' }}><LotusKrathong className="size-full" /></span>
   </div>

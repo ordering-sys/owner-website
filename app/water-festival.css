@@ -157,21 +157,33 @@
 }
 .wf-star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff6dc; box-shadow: 0 0 6px 1px rgb(255 246 220 / 70%); opacity: .2; animation: wfTwinkle var(--twinkle, 4s) ease-in-out var(--twinkle-delay, 0s) infinite; }
 .wf-hero-moon .wf-moon { position: absolute; top: 4%; right: 4%; width: clamp(96px, 15vw, 210px); height: auto; animation: wfMoonGlow 8s ease-in-out infinite; }
-.wf-river { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(84px, 16vh, 150px); overflow: hidden; }
-.wf-river::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgb(47 163 196 / 22%) 30%, rgb(13 90 115 / 30%)); }
-[data-theme="dark"] .wf-river::before { background: linear-gradient(180deg, transparent, rgb(11 42 58 / 70%) 30%, rgb(4 18 26 / 90%)); }
+/* Tall enough that boats, crews and floats are never cut off; the water itself starts lower down. */
+.wf-river { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(150px, 26vh, 230px); overflow: hidden; }
+.wf-river::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgb(47 163 196 / 22%) 52%, rgb(13 90 115 / 30%)); }
+[data-theme="dark"] .wf-river::before { background: linear-gradient(180deg, transparent 30%, rgb(11 42 58 / 70%) 52%, rgb(4 18 26 / 90%)); }
 /* Moonlight on the water: a shimmering column under the moon. */
-.wf-moon-path { position: absolute; top: 6%; right: calc(4% + clamp(96px, 15vw, 210px) / 2 - 45px); width: 90px; height: 94%; background: repeating-linear-gradient(180deg, rgb(255 241 201 / 70%) 0 1.5px, transparent 1.5px 7px); -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 10%, transparent 80%); mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 10%, transparent 80%); opacity: .45; animation: wfShimmer 3.6s ease-in-out infinite alternate; }
+.wf-moon-path { position: absolute; top: 34%; right: calc(4% + clamp(96px, 15vw, 210px) / 2 - 45px); width: 90px; height: 66%; background: repeating-linear-gradient(180deg, rgb(255 241 201 / 70%) 0 1.5px, transparent 1.5px 7px); -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 10%, transparent 80%); mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 10%, transparent 80%); opacity: .45; animation: wfShimmer 3.6s ease-in-out infinite alternate; }
 /* Wave bands: wide tiled stripes sliding sideways (one composited layer each). */
 .wf-wave { position: absolute; left: -200px; right: -200px; height: 14px; background: radial-gradient(ellipse 30px 7px at 30px 14px, transparent 6px, rgb(127 211 234 / 55%) 6.5px 8px, transparent 8.5px) 0 0 / 60px 14px repeat-x; }
-.wf-wave.is-far { top: 18%; opacity: .5; animation: wfFlow 9s linear infinite; }
-.wf-wave.is-mid { top: 48%; opacity: .7; animation: wfFlow 7s linear infinite reverse; }
-.wf-wave.is-near { top: 78%; opacity: .85; animation: wfFlow 5.5s linear infinite; }
-/* Dragon boat racing across the river now and then (tablet and up). */
-.wf-boat-lane { position: absolute; left: 0; right: 0; top: 6%; height: 60%; display: none; container-type: inline-size; }
-.wf-boat-run { position: absolute; left: 0; bottom: 0; width: clamp(220px, 26vw, 340px); aspect-ratio: 300 / 90; transform: translateX(-110%); animation: wfRace 22s linear 2s infinite; }
-.wf-boat-bob { display: block; width: 100%; height: 100%; animation: wfBob 3.2s ease-in-out infinite alternate; }
-@media (min-width: 768px) { .wf-boat-lane { display: block; } }
+.wf-wave.is-far { top: 40%; opacity: .5; animation: wfFlow 9s linear infinite; }
+.wf-wave.is-mid { top: 62%; opacity: .7; animation: wfFlow 7s linear infinite reverse; }
+.wf-wave.is-near { top: 86%; opacity: .85; animation: wfFlow 5.5s linear infinite; }
+/* Boat race: two rival crews cross the river together and trade the lead (wfDuelA and wfDuelB
+   pass each other twice), then the river rests before the next heat. The far boat runs
+   behind the floats, the near boat in front. */
+.wf-boat-lane { position: absolute; inset: 0; container-type: inline-size; }
+.wf-boat-run { position: absolute; left: 0; aspect-ratio: 300 / 90; transform: translateX(-110%); animation: wfDuelA 24s linear 1s infinite; }
+.wf-boat-run.is-near { bottom: 4%; width: clamp(200px, 25vw, 350px); }
+.wf-boat-run.is-far { bottom: 45%; width: clamp(150px, 18vw, 250px); animation-name: wfDuelB; --stroke-delay: -.55s; }
+.wf-boat-bob { display: block; width: 100%; height: 100%; animation: wfSurge 1.6s ease-in-out var(--stroke-delay, 0s) infinite; }
+
+/* One racing boat: crew layer behind, hull on top. The crew rocks through the stroke as one
+   composited layer (skewing about the seats swings heads forward while the blades sweep back). */
+.wf-dragon-boat { position: relative; display: block; }
+.wf-dragon-boat > :is(.wf-boat-crew, .wf-boat-hull) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wf-boat-crew { transform-origin: 50% 62%; animation: wfStroke 1.6s cubic-bezier(.5, 0, .3, 1) var(--stroke-delay, 0s) infinite; }
+.wf-boat-crew > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wf-boat-wake { position: absolute; left: -6%; bottom: 6%; width: 86%; height: 14%; border-radius: 50%; background: radial-gradient(ellipse at 100% 50%, rgb(234 248 252 / 55%), transparent 70%); opacity: .4; transform-origin: 100% 50%; animation: wfWake 1.6s ease-out var(--stroke-delay, 0s) infinite; }
 /* Illuminated floats and candle boats bobbing on the current. */
 .wf-float { position: absolute; bottom: 12%; width: clamp(110px, 13vw, 190px); aspect-ratio: 160 / 110; animation: wfDrift 7s ease-in-out infinite alternate; }
 .wf-float.is-a { left: 50%; }
@@ -180,6 +192,7 @@
 .wf-candle.is-a { left: 44%; animation-delay: -1.6s; }
 .wf-candle.is-b { left: 92%; animation-delay: -4.2s; }
 @media (max-width: 767px) {
+  .wf-river { height: clamp(130px, 22vh, 180px); }
   .wf-float.is-a { left: 58%; }
   .wf-float.is-b, .wf-candle.is-b { display: none; }
   .wf-hero-moon .wf-moon { width: 86px; top: 2%; opacity: .9; }
@@ -190,7 +203,6 @@
 :root:not([data-theme="dark"]) .wf-prateep-halo { stroke: #0d5a73; opacity: .28; }
 
 /* Artwork details (desktop extra; the lite profile keeps these still). */
-.wf-paddles { transform-box: fill-box; transform-origin: 50% 0; animation: wfPaddle 1.6s ease-in-out infinite; }
 .wf-float-light { animation: wfLight 3.4s ease-in-out infinite; }
 .wf-moon { overflow: visible; }
 
@@ -288,8 +300,10 @@
 /* Floats light up one by one while the riverfront is on screen. */
 .wf-riverfront[data-lit] .wf-front-float, :root:not([data-reveal-ready]) .wf-front-float { opacity: 1; }
 .wf-front-lane { position: absolute; left: 0; right: 0; bottom: 4%; height: 40%; container-type: inline-size; }
-.wf-front-boat { position: absolute; left: 0; bottom: 0; width: clamp(130px, 13vw, 200px); aspect-ratio: 300 / 90; transform: translateX(-110%); }
-.wf-riverfront[data-lit] .wf-front-boat { animation: wfRace 16s linear .6s infinite; }
+.wf-front-boat { position: absolute; left: 0; bottom: 0; width: clamp(140px, 14vw, 210px); aspect-ratio: 300 / 90; transform: translateX(-110%); }
+.wf-front-boat.is-far { bottom: 40%; width: clamp(110px, 11vw, 165px); --stroke-delay: -.55s; }
+.wf-riverfront[data-lit] .wf-front-boat { animation: wfDuelA 20s linear .6s infinite; }
+.wf-riverfront[data-lit] .wf-front-boat.is-far { animation-name: wfDuelB; }
 .wf-front-water { position: absolute; left: -200px; right: -200px; bottom: 6%; height: 12px; background: radial-gradient(ellipse 30px 6px at 30px 12px, transparent 5px, rgb(127 211 234 / 50%) 5.5px 7px, transparent 7.5px) 0 0 / 60px 12px repeat-x; animation: wfFlow 7s linear infinite; }
 .restaurant-appearance[data-seasonal-template="water_festival"] .season-footer .footer-qr-strip { border-color: var(--wf-card-edge); background: linear-gradient(165deg, var(--wf-card), var(--wf-card-2)); box-shadow: var(--wf-shadow), inset 3px 0 var(--wf-gold); }
 .restaurant-appearance[data-seasonal-template="water_festival"] .season-footer .footer-qr-mark { color: var(--wf-ink); background: rgb(47 163 196 / 12%); border-color: rgb(47 163 196 / 28%); }
@@ -318,8 +332,14 @@
 @keyframes wfRace { 0% { transform: translateX(-110%); } 70%, 100% { transform: translateX(calc(100cqw + 10%)); } }
 @keyframes wfBob { from { transform: translateY(-2px) rotate(-1deg); } to { transform: translateY(2px) rotate(1deg); } }
 @keyframes wfDrift { from { transform: translate(-6px, 0) rotate(-1.5deg); } to { transform: translate(6px, -3px) rotate(1.5deg); } }
-/* The whole crew strokes together: skewing from the top sweeps every blade, grips stay put. */
-@keyframes wfPaddle { 0%, 100% { transform: skewX(18deg); } 50% { transform: skewX(-14deg); } }
+/* Catch (lean forward, blades reach) → drive (pull back) → recover. */
+@keyframes wfStroke { 0%, 100% { transform: skewX(13deg); } 42% { transform: skewX(-15deg); } 60% { transform: skewX(-12deg); } }
+/* The boat surges on each drive and settles on the recovery. */
+@keyframes wfSurge { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 45% { transform: translate(7px, -1.5px) rotate(-.6deg); } 70% { transform: translate(5px, 0) rotate(.2deg); } }
+@keyframes wfWake { 0% { opacity: .25; transform: scaleX(.7); } 45% { opacity: .7; transform: scaleX(1); } 100% { opacity: .25; transform: scaleX(.75); } }
+/* Two crews: B jumps ahead, A reels it in and edges the finish. */
+@keyframes wfDuelA { 0% { transform: translateX(-110%); } 25% { transform: translateX(calc(22cqw - 50%)); } 50% { transform: translateX(calc(52cqw - 50%)); } 75%, 100% { transform: translateX(calc(100cqw + 15%)); } }
+@keyframes wfDuelB { 0% { transform: translateX(-110%); } 25% { transform: translateX(calc(30cqw - 50%)); } 50% { transform: translateX(calc(50cqw - 50%)); } 75%, 100% { transform: translateX(calc(100cqw + 15%)); } }
 @keyframes wfLight { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes wfSwing { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 @keyframes wfSteam { 0% { opacity: 0; transform: translateY(6px) scaleX(.8); } 30% { opacity: .8; } 100% { opacity: 0; transform: translateY(-14px) scaleX(1.25); } }
@@ -328,11 +348,15 @@
 
 /* ── Reduced motion: a calm, still river ────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .wf-star, .wf-hero-moon .wf-moon, .wf-moon-path, .wf-wave, .wf-boat-bob, .wf-float, .wf-candle, .wf-paddles, .wf-float-light,
+  .wf-star, .wf-hero-moon .wf-moon, .wf-moon-path, .wf-wave, .wf-boat-bob, .wf-boat-crew, .wf-boat-wake, .wf-float, .wf-candle, .wf-float-light,
   .wf-string-lantern, .wf-logo-lotus, .wf-lamp, .wf-step-badge, .wf-scene *, .wf-front-float, .wf-front-water, .wf-ripple-group { animation: none !important; }
   .restaurant-appearance[data-seasonal-template="water_festival"] .wf-ribbon::after { animation: none; opacity: 0; }
   .wf-star { opacity: .6; }
-  .wf-boat-lane, .wf-banner-lane, .wf-front-lane { display: none; }
+  /* Boats wait moored on the river instead of racing. */
+  .wf-boat-run { animation: none !important; }
+  .wf-boat-run.is-near { transform: translateX(4cqw); }
+  .wf-boat-run.is-far { transform: translateX(22cqw); }
+  .wf-front-lane, .wf-banner-lane { display: none; }
   .wf-glow { animation: none; opacity: .5; transform: translateY(calc(var(--still-y) * -1)); }
   .wf-steam, .wf-incense-smoke { opacity: .6; }
 }

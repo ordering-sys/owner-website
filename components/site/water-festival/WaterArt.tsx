@@ -32,56 +32,85 @@ const safeId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '')
 
 /* ── Signature pieces ────────────────────────────────────── */
 
-/** Khmer racing boat (ទូក ង): a long slender hull painted with a gold kbach band, a naga head
- *  with a flame crest at the bow, a curled tail and pennant at the stern, a dancer calling the
- *  stroke at the front, the crew in matching shirts and a steersman standing at the back. */
-export function DragonBoat({ className = '', crew = 12 }: ArtProps & { crew?: number }) {
+/** Racing team colours: hull gradient, shirts, krama headbands. */
+const teams = [
+  { hull: ['#d8404f', wf.hull, wf.hullDark], shirt: wf.crew, collar: '#1d6f8a', band: '#d8404f' },
+  { hull: ['#3a7fc4', '#245a99', '#163a66'], shirt: '#f2b84b', collar: '#b5781f', band: '#f4efe6' },
+] as const
+
+const skin = '#8a5a3a'
+const wood = '#b07a32'
+const woodDark = '#7a5220'
+
+/** Khmer racing boat (ទូក ង), drawn as two layers so it can row on every device:
+ *  - the crew layer (people, paddles, splashes) rocks through each stroke as one HTML element
+ *    (a composited transform, smooth on phones too);
+ *  - the hull layer on top: kbach-painted hull, naga head with a flame crest and painted eye,
+ *    curled tail, and a pennant (team 0) or a tiered parasol (team 1) at the stern.
+ *  team picks the colours, so two boats can race each other. */
+export function DragonBoat({ className = '', crew = 12, team = 0 }: ArtProps & { crew?: number; team?: number }) {
   const id = safeId(useId())
+  const colours = teams[team % teams.length]
   const seats = Array.from({ length: crew }, (_, i) => r1(64 + i * (166 / Math.max(1, crew - 1))))
-  return <svg viewBox="0 0 300 90" className={`wf-dragon-boat ${className}`} focusable="false">
-    <defs>
-      <linearGradient id={`${id}-hull`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#d8404f" /><stop offset=".55" stopColor={wf.hull} /><stop offset="1" stopColor={wf.hullDark} />
-      </linearGradient>
-      <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor={wf.goldLight} /><stop offset="1" stopColor={wf.goldDeep} />
-      </linearGradient>
-    </defs>
-    {/* Steering oar and the paddles sit behind the hull; the paddles sweep together as one stroke. */}
-    <path d="M40 30L12 78" stroke={wf.goldDeep} strokeWidth="2" strokeLinecap="round" />
-    <g className="wf-paddles">
-      {seats.map(x => <path key={x} d={`M${r1(x + 3)} 44L${r1(x - 7)} 74L${r1(x - 9.5)} 80L${r1(x - 5)} 79Z`} fill={wf.goldDeep} stroke={wf.goldDeep} strokeWidth="1.6" strokeLinejoin="round" />)}
-    </g>
-    {seats.map(x => <path key={`s${x}`} d={`M${r1(x - 15)} 77q3 -3 6 0`} stroke="#e8f7fb" strokeWidth="1.2" strokeLinecap="round" fill="none" opacity=".55" />)}
-    {/* Crew: leaning into the stroke, matching shirts, red krama headbands. */}
-    {seats.map(x => <g key={`c${x}`}>
-      <path d={`M${r1(x - 4)} 55L${r1(x - 2)} 42Q${r1(x + 2)} 38 ${r1(x + 6)} 42L${r1(x + 5)} 55Z`} fill={wf.crew} />
-      <path d={`M${r1(x + 5)} 43L${r1(x + 1)} 50`} stroke="#8a5a3a" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx={r1(x + 3)} cy="35" r="3.3" fill="#8a5a3a" />
-      <path d={`M${r1(x - 0.5)} 33.5H${r1(x + 6.5)}`} stroke={wf.hull} strokeWidth="2" />
-    </g>)}
-    {/* Steersman (stern) and the dancer calling the stroke (bow). */}
-    <path d="M34 55L35 40Q38 35 42 39L42 55Z" fill={wf.gold} /><circle cx="38.5" cy="32" r="3.4" fill="#8a5a3a" /><path d="M41 41L41 32" stroke="#8a5a3a" strokeWidth="1.8" strokeLinecap="round" />
-    <path d="M244 55L245 40Q248 35 252 39L252 55Z" fill={wf.gold} /><circle cx="248.5" cy="32" r="3.4" fill="#8a5a3a" />
-    <path d="M245 40L239 30M252 40L258 30" stroke="#8a5a3a" strokeWidth="1.8" strokeLinecap="round" />
-    {/* Stern: curled tail and pennant. */}
-    <path d="M24 54C14 46 10 34 14 22C17 13 27 12 28 20C29 26 22 27 21 22" fill="none" stroke={wf.hull} strokeWidth="5" strokeLinecap="round" />
-    <path d="M14 22C17 13 27 12 28 20" fill="none" stroke={wf.gold} strokeWidth="1.2" />
-    <path d="M30 52V8" stroke={wf.goldDeep} strokeWidth="1.4" />
-    <path d="M30 8L50 12L42 15L50 18L30 22Z" fill={wf.hull} stroke={wf.gold} strokeWidth=".8" />
-    {/* Hull with a gold kbach band and a painted eye at the bow. */}
-    <path d="M20 50Q34 55 62 55H238Q262 54 274 46L270 59Q258 67 236 68H64Q34 67 22 58Z" fill={`url(#${id}-hull)`} />
-    <path d="M30 57.5Q44 60 64 60H238Q256 59.5 266 55" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="5" />
-    {Array.from({ length: 21 }, (_, i) => r1(52 + i * 9.5)).map(x => <path key={x} d={`M${x} 59.6l2.6 -2.2 2.6 2.2 -2.6 2.2Z`} fill={wf.hullDark} />)}
-    <path d="M30 63.5Q60 65 70 65H232Q252 64.5 262 61" fill="none" stroke={wf.gold} strokeWidth=".9" opacity=".8" />
-    <ellipse cx="262" cy="56.5" rx="3.4" ry="2.2" fill="#fff6dc" /><circle cx="263" cy="56.5" r="1.3" fill="#1a1a1a" />
-    {/* Naga head with a flame crest (bow). */}
-    <path d="M262 54C270 46 272 34 274 26C276 15 285 9 293 11C299 12 300 18 295 20L299 23C295 26 290 25 287 24C284 31 282 42 276 52Z" fill={`url(#${id}-hull)`} />
-    <path d="M273 44L264 41L272 36L263 31L273 28L266 22L276 20L271 13L280 13L278 6L285 10L287 4L289 11L282 16L277 24L275 34Z" fill={`url(#${id}-gold)`} stroke={wf.goldDeep} strokeWidth=".6" strokeLinejoin="round" />
-    <circle cx="289" cy="15.5" r="1.7" fill={wf.goldLight} /><circle cx="289.3" cy="15.5" r=".8" fill="#1a1a1a" />
-    <path d="M295 20.5L300 21" stroke={wf.goldLight} strokeWidth="1" strokeLinecap="round" />
-    <path d="M278 32Q282 32 285 26" fill="none" stroke={wf.gold} strokeWidth="1" />
-  </svg>
+  return <span className={`wf-dragon-boat ${className}`}>
+    <span className="wf-boat-wake" />
+    <span className="wf-boat-crew">
+      <svg viewBox="0 0 300 90" focusable="false">
+        {/* Steersman at the stern with the long steering oar. */}
+        <path d="M40 30L12 80" stroke={wood} strokeWidth="2" strokeLinecap="round" />
+        <path d="M33 56L35 41Q38 36 42 39L43 56Z" fill={colours.shirt} />
+        <circle cx="38.5" cy="33" r="3.4" fill={skin} />
+        <path d="M35 31.5H42M35.5 31.5L31 33.5" stroke={colours.band} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M41.5 41L40 32" stroke={skin} strokeWidth="1.8" strokeLinecap="round" />
+        {/* Paddlers: leaning into the stroke, team shirts, krama headbands with the tails flying back. */}
+        {seats.map(x => <g key={x}>
+          <path d={`M${r1(x + 9)} 44L${r1(x - 4)} 72`} stroke={wood} strokeWidth="1.7" strokeLinecap="round" />
+          <path d={`M${r1(x - 4)} 72L${r1(x - 8)} 81L${r1(x - 4)} 82.5L${r1(x - 1)} 73Z`} fill={woodDark} />
+          <path d={`M${r1(x - 11)} 81q2 -3 4 0M${r1(x - 3)} 82q2 -2.5 4 0`} stroke="#eaf8fc" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity=".7" />
+          <path d={`M${r1(x - 4)} 57L${r1(x - 3)} 44Q${r1(x + 1)} 39 ${r1(x + 6)} 42L${r1(x + 5)} 57Z`} fill={colours.shirt} />
+          <path d={`M${r1(x - 1)} 42L${r1(x + 6)} 43.5`} stroke={colours.collar} strokeWidth="1.4" strokeLinecap="round" />
+          <path d={`M${r1(x + 5)} 43L${r1(x + 9)} 46L${r1(x + 7)} 50`} stroke={skin} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <circle cx={r1(x + 4)} cy="36" r="3.2" fill={skin} />
+          <path d={`M${r1(x + 0.8)} 34.6H${r1(x + 7.2)}M${r1(x + 1.2)} 34.8L${r1(x - 3)} 36.6`} stroke={colours.band} strokeWidth="1.5" strokeLinecap="round" />
+        </g>)}
+        {/* The caller dancing at the bow, arms raised to set the rhythm. */}
+        <path d="M243 56L245 41Q248 36 252 40L253 56Z" fill={colours.shirt} />
+        <circle cx="248.5" cy="33" r="3.4" fill={skin} />
+        <path d="M245 31.5H252M245.5 31.5L241 33" stroke={colours.band} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M245.5 41L240 33L241 27M252 41L257 33L256 27" stroke={skin} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </svg>
+    </span>
+    <svg viewBox="0 0 300 90" className="wf-boat-hull" focusable="false">
+      <defs>
+        <linearGradient id={`${id}-hull`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={colours.hull[0]} /><stop offset=".55" stopColor={colours.hull[1]} /><stop offset="1" stopColor={colours.hull[2]} />
+        </linearGradient>
+        <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={wf.goldLight} /><stop offset="1" stopColor={wf.goldDeep} />
+        </linearGradient>
+      </defs>
+      {/* Stern: curled tail, then a pennant or a tiered parasol (chhatra). */}
+      <path d="M24 54C14 46 10 34 14 22C17 13 27 12 28 20C29 26 22 27 21 22" fill="none" stroke={colours.hull[1]} strokeWidth="5" strokeLinecap="round" />
+      <path d="M14 22C17 13 27 12 28 20" fill="none" stroke={wf.gold} strokeWidth="1.2" />
+      {team % 2 === 0
+        ? <><path d="M30 52V8" stroke={wf.goldDeep} strokeWidth="1.4" /><path d="M30 8L50 12L42 15L50 18L30 22Z" fill={colours.hull[1]} stroke={wf.gold} strokeWidth=".8" /></>
+        : <><path d="M46 52V6" stroke={wf.goldDeep} strokeWidth="1.4" />
+          <path d="M35 17Q46 10 57 17ZM37.5 12Q46 6.5 54.5 12ZM40.5 7.5Q46 3.5 51.5 7.5Z" fill={`url(#${id}-gold)`} stroke={wf.goldDeep} strokeWidth=".6" />
+          <path d="M36 17.5v2M40 17.5v2M44 17.5v2M48 17.5v2M52 17.5v2M56 17.5v2" stroke={wf.gold} strokeWidth=".9" /></>}
+      {/* Hull with a gold kbach band and a painted eye at the bow. */}
+      <path d="M20 50Q34 55 62 55H238Q262 54 274 46L270 59Q258 67 236 68H64Q34 67 22 58Z" fill={`url(#${id}-hull)`} />
+      <path d="M30 57.5Q44 60 64 60H238Q256 59.5 266 55" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="5" />
+      {Array.from({ length: 21 }, (_, i) => r1(52 + i * 9.5)).map(x => <path key={x} d={`M${x} 59.6l2.6 -2.2 2.6 2.2 -2.6 2.2Z`} fill={colours.hull[2]} />)}
+      <path d="M30 63.5Q60 65 70 65H232Q252 64.5 262 61" fill="none" stroke={wf.gold} strokeWidth=".9" opacity=".8" />
+      <ellipse cx="262" cy="56.5" rx="3.4" ry="2.2" fill="#fff6dc" /><circle cx="263" cy="56.5" r="1.3" fill="#1a1a1a" />
+      {/* Naga head with a flame crest (bow). */}
+      <path d="M262 54C270 46 272 34 274 26C276 15 285 9 293 11C299 12 300 18 295 20L299 23C295 26 290 25 287 24C284 31 282 42 276 52Z" fill={`url(#${id}-hull)`} />
+      <path d="M273 44L264 41L272 36L263 31L273 28L266 22L276 20L271 13L280 13L278 6L285 10L287 4L289 11L282 16L277 24L275 34Z" fill={`url(#${id}-gold)`} stroke={wf.goldDeep} strokeWidth=".6" strokeLinejoin="round" />
+      <circle cx="289" cy="15.5" r="1.7" fill={wf.goldLight} /><circle cx="289.3" cy="15.5" r=".8" fill="#1a1a1a" />
+      <path d="M295 20.5L300 21" stroke={wf.goldLight} strokeWidth="1" strokeLinecap="round" />
+      <path d="M278 32Q282 32 285 26" fill="none" stroke={wf.gold} strokeWidth="1" />
+    </svg>
+  </span>
 }
 
 /* ── Illuminated floats (ប្រទីប): designs drawn in lights ─── */

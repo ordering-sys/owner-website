@@ -4,7 +4,7 @@ import { DragonBoat, Prateep, wf } from '@/components/site/water-festival/WaterA
 /*
  * Footer scene: the riverfront at night. A far shore with pagoda roofs (SVG, static), and
  * HTML layers on top for what moves: illuminated floats that light up as the scene comes
- * into view, a dragon boat crossing, and flowing water. SeasonalScrollEffects marks the
+ * into view, two racing boats crossing, and flowing water. SeasonalScrollEffects marks the
  * scene [data-lit] while it is on screen and sets --p for gentle parallax.
  * Deterministic markup; decorative only.
  */
@@ -68,7 +68,10 @@ export function RiverFront({ className = '' }: { className?: string }) {
     </svg>
     <div className="wf-riverfront-layer">
       {floats.map(({ left, hue, delay }) => <span key={left} className="wf-front-float" style={{ left: `${left}%`, '--d': `${delay}s` } as CSSProperties}><Prateep className="size-full" hue={hue} /></span>)}
-      <span className="wf-front-lane"><span className="wf-front-boat"><DragonBoat className="size-full" crew={10} /></span></span>
+      <span className="wf-front-lane">
+        <span className="wf-front-boat is-far"><DragonBoat className="size-full" crew={10} team={1} /></span>
+        <span className="wf-front-boat is-near"><DragonBoat className="size-full" crew={10} /></span>
+      </span>
       <span className="wf-front-water" />
     </div>
   </div>

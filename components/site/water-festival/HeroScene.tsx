@@ -10,7 +10,8 @@ import { useHeroSceneMotion } from '@/components/site/seasonal/useHeroSceneMotio
  * - the full moon of the moon salute (with the rabbit of the legend) in the top-right corner,
  *   its reflection shimmering on the water;
  * - a river along the bottom: flowing wave bands, two illuminated floats (ប្រទីប) bobbing,
- *   small candle boats drifting and a dragon boat (ទូក ង) racing across now and then;
+ *   small candle boats drifting, and two racing boats (ទូក ង) in rival colours dueling across
+ *   the river, the lead changing hands, each crew paddling and surging with every stroke;
  * - twinkling stars.
  * Every moving part is an HTML layer animated with transform/opacity (composited), so the
  * scene stays smooth on phones; the moon and stars drift with the mouse on desktop.
@@ -37,12 +38,13 @@ export function WaterHeroScene() {
     <div className="wf-river">
       <span className="wf-moon-path" />
       <span className="wf-wave is-far" />
+      <span className="wf-boat-lane"><span className="wf-boat-run is-far"><span className="wf-boat-bob"><DragonBoat className="size-full" team={1} /></span></span></span>
       <span className="wf-wave is-mid" />
-      <span className="wf-boat-lane"><span className="wf-boat-run"><span className="wf-boat-bob"><DragonBoat className="size-full" /></span></span></span>
       <span className="wf-float is-a"><Prateep className="size-full" /></span>
       <span className="wf-float is-b"><Prateep className="size-full" hue={1} /></span>
       <span className="wf-candle is-a"><LotusKrathong className="size-full" /></span>
       <span className="wf-candle is-b"><LotusKrathong className="size-full" /></span>
+      <span className="wf-boat-lane"><span className="wf-boat-run is-near"><span className="wf-boat-bob"><DragonBoat className="size-full" /></span></span></span>
       <span className="wf-wave is-near" />
     </div>
   </div>
