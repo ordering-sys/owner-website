@@ -32,52 +32,74 @@ const safeId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '')
 
 /* ── Signature pieces ────────────────────────────────────── */
 
-/** Racing team colours: hull gradient, shirts, krama headbands. */
+/** Racing team colours: hull gradient, shirts, krama headbands, offering sashes. */
 const teams = [
-  { hull: ['#d8404f', wf.hull, wf.hullDark], shirt: wf.crew, collar: '#1d6f8a', band: '#d8404f' },
-  { hull: ['#3a7fc4', '#245a99', '#163a66'], shirt: '#f2b84b', collar: '#b5781f', band: '#f4efe6' },
+  { hull: ['#d8404f', wf.hull, wf.hullDark], shirt: wf.crew, collar: '#1d6f8a', band: '#d8404f', sashes: ['#f2b84b', '#f4efe6', '#3f9a5c'] },
+  { hull: ['#3a7fc4', '#245a99', '#163a66'], shirt: '#f2b84b', collar: '#b5781f', band: '#f4efe6', sashes: ['#d8404f', '#f2b84b', '#f4efe6'] },
 ] as const
 
 const skin = '#8a5a3a'
 const wood = '#b07a32'
 const woodDark = '#7a5220'
 
+/** A pointed kbach petal (flame / lotus leaf) from (x, y), pointing at angle (degrees, 0 = right). */
+function kbach(x: number, y: number, angle: number, length: number, width: number) {
+  const a = (angle * Math.PI) / 180
+  const along = (d: number, side: number): string => `${r1(x + Math.cos(a) * d - Math.sin(a) * side)} ${r1(y + Math.sin(a) * d + Math.cos(a) * side)}`
+  // Leans slightly to one side and curls at the tip, like the flames of Khmer ornament.
+  return `M${along(0, -width / 2)}Q${along(length * 0.45, -width)} ${along(length, width * 0.25)}Q${along(length * 0.5, width * 0.7)} ${along(0, width / 2)}Z`
+}
+
+/* The bow: a swan-like neck rising from the hull to an Angkor-style naga head. */
+const neck = 'M256 57C268 55 273 46 274 36C275 27 277 20 281 17L285 21C282 25 281 31 280.5 38C280 50 274 60 262 63Z'
+const head = 'M279 21C278.5 14.5 283 10 289 9.8C294.5 9.6 298.5 12.6 300 16.6L296.4 17.6C294.6 18.6 292.4 19.6 290.6 20.6L293.4 22.6C289.6 24.4 284 24.6 279 21Z'
+const crest = [-160, -138, -116, -94, -72].map((angle, i) => kbach(282, 15.5, angle, i === 2 ? 13 : 10.5, 4.6)).join('')
+const mane = [[276.2, 26, 196], [275.6, 33, 192], [275.4, 40, 188], [274.2, 47, 186]].map(([x, y, angle]) => kbach(x, y, angle, 6.5, 3.4)).join('')
+/* The stern: a slender tail sweeping up into a kbach curl. */
+const tail = 'M44 60C30 59 21 50 18 38C16 30 17 22 21 18C23 16 26 16 27 18C23 22 22 30 24 38C27 48 34 54 46 56Z'
+const hullPath = 'M28 54Q42 58.5 70 58.5H236Q254 58.5 266 54L263 62.5Q254 67.5 236 67.5H70Q44 67.5 34 62.5Z'
+const lotusBand = Array.from({ length: 28 }, (_, i) => r1(56 + i * 7.2)).map(x => `M${x} 63.2Q${r1(x - 2.6)} 61 ${x} 59.4Q${r1(x + 2.6)} 61 ${x} 63.2Z`).join('')
+
 /** Khmer racing boat (ទូក ង), drawn as two layers so it can row on every device:
  *  - the crew layer (people, paddles, splashes) rocks through each stroke as one HTML element
  *    (a composited transform, smooth on phones too);
- *  - the hull layer on top: kbach-painted hull, naga head with a flame crest and painted eye,
- *    curled tail, and a pennant (team 0) or a tiered parasol (team 1) at the stern.
+ *  - the hull layer on top: a long slender hull with a gold lotus-petal band and a painted eye,
+ *    a swan-like bow rising to an Angkor-style naga head with a fan crest and a flame mane,
+ *    offering sashes tied round the neck, a tail sweeping up into a kbach curl, and a pennant
+ *    (team 0) or a tiered parasol (team 1) at the stern.
  *  team picks the colours, so two boats can race each other. */
 export function DragonBoat({ className = '', crew = 12, team = 0 }: ArtProps & { crew?: number; team?: number }) {
   const id = safeId(useId())
   const colours = teams[team % teams.length]
-  const seats = Array.from({ length: crew }, (_, i) => r1(64 + i * (166 / Math.max(1, crew - 1))))
+  const seats = Array.from({ length: crew }, (_, i) => r1(68 + i * (164 / Math.max(1, crew - 1))))
+  const gold = `url(#${id}-gold)`
+  const hull = `url(#${id}-hull)`
   return <span className={`wf-dragon-boat ${className}`}>
     <span className="wf-boat-wake" />
     <span className="wf-boat-crew">
       <svg viewBox="0 0 300 90" focusable="false">
         {/* Steersman at the stern with the long steering oar. */}
-        <path d="M40 30L12 80" stroke={wood} strokeWidth="2" strokeLinecap="round" />
-        <path d="M33 56L35 41Q38 36 42 39L43 56Z" fill={colours.shirt} />
-        <circle cx="38.5" cy="33" r="3.4" fill={skin} />
-        <path d="M35 31.5H42M35.5 31.5L31 33.5" stroke={colours.band} strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M41.5 41L40 32" stroke={skin} strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M52 30L24 82" stroke={wood} strokeWidth="2" strokeLinecap="round" />
+        <path d="M45 58L47 41Q50 36 54 39L55 58Z" fill={colours.shirt} />
+        <circle cx="50.5" cy="33" r="3.4" fill={skin} />
+        <path d="M47 31.5H54M47.5 31.5L43 33.5" stroke={colours.band} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M53.5 41L52 32" stroke={skin} strokeWidth="1.8" strokeLinecap="round" />
         {/* Paddlers: leaning into the stroke, team shirts, krama headbands with the tails flying back. */}
         {seats.map(x => <g key={x}>
           <path d={`M${r1(x + 9)} 44L${r1(x - 4)} 72`} stroke={wood} strokeWidth="1.7" strokeLinecap="round" />
           <path d={`M${r1(x - 4)} 72L${r1(x - 8)} 81L${r1(x - 4)} 82.5L${r1(x - 1)} 73Z`} fill={woodDark} />
           <path d={`M${r1(x - 11)} 81q2 -3 4 0M${r1(x - 3)} 82q2 -2.5 4 0`} stroke="#eaf8fc" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity=".7" />
-          <path d={`M${r1(x - 4)} 57L${r1(x - 3)} 44Q${r1(x + 1)} 39 ${r1(x + 6)} 42L${r1(x + 5)} 57Z`} fill={colours.shirt} />
+          <path d={`M${r1(x - 4)} 59L${r1(x - 3)} 44Q${r1(x + 1)} 39 ${r1(x + 6)} 42L${r1(x + 5)} 59Z`} fill={colours.shirt} />
           <path d={`M${r1(x - 1)} 42L${r1(x + 6)} 43.5`} stroke={colours.collar} strokeWidth="1.4" strokeLinecap="round" />
           <path d={`M${r1(x + 5)} 43L${r1(x + 9)} 46L${r1(x + 7)} 50`} stroke={skin} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
           <circle cx={r1(x + 4)} cy="36" r="3.2" fill={skin} />
           <path d={`M${r1(x + 0.8)} 34.6H${r1(x + 7.2)}M${r1(x + 1.2)} 34.8L${r1(x - 3)} 36.6`} stroke={colours.band} strokeWidth="1.5" strokeLinecap="round" />
         </g>)}
         {/* The caller dancing at the bow, arms raised to set the rhythm. */}
-        <path d="M243 56L245 41Q248 36 252 40L253 56Z" fill={colours.shirt} />
-        <circle cx="248.5" cy="33" r="3.4" fill={skin} />
-        <path d="M245 31.5H252M245.5 31.5L241 33" stroke={colours.band} strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M245.5 41L240 33L241 27M252 41L257 33L256 27" stroke={skin} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d="M241 58L243 41Q246 36 250 40L251 58Z" fill={colours.shirt} />
+        <circle cx="246.5" cy="33" r="3.4" fill={skin} />
+        <path d="M243 31.5H250M243.5 31.5L239 33" stroke={colours.band} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M243.5 41L238 33L239 27M250 41L255 33L254 27" stroke={skin} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
     </span>
     <svg viewBox="0 0 300 90" className="wf-boat-hull" focusable="false">
@@ -86,29 +108,39 @@ export function DragonBoat({ className = '', crew = 12, team = 0 }: ArtProps & {
           <stop offset="0" stopColor={colours.hull[0]} /><stop offset=".55" stopColor={colours.hull[1]} /><stop offset="1" stopColor={colours.hull[2]} />
         </linearGradient>
         <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={wf.goldLight} /><stop offset="1" stopColor={wf.goldDeep} />
+          <stop offset="0" stopColor={wf.goldLight} /><stop offset=".6" stopColor={wf.gold} /><stop offset="1" stopColor={wf.goldDeep} />
         </linearGradient>
       </defs>
-      {/* Stern: curled tail, then a pennant or a tiered parasol (chhatra). */}
-      <path d="M24 54C14 46 10 34 14 22C17 13 27 12 28 20C29 26 22 27 21 22" fill="none" stroke={colours.hull[1]} strokeWidth="5" strokeLinecap="round" />
-      <path d="M14 22C17 13 27 12 28 20" fill="none" stroke={wf.gold} strokeWidth="1.2" />
+      {/* Stern: pennant or tiered parasol, then the tail sweeping up into a kbach curl. */}
       {team % 2 === 0
-        ? <><path d="M30 52V8" stroke={wf.goldDeep} strokeWidth="1.4" /><path d="M30 8L50 12L42 15L50 18L30 22Z" fill={colours.hull[1]} stroke={wf.gold} strokeWidth=".8" /></>
-        : <><path d="M46 52V6" stroke={wf.goldDeep} strokeWidth="1.4" />
-          <path d="M35 17Q46 10 57 17ZM37.5 12Q46 6.5 54.5 12ZM40.5 7.5Q46 3.5 51.5 7.5Z" fill={`url(#${id}-gold)`} stroke={wf.goldDeep} strokeWidth=".6" />
-          <path d="M36 17.5v2M40 17.5v2M44 17.5v2M48 17.5v2M52 17.5v2M56 17.5v2" stroke={wf.gold} strokeWidth=".9" /></>}
-      {/* Hull with a gold kbach band and a painted eye at the bow. */}
-      <path d="M20 50Q34 55 62 55H238Q262 54 274 46L270 59Q258 67 236 68H64Q34 67 22 58Z" fill={`url(#${id}-hull)`} />
-      <path d="M30 57.5Q44 60 64 60H238Q256 59.5 266 55" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="5" />
-      {Array.from({ length: 21 }, (_, i) => r1(52 + i * 9.5)).map(x => <path key={x} d={`M${x} 59.6l2.6 -2.2 2.6 2.2 -2.6 2.2Z`} fill={colours.hull[2]} />)}
-      <path d="M30 63.5Q60 65 70 65H232Q252 64.5 262 61" fill="none" stroke={wf.gold} strokeWidth=".9" opacity=".8" />
-      <ellipse cx="262" cy="56.5" rx="3.4" ry="2.2" fill="#fff6dc" /><circle cx="263" cy="56.5" r="1.3" fill="#1a1a1a" />
-      {/* Naga head with a flame crest (bow). */}
-      <path d="M262 54C270 46 272 34 274 26C276 15 285 9 293 11C299 12 300 18 295 20L299 23C295 26 290 25 287 24C284 31 282 42 276 52Z" fill={`url(#${id}-hull)`} />
-      <path d="M273 44L264 41L272 36L263 31L273 28L266 22L276 20L271 13L280 13L278 6L285 10L287 4L289 11L282 16L277 24L275 34Z" fill={`url(#${id}-gold)`} stroke={wf.goldDeep} strokeWidth=".6" strokeLinejoin="round" />
-      <circle cx="289" cy="15.5" r="1.7" fill={wf.goldLight} /><circle cx="289.3" cy="15.5" r=".8" fill="#1a1a1a" />
-      <path d="M295 20.5L300 21" stroke={wf.goldLight} strokeWidth="1" strokeLinecap="round" />
-      <path d="M278 32Q282 32 285 26" fill="none" stroke={wf.gold} strokeWidth="1" />
+        ? <><path d="M36 56V8" stroke={wf.goldDeep} strokeWidth="1.4" /><path d="M36 8L56 12L48 15L56 18L36 22Z" fill={colours.hull[1]} stroke={wf.gold} strokeWidth=".8" /></>
+        : <><path d="M58 56V6" stroke={wf.goldDeep} strokeWidth="1.4" />
+          <path d="M47 17Q58 10 69 17ZM49.5 12Q58 6.5 66.5 12ZM52.5 7.5Q58 3.5 63.5 7.5Z" fill={gold} stroke={wf.goldDeep} strokeWidth=".6" />
+          <path d="M48 17.5v2M52 17.5v2M56 17.5v2M60 17.5v2M64 17.5v2M68 17.5v2" stroke={wf.gold} strokeWidth=".9" /></>}
+      <path d={tail} fill={hull} />
+      <path d="M44 58.5C31 57 22.5 49 20 38C18 30 19 23 22.5 19" fill="none" stroke={wf.gold} strokeWidth=".9" />
+      <path d={kbach(23, 17.5, 210, 7, 4)} fill={gold} />
+      <circle cx="23.6" cy="17.8" r="1.6" fill={wf.goldLight} />
+      {/* Long slender hull: gold rails, a band of lotus petals, a painted eye at the bow. */}
+      <path d={hullPath} fill={hull} />
+      <path d="M30 58Q44 60.6 70 60.6H236Q254 60.6 264 57" fill="none" stroke={colours.hull[2]} strokeWidth="5.2" />
+      <path d={lotusBand} fill={gold} />
+      <path d="M30 58.6Q44 59.2 70 59.2H236Q254 59.2 265 55M33 63.6Q44 64.4 70 64.4H236Q252 64.4 262 61" fill="none" stroke={wf.gold} strokeWidth=".8" />
+      <path d="M258.5 59.8Q261 57.4 264 59.6Q261 61.6 258.5 59.8Z" fill="#fff6dc" /><circle cx="261.4" cy="59.7" r="1" fill="#1a1a1a" />
+      {/* Bow: neck with a flame mane and offering sashes, crowned by the naga head. */}
+      <path d={mane} fill={gold} stroke={wf.goldDeep} strokeWidth=".4" />
+      <path d={neck} fill={hull} />
+      <path d="M262 63C274 60 280 50 280.5 38C281 31 282 25 285 21" fill="none" stroke={wf.gold} strokeWidth=".9" />
+      <path d="M271.5 50L281 45.6M270 54L280 50.2" stroke={colours.sashes[0]} strokeWidth="2.4" />
+      <path d="M272.6 47L280.8 43" stroke={colours.sashes[1]} strokeWidth="1.6" />
+      <path className="wf-sash" d="M271.5 50.4Q265 53.5 259 51.5Q255.5 50.5 252 52.5M270 54.4Q264 57.5 258.5 56" fill="none" stroke={colours.sashes[0]} strokeWidth="1.5" strokeLinecap="round" />
+      <path className="wf-sash" d="M272.6 47.4Q267 49.5 262 47.6" fill="none" stroke={colours.sashes[2]} strokeWidth="1.3" strokeLinecap="round" />
+      <path d={crest} fill={gold} stroke={wf.goldDeep} strokeWidth=".5" />
+      <path d={head} fill={hull} stroke={wf.goldDeep} strokeWidth=".5" />
+      <path d="M281 20.6C285 22.2 289 21.6 292.4 19.6" fill="none" stroke={wf.gold} strokeWidth=".9" />
+      <path d="M284 11.4Q288 9.4 293 10.6" fill="none" stroke={wf.goldLight} strokeWidth=".9" />
+      <ellipse cx="290.2" cy="14.2" rx="2" ry="1.4" fill="#fff6dc" /><circle cx="290.7" cy="14.2" r=".9" fill="#1a1a1a" />
+      <path d="M296 17.8L297.2 19.4L298 17.4" fill="#fff6dc" />
     </svg>
   </span>
 }
