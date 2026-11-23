@@ -27,7 +27,9 @@
   --wf-section-b: #edf6f8;
   --wf-shadow: 0 1px 2px rgb(13 90 115 / 7%), 0 8px 20px rgb(13 90 115 / 9%), 0 18px 36px -20px rgb(242 154 58 / 28%);
   --wf-shadow-hover: 0 2px 4px rgb(13 90 115 / 10%), 0 16px 32px rgb(13 90 115 / 14%), 0 28px 48px -22px rgb(242 154 58 / 38%);
-  --wf-shore: #8fb7c4;
+  --wf-shore: #7fa9b7;
+  --wf-shore-far: #b3d0d9;
+  --wf-edge: #a8761f;
   --wf-water: #cfe6ec;
   --seasonal-glare: rgb(255 255 255 / 40%);
   --seasonal-shadow-hover: var(--wf-shadow-hover);
@@ -44,7 +46,9 @@
   --wf-section-b: #0b2531;
   --wf-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px rgb(0 0 0 / 35%);
   --wf-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(127 211 234 / 22%);
-  --wf-shore: #12313f;
+  --wf-shore: #143746;
+  --wf-shore-far: #0d2733;
+  --wf-edge: #e8b85a;
   --wf-water: #082431;
   --seasonal-glare: rgb(255 255 255 / 10%);
 }
@@ -293,17 +297,25 @@
 }
 .restaurant-appearance[data-seasonal-template="water_festival"] .season-footer .site-footer-accent { display: none; }
 .wf-riverfront { position: relative; overflow: hidden; }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-footer-scene { height: clamp(150px, 14vw, 240px); }
 .wf-riverfront-art { display: block; width: 100%; height: 100%; }
 .wf-shore { transform: translateY(calc((1 - var(--p, 1)) * 18px)); transition: transform .35s ease-out; }
 .wf-riverfront-layer { position: absolute; inset: 0; pointer-events: none; }
-.wf-front-float { position: absolute; bottom: 8%; width: clamp(60px, 7vw, 110px); aspect-ratio: 160 / 110; opacity: .35; transform: translateY(6px); transition: opacity .8s ease var(--d, 0s), transform .8s ease var(--d, 0s); animation: wfDrift 7s ease-in-out infinite alternate; }
+.wf-front-float { position: absolute; bottom: 3%; width: clamp(72px, 7.5vw, 124px); aspect-ratio: 160 / 110; opacity: .35; transform: translateY(6px); transition: opacity .8s ease var(--d, 0s), transform .8s ease var(--d, 0s); animation: wfDrift 7s ease-in-out infinite alternate; }
 /* Floats light up one by one while the riverfront is on screen. */
 .wf-riverfront[data-lit] .wf-front-float, :root:not([data-reveal-ready]) .wf-front-float { opacity: 1; }
-.wf-front-lane { position: absolute; left: 0; right: 0; bottom: 4%; height: 40%; container-type: inline-size; }
-.wf-front-boat { position: absolute; left: 0; bottom: 0; width: clamp(140px, 14vw, 210px); aspect-ratio: 300 / 90; transform: translateX(-110%); }
-.wf-front-boat.is-far { bottom: 40%; width: clamp(110px, 11vw, 165px); --stroke-delay: -.55s; }
+.wf-front-lane { position: absolute; inset: 0; container-type: inline-size; }
+.wf-front-boat { position: absolute; left: 0; bottom: 1%; width: clamp(150px, 15vw, 240px); aspect-ratio: 300 / 90; transform: translateX(-110%); }
+.wf-front-boat.is-far { bottom: 17%; width: clamp(110px, 11vw, 170px); --stroke-delay: -.55s; }
 .wf-riverfront[data-lit] .wf-front-boat { animation: wfDuelA 20s linear .6s infinite; }
 .wf-riverfront[data-lit] .wf-front-boat.is-far { animation-name: wfDuelB; }
+/* Fireworks over the palace: each burst blooms and fades (transform + opacity only). */
+.wf-front-fireworks { position: absolute; inset: 0; }
+.wf-burst { position: absolute; width: clamp(44px, 4.6vw, 76px); aspect-ratio: 1; opacity: 0; transform: translate(-50%, -50%) scale(.15); }
+.wf-burst > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wf-riverfront[data-lit] .wf-burst { animation: wfBurst 5.6s cubic-bezier(.15, .7, .3, 1) var(--delay, 0s) infinite; }
+:root:not([data-theme="dark"]) .wf-burst { filter: saturate(1.3) brightness(.85); }
+@media (max-width: 639px) { .wf-burst:nth-child(n+3) { display: none; } }
 .wf-front-water { position: absolute; left: -200px; right: -200px; bottom: 6%; height: 12px; background: radial-gradient(ellipse 30px 6px at 30px 12px, transparent 5px, rgb(127 211 234 / 50%) 5.5px 7px, transparent 7.5px) 0 0 / 60px 12px repeat-x; animation: wfFlow 7s linear infinite; }
 .restaurant-appearance[data-seasonal-template="water_festival"] .season-footer .footer-qr-strip { border-color: var(--wf-card-edge); background: linear-gradient(165deg, var(--wf-card), var(--wf-card-2)); box-shadow: var(--wf-shadow), inset 3px 0 var(--wf-gold); }
 .restaurant-appearance[data-seasonal-template="water_festival"] .season-footer .footer-qr-mark { color: var(--wf-ink); background: rgb(47 163 196 / 12%); border-color: rgb(47 163 196 / 28%); }
@@ -325,6 +337,7 @@
 
 /* ── Keyframes ──────────────────────────────────────────── */
 @keyframes wfSheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes wfBurst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.15); } 5% { opacity: 1; } 38% { opacity: .95; transform: translate(-50%, -50%) scale(1); } 62%, 100% { opacity: 0; transform: translate(-50%, -42%) scale(1.1); } }
 @keyframes wfTwinkle { 0%, 100% { opacity: .15; } 50% { opacity: .95; } }
 @keyframes wfMoonGlow { 0%, 100% { transform: scale(1); opacity: .95; } 50% { transform: scale(1.03); opacity: 1; } }
 @keyframes wfShimmer { from { opacity: .35; transform: scaleX(.85); } to { opacity: .7; transform: scaleX(1.1); } }
@@ -356,7 +369,7 @@
   .wf-boat-run { animation: none !important; }
   .wf-boat-run.is-near { transform: translateX(4cqw); }
   .wf-boat-run.is-far { transform: translateX(22cqw); }
-  .wf-front-lane, .wf-banner-lane { display: none; }
+  .wf-front-lane, .wf-banner-lane, .wf-front-fireworks { display: none; }
   .wf-glow { animation: none; opacity: .5; transform: translateY(calc(var(--still-y) * -1)); }
   .wf-steam, .wf-incense-smoke { opacity: .6; }
 }
