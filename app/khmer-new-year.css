@@ -37,6 +37,20 @@
   --kny-silhouette: #b99a74;
   --kny-edge: #a8761f;
   --kny-ground: #f1dfbd;
+  /* The village footer in daylight. */
+  --kny-hill: #cfe3b4;
+  --kny-grass: #8cc56b;
+  --kny-wall: #fbf3e3;
+  --kny-roof: #e8742a;
+  --kny-plinth: #d9c3a0;
+  --kny-window: #8f3a0f;
+  --kny-wood: #b07a46;
+  --kny-wood-dark: #6e4422;
+  --kny-thatch: #cfa35c;
+  --kny-leaf: #4f9a46;
+  --kny-leaf-light: #8fc46c;
+  --kny-fence: #d3a06a;
+  --kny-fence-dark: #9a6a3c;
   --seasonal-glare: rgb(255 255 255 / 40%);
   --seasonal-shadow-hover: var(--kny-shadow-hover);
   --orn-gold: var(--kny-gold);
@@ -61,7 +75,21 @@
   --kny-temple: #3d2a1c;
   --kny-silhouette: #2e2117;
   --kny-edge: #f2b632;
-  --kny-ground: #22180f;
+  --kny-ground: #3a2c1c;
+  /* The village at dusk: muted colours, lit doors and windows. */
+  --kny-hill: #1d2a22;
+  --kny-grass: #20331f;
+  --kny-wall: #6b5640;
+  --kny-roof: #8a3f17;
+  --kny-plinth: #4a3a2a;
+  --kny-window: #f2b632;
+  --kny-wood: #4e3422;
+  --kny-wood-dark: #2a1a10;
+  --kny-thatch: #5a4325;
+  --kny-leaf: #2a4a2a;
+  --kny-leaf-light: #3c5e36;
+  --kny-fence: #4a3322;
+  --kny-fence-dark: #2e2014;
   --seasonal-glare: rgb(255 255 255 / 10%);
 }
 
@@ -236,6 +264,19 @@
   .kny-hero-stupa { width: 60px; }
 }
 
+/* Paper star lanterns hanging from the top edge; they sway on their cords (composited). */
+.kny-hero-star { position: absolute; top: -4px; left: var(--left); width: clamp(48px, calc(6 * var(--vw)), 92px); margin-left: calc(clamp(48px, calc(6 * var(--vw)), 92px) / -2); }
+.kny-star-charm { position: relative; display: flex; width: 100%; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: knySwing 4.8s ease-in-out infinite alternate; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+.kny-star-charm .kny-charm-thread { width: 1.5px; height: var(--len); background: var(--kny-edge); }
+.kny-star-charm-body { display: block; width: 100%; height: auto; overflow: visible; }
+.kny-fair-star { position: absolute; top: 0; width: max(30px, calc(2.6 * var(--vw))); margin-left: calc(max(30px, calc(2.6 * var(--vw))) / -2); }
+@media (max-width: 767px) {
+  .kny-hero-star { left: var(--left-phone); width: 44px; margin-left: -22px; }
+  .kny-hero-star.is-wide-only { display: none; }
+  .kny-fair-star:nth-child(even) { display: none; }
+}
+.kny-streamers { transform-box: fill-box; transform-origin: 50% 0; animation: knyFlutter 1.8s ease-in-out infinite alternate; }
+
 /* Artwork details (desktop extra; the lite profile keeps these still). */
 .kny-flag-flutter { transform-box: fill-box; transform-origin: 0 50%; animation: knyFlutter 1.4s ease-in-out infinite alternate; }
 .kny-drop { animation: knyDrip 2.4s ease-in infinite; }
@@ -393,7 +434,7 @@
 
 /* ── Reduced motion: a still sunrise ────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .kny-rays, .kny-shimmer::before, .kny-sparkle, .kny-arc, .kny-spin, .kny-flag-flutter, .kny-drop, .kny-logo-rumduol, .kny-charm, .kny-step-badge { animation: none !important; }
+  .kny-rays, .kny-shimmer::before, .kny-sparkle, .kny-star-charm, .kny-streamers, .kny-arc, .kny-spin, .kny-flag-flutter, .kny-drop, .kny-logo-rumduol, .kny-charm, .kny-step-badge { animation: none !important; }
   .restaurant-appearance[data-seasonal-template="khmer_new_year"] .kny-ribbon::after { animation: none; opacity: 0; }
   .kny-toss.is-b, .kny-fair-toss, .kny-banner-toss, .kny-splashes { display: none; }
   .kny-toss.is-a .kny-arc { transform: translateX(calc(60cqw)); }

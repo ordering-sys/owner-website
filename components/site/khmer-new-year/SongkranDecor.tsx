@@ -4,7 +4,7 @@ import type { PageScene, SeasonalDecor } from '@/components/site/seasonal/regist
 import { SongkranHeroScene } from '@/components/site/khmer-new-year/HeroScene'
 import { PagodaFair } from '@/components/site/khmer-new-year/PagodaFair'
 import { KhmerEra, KhmerYearName } from '@/components/site/khmer-new-year/KhmerYear'
-import { AngkorSunrise, BlessingBowl, BowlIcon, ChhoungBall, ChhoungIcon, FlagBunting, FlagPole, GarlandCharm, JasmineGarland, KramaDivider, KramaRule, Rumduol, RumduolLogoMark, SandStupa, SongkranPhotoDecor, StupaIcon } from '@/components/site/khmer-new-year/SongkranArt'
+import { AngkorSunrise, StarLantern, BlessingBowl, BowlIcon, ChhoungBall, ChhoungIcon, FlagBunting, FlagPole, GarlandCharm, KramaDivider, KramaRule, Rumduol, RumduolLogoMark, SandStupa, SongkranPhotoDecor, StupaIcon } from '@/components/site/khmer-new-year/SongkranArt'
 
 /*
  * Khmer New Year decorations ("Angkor Sunrise"): rumduol, krama, the Buddhist flag, sand
@@ -40,7 +40,7 @@ function SongkranLabelMark() {
 
 const pageScenes = {
   about: { left: AngkorSunrise, leftRatio: '300 / 150', right: SandStupa, rightRatio: '120 / 124' },
-  contact: { left: ChhoungBall, leftRatio: '90 / 50', right: BlessingBowl, rightRatio: '120 / 100' },
+  contact: { left: StarLantern, leftRatio: '100 / 140', right: BlessingBowl, rightRatio: '120 / 100' },
   map: { left: SandStupa, leftRatio: '120 / 124', right: FlagPole, rightRatio: '100 / 130' },
 } as const
 
@@ -52,12 +52,12 @@ function SongkranPageArt({ scene }: { scene: PageScene }) {
   </div>
 }
 
-/** Saffron sunrise banner: a sun, a chhoung ball arcing past, a garland and the water bowl. */
+/** Saffron sunrise banner: a sun, a chhoung ball arcing past, a paper star and the water bowl. */
 function SongkranBannerArt() {
   return <div className="kny-banner-art" aria-hidden="true">
     <span className="kny-banner-sun" />
     <span className="kny-banner-toss"><span className="kny-arc"><span className="kny-spin"><ChhoungBall className="size-full" /></span></span></span>
-    <span className="season-banner-figure is-left" style={{ aspectRatio: '40 / 110' }}><JasmineGarland className="size-full" /></span>
+    <span className="season-banner-figure is-left" style={{ aspectRatio: '100 / 140' }}><StarLantern className="size-full" hue={2} /></span>
     <span className="season-banner-figure is-right" style={{ aspectRatio: '120 / 100' }}><BlessingBowl className="size-full" /></span>
   </div>
 }

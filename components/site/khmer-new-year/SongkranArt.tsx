@@ -186,6 +186,47 @@ export function FlagPole({ className = '' }: ArtProps) {
   </svg>
 }
 
+/* The paper star lantern (ផ្កាយ): five points, each folded into a light and a dark facet. */
+const STAR_COLOURS: [string, string][] = [['#2a6fdb', '#1c4fa8'], ['#f5c400', '#c99a00'], ['#d22b2b', '#9e1c1c'], ['#2f9e5a', '#1f7340'], ['#c43a9a', '#8f2670']]
+const starFacets = Array.from({ length: 5 }, (_, i) => {
+  const at = (angle: number, radius: number) => `${r1(Math.cos((angle * Math.PI) / 180) * radius)} ${r1(Math.sin((angle * Math.PI) / 180) * radius)}`
+  const tip = -90 + i * 72
+  return { left: `M0 0L${at(tip - 36, 19)}L${at(tip, 46)}Z`, right: `M0 0L${at(tip, 46)}L${at(tip + 36, 19)}Z`, colours: STAR_COLOURS[i] }
+})
+
+/** Paper star lantern (ផ្កាយ), hung for the New Year: five coloured points, a glowing heart and
+ *  paper streamers. hue rotates which colour sits at the top, so a string of stars varies. */
+export function StarLantern({ className = '', hue = 0 }: ArtProps & { hue?: number }) {
+  const id = safeId(useId())
+  return <svg viewBox="-50 -56 100 140" className={`kny-star ${className}`} focusable="false">
+    <defs>
+      <radialGradient id={`${id}-glow`}>
+        <stop offset="0" stopColor="#fffbe6" /><stop offset=".5" stopColor={kn.goldLight} stopOpacity=".9" /><stop offset="1" stopColor={kn.gold} stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    <path d="M0 -56V-46" stroke={kn.goldDeep} strokeWidth="1.4" />
+    {/* Paper streamers hanging from the two lower points. */}
+    <g className="kny-streamers">
+      {[-14, -7, 7, 14].map((x, i) => <path key={x} d={`M${x} 22Q${x + (i % 2 ? 3 : -3)} 44 ${x} 72`} fill="none" stroke={STAR_COLOURS[(i + hue + 2) % 5][0]} strokeWidth="3" strokeLinecap="round" />)}
+    </g>
+    {starFacets.map(({ left, right }, i) => {
+      const [light, dark] = STAR_COLOURS[(i + hue) % 5]
+      return <g key={i}><path d={left} fill={light} /><path d={right} fill={dark} /></g>
+    })}
+    <path d={starFacets.map(({ left, right }) => left + right).join('')} fill="none" stroke="#fff" strokeWidth=".9" strokeLinejoin="round" opacity=".85" />
+    <circle r="17" fill={`url(#${id}-glow)`} />
+    <circle r="7" fill="#fffbe6" />
+  </svg>
+}
+
+/** A star lantern hanging on a cord (the swing is on the HTML wrapper). */
+export function StarCharm({ length = '10px', delaySeconds = 0, hue = 0 }: { length?: string; delaySeconds?: number; hue?: number }) {
+  return <span className="kny-star-charm" style={{ '--len': length, animationDelay: `${delaySeconds}s` } as CSSProperties}>
+    <span className="kny-charm-thread" />
+    <StarLantern className="kny-star-charm-body" hue={hue} />
+  </span>
+}
+
 /** Jasmine garland (ភួងម្លិះ) with a rumduol pendant and tassel, as hung at shrines. */
 export function JasmineGarland({ className = '' }: ArtProps) {
   return <svg viewBox="0 0 40 110" className={`kny-garland-art ${className}`} focusable="false">
