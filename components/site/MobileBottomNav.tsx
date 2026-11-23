@@ -54,7 +54,7 @@ function MobileBottomNavInner() {
 
   return (
     <nav
-      className="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 transition-transform duration-300"
+      className="mobile-bottom-nav lg:hidden fixed bottom-0 left-0 right-0 z-40 transition-transform duration-300"
       aria-label="Mobile Navigation Bar"
     >
       <div className="mobile-bottom-nav-inner max-w-md mx-auto grid grid-cols-5 items-center justify-around px-1.5 py-1.5">

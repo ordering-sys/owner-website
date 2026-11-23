@@ -53,7 +53,7 @@ function HeaderInner() {
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
           {links.map(item => (
             <Link
               key={item.key}

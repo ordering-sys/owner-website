@@ -29,7 +29,7 @@ export default function OwnerSiteLayout({ children }: { children: ReactNode }) {
     <RestaurantProvider><div className="flex min-h-[calc(100*var(--vh))] flex-col" style={{ background: 'var(--bg-base)' }}>
       <SeasonalAtmosphere />
       <SiteHeader />
-      <div className="flex-1 pb-20 pt-16 md:pb-0"><TableCartProvider>
+      <div className="flex-1 pb-20 pt-16 lg:pb-0"><TableCartProvider>
         <Suspense fallback={null}><TableLocationGate>{children}</TableLocationGate></Suspense>
       </TableCartProvider></div>
       <Suspense fallback={null}><SiteFooter /></Suspense>
