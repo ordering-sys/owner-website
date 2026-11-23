@@ -12,7 +12,7 @@ function loadCelebration() {
   return module.exports
 }
 
-const { celebrationYear, countdownTo } = loadCelebration()
+const { celebrationYear, countdownTo, isCelebrationWeek } = loadCelebration()
 // Local-time dates, exactly as a guest's browser would see them.
 const at = (y, m, d, h = 0, min = 0, s = 0) => new Date(y, m - 1, d, h, min, s)
 
@@ -41,4 +41,12 @@ test('New Year art uses no icon library and stays deterministic', () => {
     assert.doesNotMatch(source, /lucide-react|react-icons|@heroicons/, file)
     assert.doesNotMatch(source, /Math\.random/, `${file} must stay deterministic`)
   }
+})
+
+test('the fireworks finale runs from New Year midnight through January 7', () => {
+  assert.equal(isCelebrationWeek(at(2026, 12, 31, 23, 59, 59)), false, 'not before midnight')
+  assert.equal(isCelebrationWeek(at(2027, 1, 1, 0, 0, 0)), true, 'starts at midnight')
+  assert.equal(isCelebrationWeek(at(2027, 1, 7, 23, 59)), true)
+  assert.equal(isCelebrationWeek(at(2027, 1, 8, 0, 0)), false, 'ends after the first week')
+  assert.equal(isCelebrationWeek(at(2026, 11, 23)), false)
 })

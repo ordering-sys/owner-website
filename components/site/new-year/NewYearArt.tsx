@@ -63,33 +63,48 @@ export function NewYearGiftIcon({ className = '' }: ArtProps) {
 
 const burstColours = [ny.gold, ny.rose, ny.violet, ny.teal, ny.goldLight]
 
+export type FireworkKind = 'peony' | 'willow' | 'ring'
+
+const at = (radius: number, angle: number) => ({ x: r1(Math.cos(angle) * radius), y: r1(Math.sin(angle) * radius) })
+
+/** Fixed glitter points for the crackle after a burst (same on every render). */
+const crackle = Array.from({ length: 9 }, (_, i) => at(14 + ((i * 17) % 30), (i * 2.39996) % (Math.PI * 2)))
+
 /**
- * One firework: a trail rises, then two rings of sparks burst and fall away.
- * `--dur` and `--delay` (seconds) let a scene stagger several of them.
+ * One firework. A trail rises, then the burst opens and falls away, an inner ring spins and
+ * glitter crackles. Three kinds: `peony` (rays with bright tips), `willow` (long drooping gold
+ * strands) and `ring` (a circle of stars). `--dur` and `--delay` (seconds) stagger a scene.
+ *
+ * Every moving part is its own HTML element animated with transform/opacity, so the whole
+ * firework runs on the compositor — cheap enough for phones (the SVGs inside never animate).
  */
-export function Firework({ colour = 0, size = 1, style }: { colour?: number; size?: number; style?: CSSProperties }) {
-  const main = burstColours[colour % burstColours.length]
-  const second = burstColours[(colour + 2) % burstColours.length]
-  const rays = Array.from({ length: 16 }, (_, i) => {
-    const a = (i / 16) * Math.PI * 2
-    return { x1: r1(Math.cos(a) * 9), y1: r1(Math.sin(a) * 9), x2: r1(Math.cos(a) * 42), y2: r1(Math.sin(a) * 42) }
+export function Firework({ colour = 0, size = 1, kind = 'peony', style }: { colour?: number; size?: number; kind?: FireworkKind; style?: CSSProperties }) {
+  const main = kind === 'willow' ? ny.goldLight : burstColours[colour % burstColours.length]
+  const second = kind === 'willow' ? ny.gold : burstColours[(colour + 2) % burstColours.length]
+  const rayCount = kind === 'willow' ? 22 : 16
+  const rays = Array.from({ length: rayCount }, (_, i) => {
+    const angle = (i / rayCount) * Math.PI * 2
+    return { from: at(kind === 'willow' ? 6 : 9, angle), to: at(kind === 'willow' ? 46 : 42, angle) }
   })
-  const inner = Array.from({ length: 10 }, (_, i) => {
-    const a = ((i + 0.5) / 10) * Math.PI * 2
-    return { x: r1(Math.cos(a) * 24), y: r1(Math.sin(a) * 24) }
-  })
-  return <span className="ny-firework" style={{ ...style, '--size': size } as CSSProperties}>
+  const stars = kind === 'ring' ? Array.from({ length: 24 }, (_, i) => at(i % 2 ? 40 : 34, (i / 24) * Math.PI * 2)) : []
+  const inner = Array.from({ length: 10 }, (_, i) => at(24, ((i + 0.5) / 10) * Math.PI * 2))
+
+  return <span className={`ny-firework is-${kind}`} style={{ ...style, '--size': size } as CSSProperties}>
     <span className="ny-firework-trail" style={{ background: `linear-gradient(${main}, transparent)` }} />
     <svg viewBox="-50 -50 100 100" className="ny-firework-burst" focusable="false">
-      <circle r="10" fill={main} opacity=".25" />
-      <g className="ny-firework-ring">
-        {rays.map(({ x1, y1, x2, y2 }, i) => <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} stroke={i % 2 ? main : second} strokeWidth="1.8" strokeLinecap="round" />)}
-        {rays.map(({ x2, y2 }, i) => <circle key={`d${i}`} cx={x2} cy={y2} r="2.2" fill={i % 3 ? main : '#fff6dc'} />)}
-      </g>
-      <g className="ny-firework-ring is-inner">
-        {inner.map(({ x, y }, i) => <circle key={i} cx={x} cy={y} r="1.8" fill={second} />)}
-      </g>
+      {/* Soft halo instead of a blur filter: painted once, free to animate. */}
+      <circle r="30" fill={main} opacity=".12" />
+      <circle r="10" fill={main} opacity=".28" />
+      {kind !== 'ring' && rays.map(({ from, to }, i) => <path key={i} d={`M${from.x} ${from.y}L${to.x} ${to.y}`} stroke={i % 2 ? main : second} strokeWidth={kind === 'willow' ? 1.1 : 1.8} strokeLinecap="round" opacity={kind === 'willow' ? 0.85 : 1} />)}
+      {kind !== 'ring' && rays.map(({ to }, i) => <circle key={`t${i}`} cx={to.x} cy={to.y} r={kind === 'willow' ? 1.4 : 2.2} fill={i % 3 ? main : '#fff6dc'} />)}
+      {stars.map(({ x, y }, i) => <circle key={`s${i}`} cx={x} cy={y} r={i % 2 ? 2.4 : 1.8} fill={i % 2 ? main : second} />)}
     </svg>
+    <span className="ny-firework-inner"><svg viewBox="-50 -50 100 100" focusable="false">
+      {inner.map(({ x, y }, i) => <circle key={i} cx={x} cy={y} r="3.4" fill={i % 2 ? second : '#fff6dc'} />)}
+    </svg></span>
+    <span className="ny-firework-crackle"><svg viewBox="-50 -50 100 100" focusable="false">
+      {crackle.map(({ x, y }, i) => <circle key={i} cx={x} cy={y} r="1.3" fill="#ffffff" />)}
+    </svg></span>
   </span>
 }
 

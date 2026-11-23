@@ -272,8 +272,9 @@
 .ny-hero-window { animation: nyTwinkleSoft 4s ease-in-out infinite; }
 @media (max-width: 767px) {
   /* Phones: only the two highest fireworks, small and soft, so the heading stays clear. */
-  .ny-hero-sky .ny-firework:is(:nth-child(2), :nth-child(3), :nth-child(5)) { display: none; }
-  .ny-hero-sky .ny-firework { top: 1.5% !important; width: 80px; opacity: .6; } /* overrides the inline desktop position */
+  /* The first three fireworks are the ones kept on phones (see NewYearHeroScene). */
+  .ny-hero-sky .ny-firework:nth-child(n+4) { display: none; }
+  .ny-hero-sky .ny-firework { top: 2% !important; width: 92px; opacity: .75; } /* overrides the inline desktop position */
   .ny-hero-sparkle:nth-of-type(n+4) { display: none; }
   /* Corner garland scales down like the Christmas bough. */
   .ny-hero-corner { width: 150px; opacity: .85; }
@@ -300,8 +301,14 @@
   transform-origin: 50% 0;
   animation: nyTrail var(--dur, 5.5s) ease-out var(--delay, 0s) infinite;
 }
-.ny-firework-burst { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; filter: drop-shadow(0 0 6px rgb(255 230 170 / 55%)); animation: nyBurst var(--dur, 5.5s) ease-out var(--delay, 0s) infinite; }
-.ny-firework-ring.is-inner { transform-box: fill-box; transform-origin: 50% 50%; animation: nySpin 6s linear infinite; }
+.ny-firework-burst { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; animation: nyBurst var(--dur, 5.5s) ease-out var(--delay, 0s) infinite; }
+.ny-firework.is-willow .ny-firework-burst { animation-name: nyBurstWillow; }
+/* Inner ring and crackle are separate HTML layers, so spinning and flicker stay on the compositor. */
+.ny-firework-inner { position: absolute; inset: 24%; opacity: 0; animation: nyBurst var(--dur, 5.5s) ease-out calc(var(--delay, 0s) + .18s) infinite; }
+.ny-firework-inner svg { display: block; width: 100%; height: 100%; animation: nySpin 5s linear infinite; }
+.ny-firework.is-willow .ny-firework-inner { display: none; }
+.ny-firework-crackle { position: absolute; inset: 0; opacity: 0; animation: nyCrackle var(--dur, 5.5s) linear var(--delay, 0s) infinite; }
+.ny-firework-crackle svg { display: block; width: 100%; height: 100%; }
 
 /* ── Atmosphere: rising champagne bubbles (Deco.tsx) ──────
    Rings with a highlight drift upward with a slight wobble; a few are gold flecks.
@@ -493,7 +500,8 @@
   background: linear-gradient(180deg, var(--ny-section-a) 0%, var(--ny-section-b) 45%, var(--ny-section-a) 100%);
 }
 .restaurant-appearance[data-seasonal-template="new_year"] .season-footer .site-footer-accent { display: none; }
-.ny-city { background: linear-gradient(180deg, transparent, rgb(125 115 216 / 10%)); }
+.ny-city { position: relative; overflow: hidden; background: linear-gradient(180deg, transparent, rgb(125 115 216 / 10%)); }
+.ny-city-art { display: block; width: 100%; height: 100%; }
 .ny-city :is(.ny-city-sky, .ny-city-far, .ny-city-near, .ny-city-river) { transition: transform .35s ease-out; }
 .ny-city-sky { opacity: 0; transform: translateY(calc((1 - var(--p, 1)) * 40px)); }
 [data-theme="dark"] .ny-city-sky { opacity: 1; }
@@ -505,8 +513,7 @@
 .ny-wheel-light { animation: nyTwinkleSoft 3s ease-in-out infinite; }
 .ny-city-beacon { animation: nyTwinkle 3s ease-in-out infinite; }
 .ny-river-glint { animation: nyGlint 4s ease-in-out infinite; }
-.ny-city-fireworks { overflow: visible; }
-.ny-city-fireworks-box { position: relative; width: 100%; height: 100%; }
+.ny-city-fireworks { position: absolute; inset: 0 0 18%; pointer-events: none; }
 /* Windows switch on one by one, and fireworks fly, only while the city is on screen. */
 .ny-city-window { transition: opacity .6s ease var(--d, 0s); }
 [data-reveal-ready] .ny-city:not([data-lit]) .ny-city-window { opacity: .15; transition-delay: 0s; }
@@ -559,19 +566,28 @@
 @keyframes nyCloud { from { transform: translateX(-6px); } to { transform: translateX(8px); } }
 @keyframes nyAirBalloon { from { transform: translateY(4px) rotate(-2deg); } to { transform: translateY(-8px) rotate(2deg); } }
 @keyframes nyGlint { 0%, 100% { opacity: .25; transform: translateX(0); } 50% { opacity: .9; transform: translateX(6px); } }
+@keyframes nyBurstWillow {
+  0%, 22% { opacity: 0; transform: scale(.1); }
+  28% { opacity: 1; transform: scale(.6); }
+  58% { opacity: .95; transform: scale(1) translateY(4%); }
+  90% { opacity: 0; transform: scale(1.04) translateY(20%); }
+  100% { opacity: 0; transform: scale(1.04) translateY(20%); }
+}
+@keyframes nyCrackle { 0%, 44% { opacity: 0; } 50% { opacity: 1; } 54% { opacity: .15; } 58% { opacity: .95; } 63% { opacity: .2; } 68% { opacity: .85; } 76%, 100% { opacity: 0; } }
 @keyframes nyBadge { 0%, 100% { transform: perspective(320px) rotateY(-14deg) rotateX(4deg); } 50% { transform: perspective(320px) rotateY(14deg) rotateX(-4deg); } }
 @keyframes nyFlip { from { transform: rotateX(-80deg); opacity: .3; } to { transform: rotateX(0deg); opacity: 1; } }
 @keyframes nyRise { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 10% { opacity: .85; } 50% { transform: translate3d(var(--wobble, 0px), -55vh, 0); } 90% { opacity: .6; } 100% { opacity: 0; transform: translate3d(0, -110vh, 0); } }
 
 /* ── Reduced motion: a still, festive scene ─────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .ny-ribbon-sparkle, .ny-hero-sparkle, .ny-balloon, .ny-firework-ring, .ny-bead, .ny-label-mark, .ny-logo-hat svg,
+  .ny-ribbon-sparkle, .ny-hero-sparkle, .ny-balloon, .ny-firework-inner svg, .ny-bead, .ny-label-mark, .ny-logo-hat svg,
   .ny-discoball, .ny-discoball-facets, .ny-step-badge, .ny-step-badge-art, .ny-streamer, .ny-photo-bit, .ny-popper-bit, .ny-banner-stars,
   .ny-sunburst, .ny-pendant, .ny-tile-value, .ny-tower-bubble, .ny-tower-pour,
   .ny-city-star, .ny-hero-window, .ny-wheel, .ny-wheel-light, .ny-city-beacon, .ny-river-glint, .ny-scene * { animation: none !important; }
   .restaurant-appearance[data-seasonal-template="new_year"] .ny-ribbon::after, .ny-step-badge::after { animation: none; opacity: 0; }
   .ny-hero-sparkle { opacity: .7; }
-  .ny-firework-trail { animation: none; opacity: 0; }
+  .ny-firework-trail, .ny-firework-crackle { animation: none; opacity: 0; }
+  .ny-firework-inner { animation: none; opacity: .85; }
   .ny-tower-bubble { opacity: .7; }
   .ny-firework-burst { animation: none; opacity: .85; transform: scale(.9); }
   .ny-bubble-rise { animation: none; opacity: .5; transform: translateY(calc(var(--still-y) * -1)); }

@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react'
-import { Firework, ny } from '@/components/site/new-year/NewYearArt'
+import { Firework, ny, type FireworkKind } from '@/components/site/new-year/NewYearArt'
 
 /*
  * Night city for the New Year template.
  *
- * <CitySkyline> is the footer scene: sky, far towers, near towers with windows, a
- * turning Ferris wheel and a river glow, in groups that SeasonalScrollEffects moves at
+ * <CitySkyline> is the footer scene: an SVG drawing (sky, far towers, near towers with
+ * windows, a turning Ferris wheel, a river glow) plus an HTML layer of fireworks above it.
+ * Drawing groups are moved by SeasonalScrollEffects at
  * different speeds (--p). While it is on screen ([data-lit]) the windows switch on one
  * by one and fireworks burst over the roofs. Without script it is simply lit and still.
  * <HeroSkyline> is a lighter, static silhouette for the bottom of the home hero.
@@ -40,12 +41,12 @@ const farTowers = towers(11, 80, 40, 92, 26)
 const nearTowers = towers(97, 70, 30, 76, 34).filter(t => t.x < 1180 || t.x > 1420) // room for the Ferris wheel
 const stars = Array.from({ length: 36 }, (_, i) => ({ x: r1(20 + i * 50 + jitter(i + 300) * 30), y: r1(6 + jitter(i + 310) * 50), r: r1(0.7 + jitter(i + 320) * 1.1) }))
 // Burst centres sit low enough that the full sphere (radius ≈ 75 × size) stays inside the scene.
-const bursts = [
-  { x: 260, y: 62, colour: 0, size: 0.7, delay: 0.4 },
-  { x: 640, y: 56, colour: 1, size: 0.75, delay: 1.6 },
-  { x: 980, y: 66, colour: 2, size: 0.62, delay: 2.7 },
-  { x: 1520, y: 58, colour: 3, size: 0.72, delay: 0.9 },
-  { x: 1700, y: 70, colour: 4, size: 0.6, delay: 3.4 },
+const bursts: { x: number; y: number; colour: number; size: number; kind: FireworkKind; delay: number }[] = [
+  { x: 260, y: 62, colour: 0, size: 0.7, kind: 'peony', delay: 0.4 },
+  { x: 640, y: 56, colour: 1, size: 0.75, kind: 'willow', delay: 1.6 },
+  { x: 980, y: 66, colour: 2, size: 0.62, kind: 'ring', delay: 2.7 },
+  { x: 1520, y: 58, colour: 3, size: 0.72, kind: 'peony', delay: 0.9 },
+  { x: 1700, y: 70, colour: 4, size: 0.6, kind: 'willow', delay: 3.4 },
 ]
 
 function Windows({ tower, index }: { tower: Tower; index: number }) {
@@ -87,18 +88,12 @@ function FerrisWheel({ cx, cy, r }: { cx: number; cy: number; r: number }) {
 }
 
 export function CitySkyline({ className = '' }: { className?: string }) {
-  return <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className={`ny-city ${className}`} data-scroll-scene="" aria-hidden="true" focusable="false">
+  return <div className={`ny-city ${className}`} data-scroll-scene="" aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className="ny-city-art" focusable="false">
     <g className="ny-city-sky">
       {stars.map(({ x, y, r }, i) => <circle key={x} className="ny-city-star" style={{ animationDelay: `${-i * 0.41}s` }} cx={x} cy={y} r={r} fill="#fff6dc" />)}
       <g transform={`translate(${W - 120} 30)`}><circle r="14" fill="#fff6dc" opacity=".95" /><circle r="22" fill="#fff6dc" opacity=".12" /></g>
     </g>
-
-    {/* Fireworks burst over the roofs while the city is on screen. */}
-    <foreignObject x="0" y="0" width={W} height={H - 40} className="ny-city-fireworks">
-      <div className="ny-city-fireworks-box">
-        {bursts.map(({ x, y, colour, size, delay }) => <Firework key={x} colour={colour} size={size} style={{ left: `${(x / W) * 100}%`, top: `${y}px`, '--delay': `${delay}s`, '--dur': '5.2s' } as CSSProperties} />)}
-      </div>
-    </foreignObject>
 
     <g className="ny-city-far">
       {farTowers.map(t => <rect key={t.x} x={t.x} y={GROUND - t.h} width={t.w} height={t.h} fill="var(--ny-city-far)" />)}
@@ -119,6 +114,12 @@ export function CitySkyline({ className = '' }: { className?: string }) {
       {Array.from({ length: 22 }, (_, i) => <rect key={i} className="ny-river-glint" style={{ animationDelay: `${-i * 0.37}s` }} x={40 + i * 80 + jitter(i + 400) * 30} y={GROUND + 5 + (i % 3) * 4} width={18 + jitter(i + 410) * 24} height="1.6" rx=".8" fill={i % 3 ? ny.goldLight : '#ffd1e0'} />)}
     </g>
   </svg>
+  {/* Fireworks over the roofs, as HTML layers above the drawing (composited, phone-friendly);
+      they only fly while the city is on screen. */}
+  <div className="ny-city-fireworks">
+    {bursts.map(({ x, y, colour, size, kind, delay }) => <Firework key={x} colour={colour} size={size} kind={kind} style={{ left: `${r1((x / W) * 100)}%`, top: `${r1((y / H) * 100)}%`, '--delay': `${delay}s`, '--dur': '5.2s' } as CSSProperties} />)}
+  </div>
+  </div>
 }
 
 const heroBack = towers(211, 90, 26, 70, 18)

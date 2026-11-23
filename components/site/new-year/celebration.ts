@@ -25,3 +25,8 @@ export function countdownTo(now: Date): Countdown | null {
     seconds: left % 60,
   }
 }
+
+/** The first week of January: the hero adds a fireworks finale. */
+export function isCelebrationWeek(now: Date): boolean {
+  return now.getMonth() === 0 && now.getDate() <= 7
+}

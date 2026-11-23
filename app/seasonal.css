@@ -266,12 +266,11 @@
 /* Glass blur and blend modes on moving elements. */
 :root[data-motion="lite"] .xmas-step-badge { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-motion="lite"] .ny-discoball-facets { animation: none; mix-blend-mode: normal; opacity: .6; }
-/* Hero: at most two fireworks, without glow; no plane or sleigh crossing. */
-:root[data-motion="lite"] .ny-hero-sky .ny-firework:nth-child(n+3) { display: none; }
-:root[data-motion="lite"] .ny-firework-burst { filter: none; }
+/* Hero: three fireworks (every part composited); no sleigh crossing. */
+:root[data-motion="lite"] .ny-hero-sky .ny-firework:nth-child(n+4) { display: none; }
 :root[data-motion="lite"] .xmas-sky { display: none; }
-/* Footer fireworks over the city: one is enough on a phone. */
-:root[data-motion="lite"] .ny-city-fireworks .ny-firework:nth-child(n+2) { display: none; }
+/* Footer fireworks over the city: two on a phone. */
+:root[data-motion="lite"] .ny-city-fireworks .ny-firework:nth-child(n+3) { display: none; }
 :root[data-motion="lite"] .ny-pendant { filter: none; }
 /* New Year sunburst: a large masked gradient layer; still and smaller in lite. */
 :root[data-motion="lite"] .ny-sunburst { animation: none; width: 60vmax; opacity: .3; }
