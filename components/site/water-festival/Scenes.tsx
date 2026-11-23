@@ -62,20 +62,22 @@ export function LotusKrathong({ className = '' }: ArtProps) {
 export function RiverPavilion({ className = '' }: ArtProps) {
   const lights = Array.from({ length: 9 }, (_, i) => 24 + i * 12)
   return <svg viewBox="0 0 140 140" className={`wf-scene ${className}`} focusable="false">
-    {/* Tiered roof with chovea (naga) finials. */}
-    <path d="M70 10L96 40H44Z" fill="#b3283a" />
-    <path d="M70 26L112 62H28Z" fill="#c9443a" />
-    <path d="M44 40L36 34M96 40L104 34M28 62L18 54M112 62L122 54" stroke={wf.gold} strokeWidth="2.4" strokeLinecap="round" />
-    <path d="M70 4V12" stroke={wf.gold} strokeWidth="2" />
-    <path d="M36 62H104V68H36Z" fill={wf.gold} />
-    {/* Columns and platform. */}
-    {[42, 58, 82, 98].map(x => <rect key={x} x={x - 2.5} y="68" width="5" height="34" fill="#f3e3c7" />)}
-    <path d="M26 102H114V108H26Z" fill="#8a5a2b" />
-    {lights.map((x, i) => <g key={x} transform={`translate(${x} 64)`}>
+    {/* The river: a soft pool with the pavilion's golden reflection. */}
+    <ellipse cx="70" cy="122" rx="66" ry="13" fill={wf.teal} opacity=".2" />
+    <path d="M42 116H98M50 122H90M58 128H82" stroke={wf.gold} strokeWidth="2" strokeLinecap="round" opacity=".45" />
+    {/* Warm glow inside, columns and a stepped platform. */}
+    <rect x="34" y="78" width="72" height="26" fill={wf.goldLight} opacity=".32" />
+    {[34, 52, 70, 88, 106].map(x => <rect key={x} x={x - 2.5} y="78" width="5" height="26" fill="#f3e3c7" />)}
+    <path d="M24 104H116L111 109H29ZM31 109H109L105 113H35Z" fill="#8a5a2b" />
+    {/* Two concave roof tiers with chovea hooks, a gold beam and a small spire, like Chanchhaya Pavilion. */}
+    <path d="M14 74Q40 68 57 50H83Q100 68 126 74Z" fill="#c9443a" />
+    <path d="M34 54Q52 48 63 32H77Q88 48 106 54Z" fill="#b3283a" />
+    <path d="M14 74l-7 -9l10 5.5ZM126 74l7 -9l-10 5.5ZM34 54l-6 -8l9 4.5ZM106 54l6 -8l-9 4.5ZM63 32l-3 -7l5 6ZM77 32l3 -7l-5 6Z" fill={wf.gold} />
+    <path d="M14 74Q40 68 57 50M126 74Q100 68 83 50M34 54Q52 48 63 32M106 54Q88 48 77 32" fill="none" stroke={wf.gold} strokeWidth="1.4" />
+    <path d="M18 74H122V78.5H18Z" fill={wf.gold} />
+    <path d="M65.5 32L67 24H68.6L70 6L71.4 24H73L74.5 32Z" fill={wf.gold} />
+    {lights.map((x, i) => <g key={x} transform={`translate(${x + 4} 82)`}>
       <circle className="wf-float-light" style={delay(-i * 0.3)} r="2.2" fill={i % 2 ? wf.goldLight : wf.lantern} />
     </g>)}
-    {/* Water and reflection. */}
-    <rect x="0" y="108" width="140" height="32" fill={wf.teal} opacity=".18" />
-    <path d="M40 116H100M48 124H92M58 132H82" stroke={wf.gold} strokeWidth="2" strokeLinecap="round" opacity=".45" />
   </svg>
 }

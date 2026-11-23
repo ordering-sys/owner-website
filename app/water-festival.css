@@ -113,9 +113,9 @@
 .restaurant-appearance[data-seasonal-template="water_festival"] .season-quote {
   border-color: rgb(247 220 147 / 30%) !important;
   background:
-    radial-gradient(circle at 82% 18%, rgb(255 241 201 / 45%) 0 18px, rgb(255 241 201 / 12%) 19px 46px, transparent 70px),
+    radial-gradient(circle at 82% 18%, #fff4d6 0 15px, rgb(255 241 201 / 55%) 16px, rgb(255 241 201 / 14%) 26px, transparent 62px),
     radial-gradient(circle, rgb(255 255 255 / 50%) 0 1px, transparent 1.6px) 0 0 / 46px 46px,
-    repeating-linear-gradient(180deg, transparent 0 14px, rgb(127 211 234 / 10%) 14px 16px) 0 70% / 100% 30% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 12px, rgb(127 211 234 / 9%) 12px 14px) 0 100% / 100% 20% no-repeat,
     linear-gradient(170deg, #12384a, #0b2a3a 60%, #061c27) !important;
   box-shadow: var(--wf-shadow);
 }
