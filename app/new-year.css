@@ -236,7 +236,7 @@
 [data-theme="dark"] .ny-sunburst { opacity: .35; }
 
 /* Top-right corner: a deco fan with gold tassel pendants and a 3D star, in depth layers. */
-.ny-hero-corner { position: absolute; top: 0; right: 0; width: clamp(140px, 21vw, 290px); aspect-ratio: 1; container-type: inline-size; }
+.ny-hero-corner { position: absolute; top: 0; right: 0; width: clamp(140px, 21vw, calc(290 * var(--scene-u))); aspect-ratio: 1; container-type: inline-size; }
 .ny-hero-fan { position: absolute; top: 0; right: 0; width: 100%; height: auto; opacity: .9; }
 .ny-pendant {
   position: absolute;
