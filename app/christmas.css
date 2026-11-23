@@ -128,7 +128,7 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: clamp(150px, 30vw, calc(400 * var(--scene-u)));
+  width: clamp(150px, calc(30 * var(--vw)), calc(400 * var(--scene-u)));
   aspect-ratio: 100 / 62;
   container-type: inline-size;
 }
@@ -148,7 +148,7 @@
   transform: scaleY(-1);
   filter: drop-shadow(0 2px 4px rgb(31 94 70 / 10%));
 }
-.xmas-hero-gifts { position: absolute; right: clamp(16px, 5vw, 72px); bottom: 18px; display: none; align-items: flex-end; gap: 14px; }
+.xmas-hero-gifts { position: absolute; right: clamp(16px, calc(5 * var(--vw)), 72px); bottom: 18px; display: none; align-items: flex-end; gap: 14px; }
 .xmas-hero[data-paused] * { animation-play-state: paused !important; }
 @media (min-width: 768px) { .xmas-hero-gifts { display: flex; } }
 @media (max-width: 639px) {
@@ -281,12 +281,12 @@
 [data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] :is(.season-page-figure, .xmas-hero-snowman) { filter: drop-shadow(0 8px 14px rgb(0 0 0 / 45%)); }
 
 /* Hero: sleigh crossing the sky, snowman beside the gifts (tablet and up). */
-.xmas-sky { position: absolute; top: clamp(8px, 2.5vh, 24px); left: 0; right: 0; display: none; height: 90px; container-type: inline-size; }
+.xmas-sky { position: absolute; top: clamp(8px, calc(2.5 * var(--vh)), 24px); left: 0; right: 0; display: none; height: 90px; container-type: inline-size; }
 .xmas-sleigh-path {
   position: absolute;
   top: 0;
   left: 0;
-  width: clamp(170px, 17vw, calc(250 * var(--scene-u)));
+  width: clamp(170px, calc(17 * var(--vw)), calc(250 * var(--scene-u)));
   aspect-ratio: 270 / 86;
   transform: translateX(-110%);
   animation: xmasSleighFly 30s linear 2s infinite;
@@ -519,10 +519,10 @@
 }
 .xmas-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .xmas-photo-lights { position: absolute; top: -14px; left: -2%; width: 104%; height: auto; overflow: visible; }
-.xmas-photo-wreath { position: absolute; top: -30px; right: -10px; width: clamp(76px, 9vw, 112px); filter: drop-shadow(0 8px 12px rgb(0 0 0 / 25%)); }
+.xmas-photo-wreath { position: absolute; top: -30px; right: -10px; width: clamp(76px, calc(9 * var(--vw)), 112px); filter: drop-shadow(0 8px 12px rgb(0 0 0 / 25%)); }
 .xmas-wreath { display: block; width: 100%; height: auto; overflow: visible; }
 .xmas-wreath-sway { transform-box: fill-box; transform-origin: 50% 0%; animation: xmasWreath 5s ease-in-out infinite alternate; }
-.xmas-photo-holly { position: absolute; bottom: -14px; left: -14px; width: clamp(62px, 7vw, 86px); height: auto; transform: rotate(-12deg); filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+.xmas-photo-holly { position: absolute; bottom: -14px; left: -14px; width: clamp(62px, calc(7 * var(--vw)), 86px); height: auto; transform: rotate(-12deg); filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
 @media (min-width: 768px) { .xmas-photo-wreath { right: -28px; top: -36px; } }
 
 /* Footer: the page flows straight into the village sky (no border or accent line); the
@@ -534,7 +534,7 @@
 .restaurant-appearance[data-seasonal-template="christmas"] .season-footer .site-footer-accent { display: none; }
 /* Village (Village.tsx). SeasonalScrollEffects sets --p (0 → 1 while it rises into view) and
    [data-lit] while it is on screen. Without script --p is 1 and everything is lit and still.
-   Height follows the width (viewBox 1800×160 ≈ 8.9vw) so the sky is never cropped. */
+   Height follows the width (viewBox 1800×160 ≈ calc(8.9 * var(--vw))) so the sky is never cropped. */
 .xmas-village-flake { fill: var(--xmas-flake); opacity: 0; animation: xmasVillageFlake var(--fall, 7s) linear var(--delay, 0s) infinite; }
 .xmas-village-shooting { opacity: 0; animation: xmasShootingStar 9s ease-in 3s infinite; }
 .xmas-village :is(.xmas-village-sky, .xmas-village-far, .xmas-village-mid, .xmas-village-near) { transition: transform .35s ease-out; }
@@ -645,9 +645,9 @@
   85% { transform: scale(.98, 1.05) skewX(2deg); }
 }
 @keyframes xmasFall {
-  0% { transform: translate3d(0, -4vh, 0); opacity: 0; }
+  0% { transform: translate3d(0, -calc(4 * var(--vh)), 0); opacity: 0; }
   10%, 85% { opacity: var(--o); }
-  100% { transform: translate3d(0, 104vh, 0); opacity: 0; }
+  100% { transform: translate3d(0, calc(104 * var(--vh)), 0); opacity: 0; }
 }
 @keyframes xmasSway { from { transform: translateX(calc(var(--dx) * -1)) rotate(-18deg); } to { transform: translateX(var(--dx)) rotate(18deg); } }
 @keyframes xmasDust { to { transform: translateY(1870px); } }

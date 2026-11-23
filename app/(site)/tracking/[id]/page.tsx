@@ -131,7 +131,7 @@ function TrackingContent() {
 
   if (!order) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center px-4">
+      <div className="flex flex-col items-center justify-center min-h-[calc(60*var(--vh))] gap-4 text-center px-4">
         {successNotice}
         <div className="w-16 h-16 rounded-full flex items-center justify-center text-2xl"
           style={{ background: 'rgba(224,82,82,0.1)', border: '1px solid rgba(224,82,82,0.3)' }}>
@@ -166,7 +166,7 @@ function TrackingContent() {
         <div className="hero-grain" aria-hidden="true" />
         <div className="relative z-10">
           <p className="label-overline mb-2" style={{ color: 'var(--primary-light)' }}>{t('orderLabel', lang)}</p>
-          <h1 className="serif font-bold" style={{ fontSize: 'clamp(1.5rem,4vw,2rem)', color: '#edf0f4' }}>
+          <h1 className="serif font-bold" style={{ fontSize: 'clamp(1.5rem,calc(4*var(--vw)),2rem)', color: '#edf0f4' }}>
             #{order.id.slice(0, 8).toUpperCase()}
           </h1>
           <p className="text-xs mt-1" style={{ color: 'rgba(237,240,244,0.5)' }}>

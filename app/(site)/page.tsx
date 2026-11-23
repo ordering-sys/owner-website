@@ -28,7 +28,7 @@ export default function OwnerHome() {
   const featuredItems = items.filter(item => item.available).slice(0, 4)
 
   if (preview) return <TemplatePreviewContent />
-  if (!table.trim() || !token.trim()) return <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center gap-5 px-6 py-12 text-center" style={{ color: 'var(--text-primary)' }}><QrCode size={48} style={{ color: 'var(--primary)' }} aria-hidden="true" /><h1 className="serif text-3xl font-bold">{lang === 'km' ? 'ស្កេន QR នៅតុ ដើម្បីបើកទំព័រដើម' : 'Scan your table QR to open Home'}</h1><p className="text-base leading-8" style={{ color: 'var(--text-secondary)' }}>{lang === 'km' ? 'QR កូដនៅតុរបស់អ្នកនឹងបើកទំព័រហាង និងម៉ឺនុយ។ សូមទាក់ទងបុគ្គលិក ប្រសិនបើអ្នកត្រូវការជំនួយ។' : 'The QR code on your table opens this restaurant’s home page and menu. Please ask a staff member if you need help.'}</p></main>
+  if (!table.trim() || !token.trim()) return <main className="mx-auto flex min-h-[calc(60*var(--vh))] max-w-lg flex-col items-center justify-center gap-5 px-6 py-12 text-center" style={{ color: 'var(--text-primary)' }}><QrCode size={48} style={{ color: 'var(--primary)' }} aria-hidden="true" /><h1 className="serif text-3xl font-bold">{lang === 'km' ? 'ស្កេន QR នៅតុ ដើម្បីបើកទំព័រដើម' : 'Scan your table QR to open Home'}</h1><p className="text-base leading-8" style={{ color: 'var(--text-secondary)' }}>{lang === 'km' ? 'QR កូដនៅតុរបស់អ្នកនឹងបើកទំព័រហាង និងម៉ឺនុយ។ សូមទាក់ទងបុគ្គលិក ប្រសិនបើអ្នកត្រូវការជំនួយ។' : 'The QR code on your table opens this restaurant’s home page and menu. Please ask a staff member if you need help.'}</p></main>
 
   return <main className="overflow-x-clip">
     <section className="hero-section">

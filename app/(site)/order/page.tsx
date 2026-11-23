@@ -12,7 +12,7 @@ export default function OrderPage() {
   return (
     <Suspense
       fallback={
-        <div role="status" className="flex items-center justify-center min-h-[60vh]">
+        <div role="status" className="flex items-center justify-center min-h-[calc(60*var(--vh))]">
           <div className="text-amber-700">កំពុងផ្ទុក...</div>
         </div>
       }

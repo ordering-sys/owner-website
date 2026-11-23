@@ -236,7 +236,7 @@
 [data-theme="dark"] .ny-sunburst { opacity: .35; }
 
 /* Top-right corner: a deco fan with gold tassel pendants and a 3D star, in depth layers. */
-.ny-hero-corner { position: absolute; top: 0; right: 0; width: clamp(140px, 21vw, calc(290 * var(--scene-u))); aspect-ratio: 1; container-type: inline-size; }
+.ny-hero-corner { position: absolute; top: 0; right: 0; width: clamp(140px, calc(21 * var(--vw)), calc(290 * var(--scene-u))); aspect-ratio: 1; container-type: inline-size; }
 .ny-hero-fan { position: absolute; top: 0; right: 0; width: 100%; height: auto; opacity: .9; }
 .ny-pendant {
   position: absolute;
@@ -253,7 +253,7 @@
 .ny-pendant-body { width: 100%; height: auto; overflow: visible; }
 
 /* Ground: year balloons and a champagne tower (tablet and up). */
-.ny-hero-ground { position: absolute; right: clamp(16px, 5vw, 72px); bottom: 18px; z-index: 1; display: none; align-items: flex-end; gap: 10px; }
+.ny-hero-ground { position: absolute; right: clamp(16px, calc(5 * var(--vw)), 72px); bottom: 18px; z-index: 1; display: none; align-items: flex-end; gap: 10px; }
 .ny-ground-balloons { width: 112px; height: auto; margin-right: -14px; overflow: visible; }
 .ny-ground-tower { width: 96px; height: auto; }
 .ny-tower-bubble { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: nyBubble 3.4s ease-in infinite; }
@@ -265,7 +265,7 @@
   right: 0;
   bottom: 0;
   width: 100%;
-  height: clamp(56px, 7vw, 96px);
+  height: clamp(56px, calc(7 * var(--vw)), 96px);
   -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
   mask-image: linear-gradient(to top, #000 55%, transparent);
 }
@@ -445,7 +445,7 @@
 .ny-streamer.is-c { animation-delay: -2.6s; }
 .ny-photo-confetti { position: absolute; top: -10px; left: 0; width: 100%; height: auto; overflow: visible; }
 .ny-photo-bit { transform-box: fill-box; transform-origin: 50% 50%; animation: nyBitFloat 4.2s ease-in-out infinite; }
-.ny-photo-popper { position: absolute; bottom: -18px; left: -18px; width: clamp(56px, 6.5vw, 80px); height: auto; overflow: visible; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+.ny-photo-popper { position: absolute; bottom: -18px; left: -18px; width: clamp(56px, calc(6.5 * var(--vw)), 80px); height: auto; overflow: visible; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
 .ny-popper-bit { transform-box: fill-box; transform-origin: 50% 50%; animation: nyPop 3.2s ease-out infinite; }
 @media (min-width: 768px) { .ny-photo-streamers { top: -24px; } }
 
@@ -576,7 +576,7 @@
 @keyframes nyCrackle { 0%, 44% { opacity: 0; } 50% { opacity: 1; } 54% { opacity: .15; } 58% { opacity: .95; } 63% { opacity: .2; } 68% { opacity: .85; } 76%, 100% { opacity: 0; } }
 @keyframes nyBadge { 0%, 100% { transform: perspective(320px) rotateY(-14deg) rotateX(4deg); } 50% { transform: perspective(320px) rotateY(14deg) rotateX(-4deg); } }
 @keyframes nyFlip { from { transform: rotateX(-80deg); opacity: .3; } to { transform: rotateX(0deg); opacity: 1; } }
-@keyframes nyRise { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 10% { opacity: .85; } 50% { transform: translate3d(var(--wobble, 0px), -55vh, 0); } 90% { opacity: .6; } 100% { opacity: 0; transform: translate3d(0, -110vh, 0); } }
+@keyframes nyRise { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 10% { opacity: .85; } 50% { transform: translate3d(var(--wobble, 0px), -calc(55 * var(--vh)), 0); } 90% { opacity: .6; } 100% { opacity: 0; transform: translate3d(0, -calc(110 * var(--vh)), 0); } }
 
 /* ── Reduced motion: a still, festive scene ─────────────── */
 @media (prefers-reduced-motion: reduce) {

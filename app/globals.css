@@ -139,6 +139,23 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
+/* Zoom-aware viewport units. On screens wider than 1440px the whole page is scaled with CSS
+   zoom (lib/page-scale.ts sets zoom and --page-zoom on <html>); zoom does not adjust viewport
+   units, so always size with these instead of raw vw/vh (a test enforces it). */
+:root {
+  --page-zoom: 1;
+  --vw: calc(1vw / var(--page-zoom));
+  --vh: calc(1vh / var(--page-zoom));
+  --dvh: calc(1dvh / var(--page-zoom));
+  --svh: calc(1svh / var(--page-zoom));
+  --lvh: calc(1lvh / var(--page-zoom));
+}
+/* Print at the page's natural size. */
+@media print {
+  html { zoom: 1 !important; }
+  :root { --page-zoom: 1 !important; }
+}
+
 body {
   background-color: var(--bg-base);
   color: var(--text-primary);
@@ -213,7 +230,7 @@ input, select, textarea { font-size: 16px; }
 
 .heading-hero {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-size: clamp(2.6rem, calc(6 * var(--vw)), 4.2rem);
   font-weight: 700;
   line-height: 1.12;
   color: #edf0f4;  /* always light — over dark hero */
@@ -222,7 +239,7 @@ input, select, textarea { font-size: 16px; }
 
 .heading-section {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-size: clamp(1.6rem, calc(4 * var(--vw)), 2.2rem);
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.2;
@@ -441,7 +458,7 @@ input, select, textarea { font-size: 16px; }
   position: relative;
   width: 100%;
   max-width: 520px;
-  max-height: 92vh;
+  max-height: calc(92 * var(--vh));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -451,7 +468,7 @@ input, select, textarea { font-size: 16px; }
   box-shadow: var(--shadow-modal);
 }
 @media (min-width: 640px) {
-  .modal-panel { border-radius: 1.25rem; max-height: 88vh; margin: 1rem; }
+  .modal-panel { border-radius: 1.25rem; max-height: calc(88 * var(--vh)); margin: 1rem; }
 }
 
 @keyframes slideUp {
@@ -501,7 +518,7 @@ input, select, textarea { font-size: 16px; }
   overflow: hidden;
 }
 @media (min-width: 768px) {
-  .hero-section { min-height: 88vh; }
+  .hero-section { min-height: calc(88 * var(--vh)); }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -774,7 +791,7 @@ input, select, textarea { font-size: 16px; }
     opacity: 1;
   }
   100% {
-    transform: translateY(calc(100vh + 160px)) rotate(360deg);
+    transform: translateY(calc(calc(100 * var(--vh)) + 160px)) rotate(360deg);
     opacity: 0;
   }
 }
@@ -899,15 +916,15 @@ input, select, textarea { font-size: 16px; }
   position: absolute;
   z-index: 1;
   top: 50%;
-  width: clamp(92px, 12vw, 185px);
-  height: clamp(92px, 12vw, 185px);
+  width: clamp(92px, calc(12 * var(--vw)), 185px);
+  height: clamp(92px, calc(12 * var(--vw)), 185px);
   color: #e8c77e;
   opacity: .26;
   pointer-events: none;
   animation: khmerFlowerDrift 7s ease-in-out infinite;
 }
-.khmer-banner-art-left { left: max(3%, calc((100vw - 1200px) / 2)); transform: translateY(-50%) rotate(-18deg); }
-.khmer-banner-art-right { right: max(3%, calc((100vw - 1200px) / 2)); transform: translateY(-50%) rotate(18deg); animation-delay: -3.5s; }
+.khmer-banner-art-left { left: max(3%, calc((calc(100 * var(--vw)) - 1200px) / 2)); transform: translateY(-50%) rotate(-18deg); }
+.khmer-banner-art-right { right: max(3%, calc((calc(100 * var(--vw)) - 1200px) / 2)); transform: translateY(-50%) rotate(18deg); animation-delay: -3.5s; }
 .khmer-banner-sparkle { position: absolute; top: 0; right: -15%; width: 22%; height: 22%; color: #f4d597; }
 @keyframes khmerFlowerDrift {
   0%, 100% { translate: 0 0; opacity: .22; }
@@ -928,7 +945,7 @@ input, select, textarea { font-size: 16px; }
   color: var(--primary);
 }
 .khmer-menu-overline { margin-bottom: .25rem; color: var(--primary); font-size: .68rem; font-weight: 800; letter-spacing: .14em; }
-.khmer-menu-intro h2 { color: var(--text-primary); font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.25rem, 3vw, 1.7rem); font-weight: 700; }
+.khmer-menu-intro h2 { color: var(--text-primary); font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.25rem, calc(3 * var(--vw)), 1.7rem); font-weight: 700; }
 .khmer-menu-categories { padding-top: .25rem; }
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .khmer-menu-product {
   border-color: rgb(var(--seasonal-secondary-rgb) / 35%);
@@ -1094,7 +1111,7 @@ input, select, textarea { font-size: 16px; }
 }
 .cart-drawer {
   height: 100%;
-  height: 100dvh;
+  height: calc(100 * var(--dvh));
   animation: cartSlideIn 0.24s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 @keyframes cartSlideIn {

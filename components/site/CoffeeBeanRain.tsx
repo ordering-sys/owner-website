@@ -45,8 +45,8 @@ export function CoffeeBeanRain() {
     <div
       className="fixed inset-0 overflow-hidden pointer-events-none z-[10] select-none"
       style={{
-        width: '100vw',
-        height: '100vh',
+        width: 'calc(100 * var(--vw))',
+        height: 'calc(100 * var(--vh))',
         pointerEvents: 'none',
       }}
       aria-hidden="true"

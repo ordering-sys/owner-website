@@ -14,7 +14,7 @@ export function NotFoundContent() {
 
   return (
     <main
-      className="flex min-h-dvh items-center justify-center px-5 py-12"
+      className="flex min-h-[calc(100*var(--dvh))] items-center justify-center px-5 py-12"
       style={{ background: 'var(--bg-base)', color: 'var(--text-primary)' }}
     >
       <div

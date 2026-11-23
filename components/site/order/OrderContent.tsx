@@ -45,7 +45,7 @@ export default function OrderContent() {
     ? menuItems
     : menuItems.filter(i => i.category === selectedCategory)
 
-  if (!canOrder) return <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center gap-5 px-6 py-12 text-center" style={{ color: 'var(--text-primary)' }}><QrCode size={48} style={{ color: 'var(--primary)' }} aria-hidden="true" /><h1 className="serif text-3xl font-bold">{lang === 'km' ? 'ស្កេន QR នៅតុ ដើម្បីកុម្ម៉ង់' : 'Scan your table QR to order'}</h1><p className="text-base leading-8" style={{ color: 'var(--text-secondary)' }}>{lang === 'km' ? 'QR កូដនៅតុរបស់អ្នកនឹងបើកម៉ឺនុយហាង និងភ្ជាប់ការកុម្ម៉ង់ទៅតុរបស់អ្នក។ សូមទាក់ទងបុគ្គលិក ប្រសិនបើអ្នកត្រូវការជំនួយ។' : 'The QR code on your table opens this shop’s menu and connects your order to your table. Please ask a staff member if you need help.'}</p></main>
+  if (!canOrder) return <main className="mx-auto flex min-h-[calc(60*var(--vh))] max-w-lg flex-col items-center justify-center gap-5 px-6 py-12 text-center" style={{ color: 'var(--text-primary)' }}><QrCode size={48} style={{ color: 'var(--primary)' }} aria-hidden="true" /><h1 className="serif text-3xl font-bold">{lang === 'km' ? 'ស្កេន QR នៅតុ ដើម្បីកុម្ម៉ង់' : 'Scan your table QR to order'}</h1><p className="text-base leading-8" style={{ color: 'var(--text-secondary)' }}>{lang === 'km' ? 'QR កូដនៅតុរបស់អ្នកនឹងបើកម៉ឺនុយហាង និងភ្ជាប់ការកុម្ម៉ង់ទៅតុរបស់អ្នក។ សូមទាក់ទងបុគ្គលិក ប្រសិនបើអ្នកត្រូវការជំនួយ។' : 'The QR code on your table opens this shop’s menu and connects your order to your table. Please ask a staff member if you need help.'}</p></main>
 
   /* ── Skeleton ── */
   if (loading) {
@@ -78,7 +78,7 @@ export default function OrderContent() {
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--fresh)' }} aria-hidden="true" />
             {t('tableLabel', lang)} {table ?? '—'}
           </div>
-          <h1 className="serif font-bold mb-2" style={{ fontSize: 'clamp(1.8rem,5vw,2.8rem)', color: '#edf0f4', lineHeight: 1.2 }}>
+          <h1 className="serif font-bold mb-2" style={{ fontSize: 'clamp(1.8rem,calc(5*var(--vw)),2.8rem)', color: '#edf0f4', lineHeight: 1.2 }}>
             {visit?.restaurant.name ?? t('menuTitle', lang)}
           </h1>
           <p style={{ color: 'rgba(237,240,244,0.58)', fontSize: '0.9rem' }}>

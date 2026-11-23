@@ -26,7 +26,7 @@ function SeasonalAtmosphere() {
 
 export default function OwnerSiteLayout({ children }: { children: ReactNode }) {
   return <Suspense fallback={<p role="status" className="p-8 text-center">កំពុងផ្ទុក… / Loading…</p>}>
-    <RestaurantProvider><div className="flex min-h-screen flex-col" style={{ background: 'var(--bg-base)' }}>
+    <RestaurantProvider><div className="flex min-h-[calc(100*var(--vh))] flex-col" style={{ background: 'var(--bg-base)' }}>
       <SeasonalAtmosphere />
       <SiteHeader />
       <div className="flex-1 pb-20 pt-16 md:pb-0"><TableCartProvider>

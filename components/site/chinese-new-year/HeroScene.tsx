@@ -19,13 +19,14 @@ import { ZodiacSeal } from '@/components/site/chinese-new-year/Zodiac'
  * while the hero is off screen.
  */
 
-type Hanging = { left: number; cord: number; size: number; swing: number; delay: number; kind?: 'fu' | 'zodiac'; wide?: boolean }
+/* wide: tablet and up only. phone: where it hangs on a phone, clear of the greeting on the left. */
+type Hanging = { left: number; cord: number; size: number; swing: number; delay: number; kind?: 'fu' | 'zodiac'; wide?: boolean; phone?: number }
 
 const hangings: Hanging[] = [
   { left: 44, cord: 22, size: 62, swing: 4.6, delay: -1.2, kind: 'zodiac', wide: true },
-  { left: 56, cord: 70, size: 74, swing: 5.4, delay: -3.1 },
-  { left: 68, cord: 18, size: 48, swing: 4.2, delay: -0.4, kind: 'fu' },
-  { left: 80, cord: 96, size: 86, swing: 5.8, delay: -2.2 },
+  { left: 56, cord: 70, size: 74, swing: 5.4, delay: -3.1, phone: 74 },
+  { left: 68, cord: 18, size: 48, swing: 4.2, delay: -0.4, kind: 'fu', wide: true },
+  { left: 80, cord: 96, size: 86, swing: 5.8, delay: -2.2, phone: 87 },
   { left: 92, cord: 40, size: 58, swing: 4.9, delay: -4, wide: true },
 ]
 
@@ -52,7 +53,7 @@ export function LunarHeroScene() {
     </div>
     <div className="cny-layer" style={vars({ '--depth': 14 })}>
       <span className="cny-hero-plum"><PlumBranch className="size-full" /></span>
-      {hangings.map(({ left, cord, size, swing, delay, kind, wide }) => <span key={left} className={`cny-hang${kind ? ` is-${kind}` : ''}${wide ? ' is-wide-only' : ''}`} style={vars({ left: `${left}%`, '--cord': cord, '--size': size, '--swing': `${swing}s`, animationDelay: `${delay}s` })}>
+      {hangings.map(({ left, cord, size, swing, delay, kind, wide, phone }) => <span key={left} className={`cny-hang${kind ? ` is-${kind}` : ''}${wide ? ' is-wide-only' : ''}`} style={vars({ '--left': `${left}%`, '--left-phone': `${phone ?? left}%`, '--cord': cord, '--size': size, '--swing': `${swing}s`, animationDelay: `${delay}s` })}>
         <span className="cny-hang-cord" />
         <span className="cny-hang-glow" />
         {kind === 'fu' ? <FuCharm className="cny-hang-art" /> : kind === 'zodiac' ? <ZodiacSeal className="cny-hang-art" /> : <Lantern className="cny-hang-art" />}

@@ -141,7 +141,8 @@
   overflow: hidden;
   color: var(--cny-ink);
   border-color: var(--cny-card-edge);
-  background: linear-gradient(90deg, rgb(200 40 47 / 10%), rgb(232 176 74 / 16%));
+  /* Solid paper under the tint, so lanterns swinging behind never show through the text. */
+  background: linear-gradient(90deg, rgb(200 40 47 / 10%), rgb(232 176 74 / 16%)), var(--cny-card);
   box-shadow: var(--cny-shadow);
 }
 .restaurant-appearance[data-seasonal-template="chinese_new_year"] .cny-ribbon::after {
@@ -167,13 +168,14 @@
 :root:not([data-theme="dark"]) .cny-glint { background: var(--cny-gold); }
 
 /* Plum branch reaching in from the top-left corner. */
-.cny-hero-plum { position: absolute; top: -6px; left: -10px; width: clamp(150px, 22vw, calc(330 * var(--scene-u))); aspect-ratio: 220 / 130; opacity: .95; }
+.cny-hero-plum { position: absolute; top: -6px; left: -10px; width: clamp(150px, calc(22 * var(--vw)), calc(330 * var(--scene-u))); aspect-ratio: 220 / 130; opacity: .95; }
 
 /* Hanging lanterns and the 福 charm: each swings from the top edge; a warm glow breathes behind. */
 .cny-hang {
   --k: 1;
   position: absolute;
   top: -4px;
+  left: var(--left);
   display: flex;
   width: calc(var(--size) * var(--k) * var(--scene-u));
   margin-left: calc(var(--size) * var(--k) * var(--scene-u) / -2);
@@ -190,7 +192,7 @@
 .cny-zodiac-name { white-space: nowrap; }
 
 /* Firecrackers on the right edge; sparks crackle at the tip. */
-.cny-hero-crackers { position: absolute; top: -6px; right: 2.5%; width: clamp(26px, 2.8vw, calc(42 * var(--scene-u))); aspect-ratio: 40 / 132; transform-origin: 50% 0; animation: cnySwing 6.4s ease-in-out -2s infinite alternate; }
+.cny-hero-crackers { position: absolute; top: -6px; right: 2.5%; width: clamp(26px, calc(2.8 * var(--vw)), calc(42 * var(--scene-u))); aspect-ratio: 40 / 132; transform-origin: 50% 0; animation: cnySwing 6.4s ease-in-out -2s infinite alternate; }
 .cny-sparks { position: absolute; left: 50%; bottom: -2px; }
 /* Firecrackers popping: red and gold paper bits burst out, then the string rests a while. */
 .cny-pop { position: absolute; left: 50%; bottom: 4px; }
@@ -201,13 +203,13 @@
 /* The lion peeks up from the bottom and dances to the drum. */
 .cny-hero-ground { position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(180deg, transparent, rgb(200 40 47 / 10%)); }
 [data-theme="dark"] .cny-hero-ground { background: linear-gradient(180deg, transparent, rgb(200 40 47 / 18%)); }
-.cny-lion-peek { position: absolute; bottom: 0; left: 36%; width: clamp(110px, 12vw, calc(180 * var(--scene-u))); aspect-ratio: 140 / 124; }
+.cny-lion-peek { position: absolute; bottom: 0; left: 36%; width: clamp(110px, calc(12 * var(--vw)), calc(180 * var(--scene-u))); aspect-ratio: 140 / 124; }
 .cny-lion-bob { display: block; width: 100%; height: 100%; transform-origin: 50% 90%; animation: cnyLionDance 2.8s ease-in-out infinite; }
 .cny-blink { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: cnyBlink 5.5s ease-in-out infinite; }
 .cny-glow-pulse { animation: cnyBreath 3.4s ease-in-out infinite; }
 
 @media (max-width: 767px) {
-  .cny-hang { --k: .62; }
+  .cny-hang { --k: .55; left: var(--left-phone); }
   .cny-hang.is-wide-only { display: none; }
   .cny-hero-plum { width: 140px; }
   .cny-lion-peek { left: auto; right: 4%; width: 84px; bottom: -2%; }
@@ -274,7 +276,7 @@
 /* Story photo: gold and red frame, lanterns at the top corners, a plum sprig at the bottom. */
 .restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-photo { box-shadow: 0 0 0 3px var(--cny-gold), 0 0 0 7px var(--cny-band), 0 0 0 8px var(--cny-gold), 0 26px 50px -22px rgb(142 18 24 / 45%); }
 .cny-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.cny-photo-lantern { position: absolute; top: -18px; width: clamp(30px, 3.4vw, 44px); aspect-ratio: 60 / 100; transform-origin: 50% 0; animation: cnySwing 4.8s ease-in-out infinite alternate; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 25%)); }
+.cny-photo-lantern { position: absolute; top: -18px; width: clamp(30px, calc(3.4 * var(--vw)), 44px); aspect-ratio: 60 / 100; transform-origin: 50% 0; animation: cnySwing 4.8s ease-in-out infinite alternate; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 25%)); }
 .cny-photo-lantern.is-left { left: 7%; }
 .cny-photo-lantern.is-right { right: 7%; animation-delay: -2.4s; }
 .cny-photo-plum { position: absolute; right: -18px; bottom: -22px; width: 42%; max-width: 220px; aspect-ratio: 220 / 130; transform: scaleY(-1); filter: drop-shadow(0 4px 6px rgb(0 0 0 / 18%)); }
@@ -309,19 +311,19 @@
 }
 .restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-footer .site-footer-accent { display: none; }
 /* The street is 1800 × 240: its height follows the width at every screen size. */
-.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-footer-scene { height: max(150px, 13.4vw); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-footer-scene { height: max(150px, calc(13.4 * var(--vw))); }
 .cny-street { position: relative; overflow: hidden; }
 .cny-street-art { display: block; width: 100%; height: 100%; }
 .cny-street-back { transform: translateY(calc((1 - var(--p, 1)) * 18px)); transition: transform .35s ease-out; }
 .cny-street-layer { position: absolute; inset: 0; pointer-events: none; }
 .cny-street-fireworks { position: absolute; inset: 0; }
-.cny-burst { position: absolute; width: max(44px, 4.6vw); aspect-ratio: 1; opacity: 0; transform: translate(-50%, -50%) scale(.15); }
+.cny-burst { position: absolute; width: max(44px, calc(4.6 * var(--vw))); aspect-ratio: 1; opacity: 0; transform: translate(-50%, -50%) scale(.15); }
 .cny-burst > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .cny-street[data-lit] .cny-burst { animation: cnyBurst 5.6s cubic-bezier(.15, .7, .3, 1) var(--delay, 0s) infinite; }
 :root:not([data-theme="dark"]) .cny-burst { filter: saturate(1.3) brightness(.85); }
 @media (max-width: 639px) { .cny-burst:nth-child(n+3) { display: none; } }
 .cny-lion-lane { position: absolute; inset: 0; container-type: inline-size; }
-.cny-lion-run { position: absolute; left: 0; bottom: 3%; width: max(120px, 12vw); aspect-ratio: 200 / 110; transform: translateX(-110%); }
+.cny-lion-run { position: absolute; left: 0; bottom: 3%; width: max(120px, calc(12 * var(--vw))); aspect-ratio: 200 / 110; transform: translateX(-110%); }
 .cny-street[data-lit] .cny-lion-run { animation: cnyParade 24s linear .5s infinite; }
 .restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-footer .footer-qr-strip { border-color: var(--cny-card-edge); background: linear-gradient(165deg, var(--cny-card), var(--cny-card-2)); box-shadow: var(--cny-shadow), inset 3px 0 var(--cny-band); }
 .restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-footer .footer-qr-mark { color: var(--cny-ink); background: rgb(200 40 47 / 10%); border-color: rgb(200 40 47 / 26%); }
@@ -372,7 +374,7 @@
 @keyframes cnyParade { 0% { transform: translateX(-110%); } 80%, 100% { transform: translateX(calc(100cqw + 10%)); } }
 @keyframes cnyShuffle { from { transform: skewX(14deg); } to { transform: skewX(-14deg); } }
 @keyframes cnyPrance { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-4%) rotate(1deg); } }
-@keyframes cnyFall { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); } 8% { opacity: .9; } 50% { transform: translate3d(var(--sway, 0px), 55vh, 0) rotate(calc(var(--spin) / 2)); } 90% { opacity: .7; } 100% { opacity: 0; transform: translate3d(0, 110vh, 0) rotate(var(--spin)); } }
+@keyframes cnyFall { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); } 8% { opacity: .9; } 50% { transform: translate3d(var(--sway, 0px), calc(55 * var(--vh)), 0) rotate(calc(var(--spin) / 2)); } 90% { opacity: .7; } 100% { opacity: 0; transform: translate3d(0, calc(110 * var(--vh)), 0) rotate(var(--spin)); } }
 
 /* ── Reduced motion: still lanterns ─────────────────────── */
 @media (prefers-reduced-motion: reduce) {

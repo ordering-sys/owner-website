@@ -91,15 +91,13 @@
   .season-page-figure, .season-banner-figure, :is(.season-page-figure, .season-banner-figure) > svg { animation: none !important; }
 }
 
-/* Screen scale for full-width scenes. --scene-u is 1px up to a 1440px-wide screen and grows with
-   the screen beyond it (capped at 1.6px), so hero props keep their place on 4K screens and
-   zoomed-out browsers instead of shrinking into the corners. Content-width art (page heads,
-   menu banner figures) stays in px because the content column does not grow. */
-.restaurant-appearance { --scene-u: clamp(1px, calc(100vw / 1440), 1.6px); }
+/* Scene unit for hero props: 1px. Wide screens are handled by the page scale (lib/page-scale.ts),
+   which zooms the whole page uniformly, so scenes and content always keep their proportions. */
+.restaurant-appearance { --scene-u: 1px; }
 
 /* Footer scene (decor.FooterScene): the height always follows the width (no cap), so the
    1800-wide artwork is shown whole at every screen size and zoom level, never sliced. */
-.season-footer-scene { display: block; width: 100%; height: max(110px, 9.45vw); }
+.season-footer-scene { display: block; width: 100%; height: max(110px, calc(9.45 * var(--vw))); }
 
 /* ── 3D ornaments (components/site/seasonal/Ornaments3D.tsx) ──
    Glass baubles, an extruded star, gift cubes and glints, shared by templates.
