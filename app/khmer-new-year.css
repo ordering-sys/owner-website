@@ -122,7 +122,7 @@
 [data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] .btn-outline:hover { background: rgb(244 196 106 / 12%); border-color: var(--kny-gold); }
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .nav-link.is-active { background: rgb(232 116 42 / 13%); box-shadow: inset 0 -2px 0 var(--kny-gold); }
 
-/* ── Cards: sandstone paper with a krama-check band ────── */
+/* ── Cards: sandstone paper with a string of little Buddhist-flag pennants ── */
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] :is(.season-step-card, .season-menu-card, .season-card) {
   border-color: var(--kny-card-edge);
   background:
@@ -137,11 +137,9 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: 3;
-  height: 6px;
-  background:
-    repeating-linear-gradient(90deg, var(--kny-krama) 0 6px, transparent 6px 12px) 0 0 / 100% 3px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 6px, var(--kny-krama) 6px 12px) 0 3px / 100% 3px no-repeat;
-  opacity: .8;
+  height: 10px;
+  background: linear-gradient(var(--kny-edge), var(--kny-edge)) 0 0 / 100% 1px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='9'%3E%3Cpath d='M0 0h12L6 9z' fill='%232a6fdb'/%3E%3Cpath d='M12 0h12l-6 9z' fill='%23f5c400'/%3E%3Cpath d='M24 0h12l-6 9z' fill='%23d22b2b'/%3E%3Cpath d='M36 0h12l-6 9z' fill='%23ffffff' stroke='%23d8cfc0' stroke-width='.6'/%3E%3Cpath d='M48 0h12l-6 9z' fill='%23f08a24'/%3E%3C/svg%3E") 6px 1px / 60px 9px repeat-x;
+  opacity: .9;
   pointer-events: none;
 }
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-step-row { position: relative; overflow: hidden; }
@@ -245,23 +243,20 @@
   animation: knyFlow 6s linear infinite;
 }
 .kny-sparkle { position: absolute; bottom: 6%; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px rgb(150 215 245 / 80%); opacity: 0; animation: knySparkle var(--t, 3s) ease-out infinite; }
-.kny-hero-stupa { position: absolute; left: 1.5%; bottom: 0; width: clamp(70px, calc(9 * var(--vw)), calc(130 * var(--scene-u))); aspect-ratio: 120 / 124; filter: drop-shadow(0 6px 10px rgb(110 82 56 / 22%)); }
+.kny-hero-stupa { position: absolute; left: 1%; bottom: 0; width: clamp(80px, calc(10 * var(--vw)), calc(150 * var(--scene-u))); aspect-ratio: 120 / 130; filter: drop-shadow(0 6px 10px rgb(110 82 56 / 22%)); }
+/* Two children greeting with a sampeah beside the stupa; they sway a little, happily. */
+.kny-hero-kids { position: absolute; left: calc(1% + clamp(80px, calc(10 * var(--vw)), calc(150 * var(--scene-u))) * .92); bottom: 0; width: clamp(64px, calc(7 * var(--vw)), calc(104 * var(--scene-u))); aspect-ratio: 64 / 50; transform-origin: 50% 100%; animation: knyKids 3.2s ease-in-out infinite alternate; }
 
-/* Chhoung throws: the lane carries the ball across (and back, facing the other way); the
-   inner layer lifts it in an arc twice per round trip, so it rises and falls on each throw. */
-:is(.kny-toss, .kny-fair-toss, .kny-banner-toss) { position: absolute; container-type: size; }
-.kny-toss { left: 38%; right: 6%; bottom: calc(var(--temple-w) / 6); height: 32%; }
-.kny-toss.is-b { bottom: calc(var(--temple-w) / 6 + 4%); height: 40%; }
-.kny-arc { position: absolute; left: 0; bottom: 0; width: clamp(52px, calc(5.6 * var(--vw)), calc(86 * var(--scene-u))); aspect-ratio: 90 / 50; animation: knyThrow 6.4s ease-in-out infinite; }
-.kny-spin { display: block; width: 100%; height: 100%; animation: knyHop 3.2s infinite; }
-.kny-toss.is-b .kny-arc { animation-delay: -3.2s; }
-.kny-toss.is-b .kny-spin { animation-delay: -3.2s; }
+/* Chhoung throws (footer): the lane carries the ball from the thrower to the catcher and back,
+   facing the way it flies (tails trail); the inner layer lifts it in an arc on each throw. */
+.kny-fair-toss { position: absolute; container-type: size; }
+.kny-arc { position: absolute; left: 0; bottom: 0; aspect-ratio: 90 / 50; animation: knyThrow 4.4s ease-in-out infinite; }
+.kny-spin { display: block; width: 100%; height: 100%; animation: knyHop 2.2s infinite; }
 
 @media (max-width: 767px) {
   .kny-hero { --temple-w: clamp(240px, calc(72 * var(--vw)), 320px); }
-  .kny-toss { left: 18%; right: 4%; }
-  .kny-toss.is-b { display: none; }
-  .kny-hero-stupa { width: 60px; }
+  .kny-hero-stupa { width: 64px; }
+  .kny-hero-kids { display: none; }
 }
 
 /* Paper star lanterns hanging from the top edge; they sway on their cords (composited). */
@@ -286,14 +281,11 @@
 .kny-header-bunting { position: absolute; left: 0; right: 0; bottom: -16px; width: 100%; height: 22px; pointer-events: none; }
 .kny-label-mark { width: 16px; height: 16px; flex-shrink: 0; }
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
-.kny-krama-rule {
+.kny-flag-rule {
   display: block;
-  width: 112px;
-  height: 8px;
-  background:
-    repeating-linear-gradient(90deg, var(--kny-krama) 0 4px, transparent 4px 8px) 0 0 / 100% 4px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 4px, var(--kny-krama) 4px 8px) 0 4px / 100% 4px no-repeat;
-  opacity: .85;
+  width: 120px;
+  height: 10px;
+  background: linear-gradient(var(--kny-edge), var(--kny-edge)) 0 0 / 100% 1px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='9'%3E%3Cpath d='M0 0h12L6 9z' fill='%232a6fdb'/%3E%3Cpath d='M12 0h12l-6 9z' fill='%23f5c400'/%3E%3Cpath d='M24 0h12l-6 9z' fill='%23d22b2b'/%3E%3Cpath d='M36 0h12l-6 9z' fill='%23ffffff' stroke='%23d8cfc0' stroke-width='.6'/%3E%3Cpath d='M48 0h12l-6 9z' fill='%23f08a24'/%3E%3C/svg%3E") 0 1px / 60px 9px repeat-x;
 }
 .kny-logo-rumduol { position: absolute; top: -11px; right: -9px; width: 20px; height: 20px; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); animation: knyBreath 4s ease-in-out infinite; }
 
@@ -358,8 +350,6 @@
 }
 .kny-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .kny-banner-sun { position: absolute; left: 50%; bottom: -60px; width: 220px; aspect-ratio: 1; margin-left: -110px; border-radius: 50%; background: radial-gradient(circle, rgb(255 231 166 / 55%) 0 30%, rgb(255 190 100 / 20%) 50%, transparent 70%); }
-.kny-banner-toss { left: 8%; right: 8%; bottom: 8px; height: 70%; z-index: 0; }
-.kny-banner-toss .kny-arc { width: 54px; }
 .kny-banner-art .season-banner-figure { z-index: 1; }
 
 /* ── Footer: the pagoda fair ────────────────────────────── */
@@ -369,18 +359,18 @@
 }
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-footer .site-footer-accent { display: none; }
 /* The fair is 1800 × 240: its height follows the width at every screen size. */
-.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-footer-scene { height: max(150px, calc(13.4 * var(--vw))); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-footer-scene { --fair-h: max(150px, calc(13.4 * var(--vw))); height: var(--fair-h); }
 .kny-fair { position: relative; overflow: hidden; }
 .kny-fair-art { display: block; width: 100%; height: 100%; }
 .kny-fair-back { transform: translateY(calc((1 - var(--p, 1)) * 18px)); transition: transform .35s ease-out; }
 .kny-fair-layer { position: absolute; inset: 0; pointer-events: none; }
-.kny-fair-toss { bottom: 10%; height: 55%; }
-.kny-fair-toss.is-a { left: 24%; right: 52%; }
-.kny-fair-toss.is-b { left: 54%; right: 22%; }
-.kny-fair-toss .kny-arc { width: max(40px, calc(3.4 * var(--vw))); animation-play-state: paused; }
+/* The ball's lane sits over the players in the drawing. The SVG is 1800 × 240, centred and
+   scaled by the scene height, so scene x maps to 50% + (x − 900) / 240 × height. The thrower's
+   hand is near x 776, the catcher's near 1024, both about 36 units above the ground line. */
+.kny-fair-toss { left: calc(50% + (776 - 900) / 240 * var(--fair-h)); width: calc(248 / 240 * var(--fair-h)); bottom: calc(10 / 240 * var(--fair-h)); height: calc(84 / 240 * var(--fair-h)); }
+.kny-fair-toss .kny-arc { width: calc(26 / 240 * var(--fair-h)); animation-play-state: paused; }
 .kny-fair-toss .kny-spin { animation-play-state: paused; }
 .kny-fair[data-lit] .kny-fair-toss :is(.kny-arc, .kny-spin), :root:not([data-reveal-ready]) .kny-fair-toss :is(.kny-arc, .kny-spin) { animation-play-state: running; }
-.kny-fair-toss.is-b :is(.kny-arc, .kny-spin) { animation-delay: -2.4s; }
 /* Bursts of blessing water over the courtyard (transform + opacity only). */
 .kny-splashes { position: absolute; inset: 0; }
 .kny-splash { position: absolute; width: max(46px, calc(4.4 * var(--vw))); aspect-ratio: 1; opacity: 0; transform: translate(-50%, -50%) scale(.2); }
@@ -424,6 +414,7 @@
   0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
   50% { transform: translateY(calc(-100cqh + 100%)); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
 }
+@keyframes knyKids { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg) translateY(-1px); } }
 @keyframes knyFlutter { from { transform: skewY(-6deg) scaleX(.92); } to { transform: skewY(6deg) scaleX(1); } }
 @keyframes knyDrip { 0% { opacity: 0; transform: translateY(-6px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(14px); } }
 @keyframes knyBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
@@ -434,9 +425,10 @@
 
 /* ── Reduced motion: a still sunrise ────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .kny-rays, .kny-shimmer::before, .kny-sparkle, .kny-star-charm, .kny-streamers, .kny-arc, .kny-spin, .kny-flag-flutter, .kny-drop, .kny-logo-rumduol, .kny-charm, .kny-step-badge { animation: none !important; }
+  .kny-rays, .kny-shimmer::before, .kny-sparkle, .kny-star-charm, .kny-streamers, .kny-hero-kids, .kny-arc, .kny-spin, .kny-flag-flutter, .kny-drop, .kny-logo-rumduol, .kny-charm, .kny-step-badge { animation: none !important; }
   .restaurant-appearance[data-seasonal-template="khmer_new_year"] .kny-ribbon::after { animation: none; opacity: 0; }
-  .kny-toss.is-b, .kny-fair-toss, .kny-banner-toss, .kny-splashes { display: none; }
-  .kny-toss.is-a .kny-arc { transform: translateX(calc(60cqw)); }
+  .kny-splashes { display: none; }
+  /* The ball rests in the thrower's hand. */
+  .kny-fair-toss .kny-arc { transform: translateY(-20%); }
   .kny-petal { animation: none; opacity: .55; transform: translateY(var(--still-y)) rotate(var(--spin)); }
 }

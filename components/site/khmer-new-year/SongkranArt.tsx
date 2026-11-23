@@ -78,27 +78,108 @@ export function ChhoungBall({ className = '' }: ArtProps) {
   </svg>
 }
 
-/** Sand stupa (ភ្នំខ្សាច់) built at the pagoda: tiered sand mound, coloured flags, incense. */
+/** Sand stupa (ភ្នំខ្សាច់) as built at the pagoda for the New Year: a smooth sand mountain with
+ *  decorative bands, the Buddhist flag and a little gold parasol on a pole at the top, strings of
+ *  small flags running from the top down to the ground, incense and candles on a banana-leaf mat. */
 export function SandStupa({ className = '' }: ArtProps) {
-  const flags: [number, number, number][] = [[60, 6, 0], [38, 34, 1], [82, 34, 2], [24, 64, 4], [96, 64, 3]]
-  return <svg viewBox="0 0 120 124" className={`kny-stupa ${className}`} focusable="false">
-    <ellipse cx="60" cy="116" rx="56" ry="7" fill={kn.ink} opacity=".12" />
-    <path d="M8 114C14 100 22 96 30 94H90C98 96 106 100 112 114Z" fill={kn.sand} stroke={kn.sandDeep} strokeWidth="1.2" />
-    <path d="M22 94C26 82 32 78 38 76H82C88 78 94 82 98 94Z" fill={kn.sand} stroke={kn.sandDeep} strokeWidth="1.2" />
-    <path d="M34 76C38 64 44 58 50 56H70C76 58 82 64 86 76Z" fill={kn.sand} stroke={kn.sandDeep} strokeWidth="1.2" />
-    <path d="M46 56C49 44 54 34 60 20C66 34 71 44 74 56Z" fill={kn.sand} stroke={kn.sandDeep} strokeWidth="1.2" />
-    <path d="M20 104H100M32 86H88M44 67H76" stroke={kn.sandDeep} strokeWidth="1" strokeDasharray="2 3" opacity=".8" />
-    {/* Garland of jasmine around the base and a krama tied at the waist. */}
-    <path d="M14 108Q60 118 106 108" fill="none" stroke={kn.jasmine} strokeWidth="3.4" strokeDasharray=".1 5" strokeLinecap="round" />
-    <path d="M36 80Q60 86 84 80" fill="none" stroke={kn.krama} strokeWidth="3" />
-    {/* Incense sticks and candles at the foot. */}
-    <path d="M54 114V100M58 114V98M62 114V100M66 114V99" stroke={kn.saffronDeep} strokeWidth="1.2" />
-    <circle cx="54" cy="99.5" r="1" fill={kn.saffron} /><circle cx="58" cy="97.5" r="1" fill={kn.saffron} /><circle cx="62" cy="99.5" r="1" fill={kn.saffron} /><circle cx="66" cy="98.5" r="1" fill={kn.saffron} />
-    {/* Little flags on sticks: Buddhist flag colours. */}
-    {flags.map(([x, y, colour], i) => <g key={x}>
-      <path d={`M${x} ${y + 18}V${y}`} stroke={kn.stone} strokeWidth="1.2" />
-      <path className="kny-flag-flutter" style={delay(-i * 0.4)} d={`M${x} ${y}L${x + 13} ${y + 3.5}L${x} ${y + 7}Z`} fill={flagColours[colour]} stroke={kn.stone} strokeWidth=".5" />
+  const id = safeId(useId())
+  const anchors: [number, number][] = [[10, 116], [26, 120], [44, 123], [76, 123], [94, 120], [110, 116]]
+  const streamers = anchors.map(([x, y], i) => {
+    const cx = (60 + x) / 2
+    const cy = (18 + y) / 2 - 6
+    const flagsOnString = Array.from({ length: 5 }, (_, k) => {
+      const t = (k + 1) / 6
+      const px = (1 - t) * (1 - t) * 60 + 2 * (1 - t) * t * cx + t * t * x
+      const py = (1 - t) * (1 - t) * 18 + 2 * (1 - t) * t * cy + t * t * y
+      return { d: `M${r1(px - 3)} ${r1(py)}L${r1(px + 3)} ${r1(py)}L${r1(px)} ${r1(py + 5)}Z`, colour: flagColours[(i + k) % 5] }
+    })
+    return { line: `M60 18Q${r1(cx)} ${r1(cy)} ${x} ${y}`, flagsOnString }
+  })
+  return <svg viewBox="0 0 120 130" className={`kny-stupa ${className}`} focusable="false">
+    <defs>
+      <linearGradient id={`${id}-sand`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#fbf0d8" /><stop offset=".55" stopColor={kn.sand} /><stop offset="1" stopColor={kn.sandDeep} />
+      </linearGradient>
+    </defs>
+    {/* Banana-leaf mat and the offerings at the foot. */}
+    <ellipse cx="60" cy="121" rx="54" ry="7" fill={kn.leaf} opacity=".85" />
+    <path d="M10 121H110" stroke="#7bbf63" strokeWidth=".8" opacity=".8" />
+    {/* The sand mountain with its bands. */}
+    <path d="M16 118C32 112 44 82 52 52C55 40 65 40 68 52C76 82 88 112 104 118Z" fill={`url(#${id}-sand)`} stroke={kn.sandDeep} strokeWidth="1" />
+    <path d="M30 104Q60 112 90 104" fill="none" stroke={kn.krama} strokeWidth="3" />
+    <path d="M38 86Q60 92 82 86" fill="none" stroke={kn.gold} strokeWidth="2.6" />
+    <path d="M45 70Q60 75 75 70" fill="none" stroke={kn.jasmine} strokeWidth="3" strokeDasharray=".1 4" strokeLinecap="round" />
+    <path d="M24 112Q60 120 96 112" fill="none" stroke={kn.jasmine} strokeWidth="3.2" strokeDasharray=".1 5" strokeLinecap="round" />
+    {/* Strings of little flags from the top of the pole to the ground. */}
+    {streamers.map(({ line, flagsOnString }, i) => <g key={i}>
+      <path d={line} fill="none" stroke={kn.stone} strokeWidth=".6" opacity=".7" />
+      {flagsOnString.map(({ d, colour }, k) => <path key={k} d={d} fill={colour} stroke={colour === '#ffffff' ? '#d8cfc0' : 'none'} strokeWidth=".4" />)}
     </g>)}
+    {/* Pole, gold parasol (chhatra) and the Buddhist flag. */}
+    <path d="M60 48V4" stroke={kn.stone} strokeWidth="1.6" />
+    <path d="M52 22Q60 16 68 22ZM54 18Q60 13 66 18Z" fill={kn.gold} stroke={kn.goldDeep} strokeWidth=".5" />
+    <g className="kny-flag-flutter">
+      {flagColours.map((colour, i) => <path key={i} d={`M${60 + i * 3} 4H${63 + i * 3}V13H${60 + i * 3}Z`} fill={colour} stroke={kn.stone} strokeWidth=".3" />)}
+    </g>
+    {/* Incense sticks and candles. */}
+    <path d="M52 120V108M56 120V106M64 120V106M68 120V108" stroke={kn.saffronDeep} strokeWidth="1.2" />
+    <circle cx="52" cy="107.5" r="1" fill={kn.saffron} /><circle cx="56" cy="105.5" r="1" fill={kn.saffron} /><circle cx="64" cy="105.5" r="1" fill={kn.saffron} /><circle cx="68" cy="107.5" r="1" fill={kn.saffron} />
+    <path d="M44 121V113H47V121ZM73 121V113H76V121Z" fill="#fff7dc" /><path d="M45.5 112Q44 110 45.5 108Q47 110 45.5 112ZM74.5 112Q73 110 74.5 108Q76 110 74.5 112Z" fill={kn.gold} />
+  </svg>
+}
+
+/* ── People: villagers in traditional dress ─────────────── */
+
+export type VillagerPose = 'throw' | 'catch' | 'stand' | 'sampeah'
+
+const SKIN = ['#c98a5c', '#b97a4c', '#d39a6a']
+
+/** A villager drawn into a larger picture, standing on (x, base), facing right (facing = -1: left).
+ *  Girls wear a sampot and a sash with flowers in the hair; boys a shirt, sampot chang kben and a
+ *  krama. Simple, friendly shapes; no transform is ever animated on these. */
+export function Villager({ x, base, scale = 1, facing = 1, kind, pose = 'stand', colours, skin = 0 }: {
+  x: number; base: number; scale?: number; facing?: 1 | -1; kind: 'girl' | 'boy'; pose?: VillagerPose
+  colours: [string, string]; skin?: number
+}) {
+  const [main, accent] = colours
+  const tone = SKIN[skin % SKIN.length]
+  const arm = (d: string) => <path d={d} fill="none" stroke={tone} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+  return <g transform={`translate(${x} ${base}) scale(${scale * facing} ${scale})`}>
+    {kind === 'girl'
+      ? <>
+        <path d="M-6.5 0L-5 -16H5L6.5 0Z" fill={main} />
+        <path d="M-6 -2.5H6" stroke={accent} strokeWidth="1.2" />
+        <path d="M-5.5 -16L-5 -27Q0 -29.5 5 -27L5.5 -16Z" fill={accent} />
+        <path d="M-5 -27L5 -17" stroke={kn.gold} strokeWidth="2" />
+      </>
+      : <>
+        <path d="M-4 -6V0H-1V-6ZM1 -6V0H4V-6Z" fill={tone} />
+        <path d="M-6 -6L-5 -16H5L6 -6Q3 -4 0 -7Q-3 -4 -6 -6Z" fill={main} />
+        <path d="M-5.5 -16L-5 -27Q0 -29.5 5 -27L5.5 -16Z" fill={accent} />
+        <path d="M-5 -27L4 -18M-3 -27L5 -20" stroke={kn.krama} strokeWidth="1.6" />
+      </>}
+    {/* Arms by pose. */}
+    {pose === 'throw' && <>{arm('M4.5 -25L9 -31L11 -38')}{arm('M-4.5 -25L-7 -17')}</>}
+    {pose === 'catch' && <>{arm('M4.5 -25L10 -30L12 -36')}{arm('M-4.5 -25L-1 -31L2 -37')}</>}
+    {pose === 'stand' && <>{arm('M4.5 -25L6.5 -17')}{arm('M-4.5 -25L-6.5 -17')}</>}
+    {pose === 'sampeah' && <>{arm('M4.5 -25L1 -22')}{arm('M-4.5 -25L-1 -22')}<path d="M0 -21.5L-1.4 -25.5Q0 -28.5 1.4 -25.5Z" fill={tone} /></>}
+    {/* Head, hair and a happy face. */}
+    <circle cx="0" cy="-33.5" r="6" fill={tone} />
+    {kind === 'girl'
+      ? <><path d="M-6.2 -33C-6.4 -40 -1 -41.5 0 -41.5C1 -41.5 6.4 -40 6.2 -33C5 -36.5 2 -37.6 0 -37.6C-2 -37.6 -5 -36.5 -6.2 -33Z" fill="#2a1a12" /><circle cx="-1" cy="-42" r="2.8" fill="#2a1a12" /><circle cx="2" cy="-41.5" r="1.3" fill={kn.goldLight} /></>
+      : <path d="M-6.2 -34C-6.4 -40.5 -1 -41.2 0 -41.2C1 -41.2 6.4 -40.5 6.2 -34C4.5 -36.5 1 -37 -1 -36.6C-3 -37 -5.5 -36 -6.2 -34Z" fill="#2a1a12" />}
+    <circle cx="-2" cy="-33.2" r=".75" fill="#2a1a12" /><circle cx="2.2" cy="-33.2" r=".75" fill="#2a1a12" />
+    <path d="M-1.4 -30.6Q0.2 -29.4 1.8 -30.6" fill="none" stroke="#7a3a2a" strokeWidth=".6" strokeLinecap="round" />
+    <circle cx="-3.4" cy="-31.4" r="1" fill="#f08aa6" opacity=".45" /><circle cx="3.6" cy="-31.4" r="1" fill="#f08aa6" opacity=".45" />
+  </g>
+}
+
+/** Two children greeting the New Year with a sampeah (hands joined), beside the sand stupa. */
+export function SampeahKids({ className = '' }: ArtProps) {
+  return <svg viewBox="0 0 64 50" className={`kny-kids ${className}`} focusable="false">
+    <ellipse cx="32" cy="48" rx="28" ry="2.6" fill={kn.ink} opacity=".12" />
+    <Villager x={20} base={48} kind="girl" pose="sampeah" colours={['#c8242c', '#f2b632']} />
+    <Villager x={44} base={48} kind="boy" pose="sampeah" colours={['#2a5bb8', '#f8f4ea']} skin={1} />
   </svg>
 }
 
@@ -241,14 +322,23 @@ export function JasmineGarland({ className = '' }: ArtProps) {
 
 /* ── Small decorations ───────────────────────────────────── */
 
-/** Section divider: a krama-check band breaking around a rumduol. */
-export function KramaDivider({ className = '' }: ArtProps) {
-  let checks = ''
-  for (let x = 0; x < 1200; x += 10) if (x < 560 || x > 640) checks += `M${x} 13h5v3h-5ZM${x + 5} 16h5v3h-5Z`
+/** Section divider: a gold cord hung with little Buddhist-flag pennants, around a rumduol. */
+export function FlagDivider({ className = '' }: ArtProps) {
+  const pennants = ['', '', '', '', '']
+  let cord = ''
+  for (const [from, to] of [[0, 560], [640, 1200]] as const) {
+    cord += `M${from} 8`
+    for (let x = from; x < to; x += 80) cord += `Q${x + 40} 16 ${Math.min(x + 80, to)} 8`
+    for (let x = from + 10, i = 0; x < to - 4; x += 20, i++) {
+      const t = ((x - from) % 80) / 80
+      const y = 8 + 8 * 4 * t * (1 - t) * 0.5
+      pennants[i % 5] += `M${r1(x - 6)} ${r1(y)}L${r1(x + 6)} ${r1(y)}L${r1(x)} ${r1(y + 11)}Z`
+    }
+  }
   return <svg viewBox="0 0 1200 32" preserveAspectRatio="xMidYMid slice" className={`kny-divider ${className}`} aria-hidden="true" focusable="false">
-    <path d="M0 12.5H560M640 12.5H1200M0 19.5H560M640 19.5H1200" stroke={kn.goldDeep} strokeWidth=".8" opacity=".7" />
-    <path d={checks} fill={kn.krama} opacity=".75" />
-    {rumduolAt(600, 16, 13, 'center')}
+    <path d={cord} fill="none" stroke={kn.goldDeep} strokeWidth="1" opacity=".8" />
+    {pennants.map((d, i) => <path key={i} d={d} fill={flagColours[i]} stroke={i === 3 ? '#d8cfc0' : 'none'} strokeWidth=".6" />)}
+    {rumduolAt(600, 14, 12, 'center')}
   </svg>
 }
 
@@ -277,9 +367,9 @@ export function RumduolLogoMark() {
   return <span className="kny-logo-rumduol" aria-hidden="true"><Rumduol className="size-full" /></span>
 }
 
-/** Krama-check rule under a heading (styled in CSS). */
-export function KramaRule() {
-  return <span className="kny-krama-rule" aria-hidden="true" />
+/** Little Buddhist-flag pennants under a heading (styled in CSS). */
+export function FlagRule() {
+  return <span className="kny-flag-rule" aria-hidden="true" />
 }
 
 /** Photo frame decoration: a jasmine garland swag along the top, rumduol at the corners. */

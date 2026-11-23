@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, type CSSProperties } from 'react'
-import { AngkorSunrise, ChhoungBall, SandStupa, StarCharm } from '@/components/site/khmer-new-year/SongkranArt'
+import { AngkorSunrise, SampeahKids, SandStupa, StarCharm } from '@/components/site/khmer-new-year/SongkranArt'
 import { useHeroSceneMotion } from '@/components/site/seasonal/useHeroSceneMotion'
 
 /*
@@ -9,8 +9,8 @@ import { useHeroSceneMotion } from '@/components/site/seasonal/useHeroSceneMotio
  * - paper star lanterns (ផ្កាយ) hanging from the top edge, swaying on their cords;
  * - the sun rising behind the central tower of Angkor Wat, its rays turning slowly, the temple
  *   mirrored in a shimmering pool;
- * - two chhoung balls (ឈូង) tossed back and forth in high arcs, as in the New Year game;
- * - a sand stupa (ភ្នំខ្សាច់) with little Buddhist flags in the corner;
+ * - a sand stupa (ភ្នំខ្សាច់) dressed with strings of little flags in the corner, and two
+ *   children beside it greeting the New Year with a sampeah;
  * - drops of blessing water sparkling over the pool.
  * Every moving part is an HTML layer animated with transform/opacity (composited), so the
  * scene stays smooth on phones; layers drift with the mouse on desktop. Everything pauses
@@ -49,8 +49,6 @@ export function SongkranHeroScene() {
       {sparkles.map(([left, d, t]) => <span key={left} className="kny-sparkle" style={vars({ left: `${left}%`, animationDelay: `${d}s`, '--t': `${t}s` })} />)}
     </div>
     <span className="kny-hero-stupa"><SandStupa className="size-full" /></span>
-    {/* Two players' throws: one outward, one coming back, crossing high over the pool. */}
-    <span className="kny-toss is-a"><span className="kny-arc"><span className="kny-spin"><ChhoungBall className="size-full" /></span></span></span>
-    <span className="kny-toss is-b"><span className="kny-arc"><span className="kny-spin"><ChhoungBall className="size-full" /></span></span></span>
+    <span className="kny-hero-kids"><SampeahKids className="size-full" /></span>
   </div>
 }

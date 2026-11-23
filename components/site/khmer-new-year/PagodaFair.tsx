@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { ChhoungBall, StarCharm, flagColours, kn } from '@/components/site/khmer-new-year/SongkranArt'
+import { ChhoungBall, StarCharm, Villager, flagColours, kn } from '@/components/site/khmer-new-year/SongkranArt'
 import { chedi, jitter, palm, prang, r1, rect, tieredRoof } from '@/components/site/seasonal/khmer-shapes'
 
 /*
@@ -8,8 +8,9 @@ import { chedi, jitter, palm, prang, r1, rect, tieredRoof } from '@/components/s
  * white walls and two chedis, sand stupas in the courtyard, a wooden stilt house with its
  * ladder and water jar, an ox cart, banana and coconut trees, a wooden fence, green grass, and
  * Buddhist-flag bunting with paper stars overhead.
- * HTML layers on top for what moves: star lanterns swaying, chhoung balls tossed across the
- * courtyard and bursts of blessing water. SeasonalScrollEffects marks the scene [data-lit]
+ * In the courtyard, the chhoung game: a line of girls facing a line of boys; the thrower's ball
+ * flies to the catcher and back (an HTML layer placed over the drawing with the same maths the
+ * SVG uses, so it lines up at every width). Star lanterns sway and blessing water bursts above. SeasonalScrollEffects marks the scene [data-lit]
  * while it is on screen and sets --p for gentle parallax. Built once as a handful of combined
  * paths, so it stays light on phones. Deterministic markup; decorative only.
  */
@@ -141,6 +142,10 @@ const village = (() => {
   return { hills, plinth, walls, doors, roof, spire, stupas, houses, wheels, cart, cartRails, bananas, trunks, fronds, fence, rails, flags, strings, stars, grassTufts }
 })()
 
+/* The chhoung players (scene x, colours, pose). */
+const girls: [number, [string, string], 'throw' | 'stand'][] = [[704, ['#c8242c', '#f2b632'], 'stand'], [734, ['#2a5bb8', '#f08aa6'], 'stand'], [764, ['#2f8a4c', '#f5c400'], 'throw']]
+const boys: [number, [string, string], 'catch' | 'stand'][] = [[1036, ['#6a3fa0', '#f8f4ea'], 'catch'], [1066, ['#b8242c', '#f8f4ea'], 'stand'], [1096, ['#2a5bb8', '#f8f4ea'], 'stand']]
+
 const hangingStars = [
   { left: 16, len: 14, hue: 0, delay: 0 },
   { left: 36, len: 26, hue: 2, delay: -1.6 },
@@ -206,6 +211,8 @@ export function PagodaFair({ className = '' }: { className?: string }) {
       <path d={village.grassTufts} fill="none" stroke="var(--kny-leaf)" strokeWidth="1.4" strokeLinecap="round" opacity=".7" />
       <path d={village.rails} fill="var(--kny-fence-dark)" />
       <path d={village.fence} fill="var(--kny-fence)" stroke="var(--kny-fence-dark)" strokeWidth=".8" />
+      {girls.map(([x, colours, pose], i) => <Villager key={x} x={x} base={GROUND + 36} scale={1.15} kind="girl" pose={pose} colours={colours} skin={i} />)}
+      {boys.map(([x, colours, pose], i) => <Villager key={x} x={x} base={GROUND + 36} scale={1.15} facing={-1} kind="boy" pose={pose} colours={colours} skin={i + 1} />)}
     </svg>
     <div className="kny-fair-layer">
       {hangingStars.map(({ left, len, hue, delay }) => <span key={left} className="kny-fair-star" style={{ left: `${left}%` }}><StarCharm length={`${len}px`} delaySeconds={delay} hue={hue} /></span>)}
@@ -216,8 +223,7 @@ export function PagodaFair({ className = '' }: { className?: string }) {
           </svg>
         </span>)}
       </span>
-      <span className="kny-fair-toss is-a"><span className="kny-arc"><span className="kny-spin"><ChhoungBall className="size-full" /></span></span></span>
-      <span className="kny-fair-toss is-b"><span className="kny-arc"><span className="kny-spin"><ChhoungBall className="size-full" /></span></span></span>
+      <span className="kny-fair-toss"><span className="kny-arc"><span className="kny-spin"><ChhoungBall className="size-full" /></span></span></span>
     </div>
   </div>
 }
