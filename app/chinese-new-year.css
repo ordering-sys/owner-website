@@ -1,0 +1,386 @@
+/* ═══════════════════════════════════════════════════════════
+   CHINESE NEW YEAR seasonal template — "Spring Lanterns"
+   (red silk lanterns · 福 · plum blossom · firecrackers · lion dance)
+   Markup: components/site/chinese-new-year/*. Only active under
+   .restaurant-appearance[data-seasonal-template="chinese_new_year"].
+   Shared motion and layout: app/seasonal.css.
+
+   Contrast (WCAG AA): light red ink #9e1b22 7.6:1, jade ink #1f6b52 6.1:1 and gold ink
+   #8a5a10 5.6:1 on cream; white on the red button 5.6–7.4:1; dark gold #f6d58a 12.4:1,
+   jade #7fd6b0 10.2:1 and pink #ffa3b8 9.4:1 on night cards. --cny-gold is decoration only.
+
+   Motion: every loop runs on HTML layers with transform/opacity (composited); animations
+   inside SVG artwork (lantern glow pulses, the lion's blink) are a desktop extra that the
+   lite profile stops.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Tokens ─────────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] {
+  --cny-gold: #e8b04a;
+  --cny-ink: #9e1b22;
+  --cny-jade-ink: #1f6b52;
+  --cny-gold-ink: #8a5a10;
+  --cny-band: #c8282f;
+  --cny-card: #fff8ec;
+  --cny-card-2: #fdf0dc;
+  --cny-card-edge: rgb(200 40 47 / 22%);
+  --cny-section-a: #fff8ec;
+  --cny-section-b: #fbeedb;
+  --cny-shadow: 0 1px 2px rgb(142 18 24 / 7%), 0 8px 20px rgb(142 18 24 / 9%), 0 18px 36px -20px rgb(232 176 74 / 35%);
+  --cny-shadow-hover: 0 2px 4px rgb(142 18 24 / 10%), 0 16px 32px rgb(142 18 24 / 14%), 0 28px 48px -22px rgb(232 176 74 / 45%);
+  --cny-house: #e9c9a6;
+  --cny-roof: #b7553f;
+  --cny-edge: #a3741c;
+  --cny-ground: #f1dcc0;
+  --seasonal-glare: rgb(255 255 255 / 40%);
+  --seasonal-shadow-hover: var(--cny-shadow-hover);
+  --orn-gold: var(--cny-gold);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="chinese_new_year"] {
+  --cny-gold: #f2c25a;
+  --cny-ink: #f6d58a;
+  --cny-jade-ink: #7fd6b0;
+  --cny-gold-ink: #f6d58a;
+  --cny-band: #d8343b;
+  --cny-card: #2a1214;
+  --cny-card-2: #1f0d0f;
+  --cny-card-edge: rgb(242 194 90 / 20%);
+  --cny-section-a: #150909;
+  --cny-section-b: #1e0c0e;
+  --cny-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px rgb(0 0 0 / 35%);
+  --cny-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(242 194 90 / 24%);
+  --cny-house: #3a1a1a;
+  --cny-roof: #5a2420;
+  --cny-edge: #e8b04a;
+  --cny-ground: #1c0b0c;
+  --seasonal-glare: rgb(255 255 255 / 10%);
+}
+
+/* ── Hero background, buttons, nav ──────────────────────── */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .hero-bg {
+  background-color: #fff6e8;
+  background-image:
+    radial-gradient(ellipse 40% 50% at 75% 18%, rgb(255 179 107 / 35%), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 40% 100%, rgb(200 40 47 / 14%), transparent 70%),
+    linear-gradient(180deg, #fff1de 0%, #fff8ec 60%, #fbe9d3 100%);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="chinese_new_year"] .hero-bg {
+  background-color: #12070a;
+  background-image:
+    radial-gradient(ellipse 40% 50% at 75% 18%, rgb(255 120 70 / 18%), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 40% 100%, rgb(200 40 47 / 26%), transparent 70%),
+    linear-gradient(180deg, #2a0e10 0%, #1a0a0c 60%, #12070a 100%);
+}
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .hero-bg::before { background-image: radial-gradient(circle at 1px 1px, rgb(232 176 74 / 55%) 1px, transparent 0); }
+
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .btn-primary:not(:disabled) {
+  background: linear-gradient(165deg, #c62a2f 0%, #a51f26 55%, #86161c 100%);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(134 22 28 / 60%), inset 0 0 0 1px rgb(248 220 143 / 50%), inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .btn-primary:not(:disabled):hover { box-shadow: 0 10px 26px -8px rgb(134 22 28 / 70%), inset 0 0 0 1px rgb(248 220 143 / 80%), inset 0 1px 0 rgb(255 255 255 / 28%); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .btn-outline { background: rgb(255 255 255 / 72%); color: #9e1b22; border-color: rgb(158 27 34 / 50%); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .btn-outline:hover { background: #fdeee0; border-color: #9e1b22; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="chinese_new_year"] .btn-outline { background: rgb(42 18 20 / 60%); color: #f6efe6; border-color: rgb(246 213 138 / 55%); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="chinese_new_year"] .btn-outline:hover { background: rgb(246 213 138 / 12%); border-color: var(--cny-gold); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .nav-link.is-active { background: rgb(200 40 47 / 12%); box-shadow: inset 0 -2px 0 var(--cny-gold); }
+
+/* ── Cards: festive paper with a red band and a gold stitch ── */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] :is(.season-step-card, .season-menu-card, .season-card) {
+  border-color: var(--cny-card-edge);
+  background:
+    repeating-linear-gradient(45deg, rgb(232 176 74 / 5%) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, rgb(232 176 74 / 5%) 0 1px, transparent 1px 14px),
+    linear-gradient(165deg, var(--cny-card), var(--cny-card-2));
+  box-shadow: var(--cny-shadow);
+  isolation: isolate;
+}
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-step-card { z-index: 2; }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] :is(.season-step-card, .season-menu-card, .season-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 7px;
+  background:
+    linear-gradient(90deg, var(--cny-gold) 55%, transparent 0) 0 5px / 9px 1.6px repeat-x,
+    linear-gradient(var(--cny-band), var(--cny-band)) 0 0 / 100% 3.5px no-repeat;
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-step-row { position: relative; overflow: hidden; }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-step-row > span:first-child { color: var(--cny-ink); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-chip { color: var(--cny-ink); background: rgb(200 40 47 / 10%); box-shadow: inset 0 0 0 1px rgb(200 40 47 / 24%); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] :is(article.season-card:nth-child(3n + 2) .season-chip, div:nth-child(3n + 2) > .season-chip) { color: var(--cny-jade-ink); background: rgb(47 138 106 / 12%); box-shadow: inset 0 0 0 1px rgb(47 138 106 / 26%); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] :is(article.season-card:nth-child(3n) .season-chip, div:nth-child(3n) > .season-chip) { color: var(--cny-gold-ink); background: rgb(232 176 74 / 16%); box-shadow: inset 0 0 0 1px rgb(232 176 74 / 34%); }
+
+/* About quote: red lacquer panel with a gold lattice and a lantern glow. */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-quote {
+  border-color: rgb(248 220 143 / 35%) !important;
+  background:
+    radial-gradient(circle at 82% 20%, rgb(255 179 107 / 45%), transparent 90px),
+    repeating-linear-gradient(45deg, rgb(248 220 143 / 8%) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(-45deg, rgb(248 220 143 / 8%) 0 1px, transparent 1px 18px),
+    linear-gradient(170deg, #a51f26, #7a1018 60%, #520a0f) !important;
+  box-shadow: var(--cny-shadow), inset 0 0 0 6px rgb(248 220 143 / 10%);
+}
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-quote > [aria-hidden="true"] { display: none; }
+
+/* Menu categories: paper pills; the selected one is red with a gold edge. */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-category { color: var(--text-secondary); background: var(--cny-card); border: 1px solid var(--cny-card-edge); box-shadow: 0 1px 2px rgb(142 18 24 / 8%); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-category:hover { color: var(--text-primary); border-color: var(--cny-gold); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-category.is-active {
+  color: #fff;
+  background: linear-gradient(165deg, #c62a2f, #a51f26 55%, #86161c);
+  border-color: transparent;
+  box-shadow: 0 6px 16px -6px rgb(134 22 28 / 60%), inset 0 0 0 1px rgb(248 220 143 / 60%);
+}
+
+/* ── Greeting ribbon ────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .cny-ribbon {
+  position: relative;
+  overflow: hidden;
+  color: var(--cny-ink);
+  border-color: var(--cny-card-edge);
+  background: linear-gradient(90deg, rgb(200 40 47 / 10%), rgb(232 176 74 / 16%));
+  box-shadow: var(--cny-shadow);
+}
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .cny-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 45%) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: cnySheen 6s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+
+/* ── Hero: spring lanterns ──────────────────────────────── */
+.cny-hero { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.cny-hero[data-paused] * { animation-play-state: paused !important; }
+.cny-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -.4px), 0);
+  transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+}
+.cny-glint { position: absolute; width: 6px; height: 6px; background: #ffe7a3; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: .2; animation: cnyTwinkle var(--twinkle, 4s) ease-in-out var(--twinkle-delay, 0s) infinite; }
+:root:not([data-theme="dark"]) .cny-glint { background: var(--cny-gold); }
+
+/* Plum branch reaching in from the top-left corner. */
+.cny-hero-plum { position: absolute; top: -6px; left: -10px; width: clamp(150px, 22vw, calc(330 * var(--scene-u))); aspect-ratio: 220 / 130; opacity: .95; }
+
+/* Hanging lanterns and the 福 charm: each swings from the top edge; a warm glow breathes behind. */
+.cny-hang {
+  --k: 1;
+  position: absolute;
+  top: -4px;
+  display: flex;
+  width: calc(var(--size) * var(--k) * var(--scene-u));
+  margin-left: calc(var(--size) * var(--k) * var(--scene-u) / -2);
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: cnySwing var(--swing, 5s) ease-in-out infinite alternate;
+}
+.cny-hang-cord { width: 1.5px; height: calc(var(--cord) * var(--k) * var(--scene-u)); background: var(--cny-edge); }
+.cny-hang-art { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 10px rgb(142 18 24 / 30%)); }
+.cny-hang-glow { position: absolute; top: calc((var(--cord) + var(--size) * .7) * var(--k) * var(--scene-u)); left: 50%; width: calc(var(--size) * var(--k) * 1.9 * var(--scene-u)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 170 90 / 55%), transparent 65%); transform: translate(-50%, -50%); animation: cnyBreath 3.6s ease-in-out infinite; }
+.cny-hang.is-fu .cny-hang-glow, .cny-hang.is-zodiac .cny-hang-glow { opacity: .5; }
+/* The zodiac year after the greeting. */
+.cny-zodiac-name { white-space: nowrap; }
+
+/* Firecrackers on the right edge; sparks crackle at the tip. */
+.cny-hero-crackers { position: absolute; top: -6px; right: 2.5%; width: clamp(26px, 2.8vw, calc(42 * var(--scene-u))); aspect-ratio: 40 / 132; transform-origin: 50% 0; animation: cnySwing 6.4s ease-in-out -2s infinite alternate; }
+.cny-sparks { position: absolute; left: 50%; bottom: -2px; }
+/* Firecrackers popping: red and gold paper bits burst out, then the string rests a while. */
+.cny-pop { position: absolute; left: 50%; bottom: 4px; }
+.cny-bit { position: absolute; width: 6px; height: 4px; margin: -2px -3px; border-radius: 1px; background: #d8343b; opacity: 0; animation: cnyPop 7s cubic-bezier(.2, .7, .3, 1) 1.2s infinite; }
+.cny-bit.is-gold { background: #f2c25a; }
+.cny-spark { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #ffe7a3; box-shadow: 0 0 6px 2px rgb(255 190 90 / 80%); opacity: 0; animation: cnySpark .9s ease-out infinite; }
+
+/* The lion peeks up from the bottom and dances to the drum. */
+.cny-hero-ground { position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(180deg, transparent, rgb(200 40 47 / 10%)); }
+[data-theme="dark"] .cny-hero-ground { background: linear-gradient(180deg, transparent, rgb(200 40 47 / 18%)); }
+.cny-lion-peek { position: absolute; bottom: 0; left: 36%; width: clamp(110px, 12vw, calc(180 * var(--scene-u))); aspect-ratio: 140 / 124; }
+.cny-lion-bob { display: block; width: 100%; height: 100%; transform-origin: 50% 90%; animation: cnyLionDance 2.8s ease-in-out infinite; }
+.cny-blink { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: cnyBlink 5.5s ease-in-out infinite; }
+.cny-glow-pulse { animation: cnyBreath 3.4s ease-in-out infinite; }
+
+@media (max-width: 767px) {
+  .cny-hang { --k: .62; }
+  .cny-hang.is-wide-only { display: none; }
+  .cny-hero-plum { width: 140px; }
+  .cny-lion-peek { left: auto; right: 4%; width: 84px; bottom: -2%; }
+  .cny-hero-crackers { right: 3%; }
+}
+
+/* ── Small decorations ──────────────────────────────────── */
+.cny-section-divider { position: absolute; top: 4px; left: 0; right: 0; z-index: 2; width: 100%; height: 30px; pointer-events: none; }
+.cny-header-lanterns { position: absolute; left: 0; right: 0; bottom: -15px; width: 100%; height: 24px; pointer-events: none; }
+.cny-string-lantern { animation: cnyBreath 3.6s ease-in-out infinite; }
+.cny-label-mark { width: 16px; height: 16px; flex-shrink: 0; }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
+.cny-cloud-rule {
+  display: block;
+  width: 112px;
+  height: 10px;
+  background:
+    radial-gradient(circle at 7px 10px, transparent 3.5px, var(--cny-gold) 4px 5.5px, transparent 6px) 0 0 / 14px 10px repeat-x,
+    linear-gradient(var(--cny-band), var(--cny-band)) 0 100% / 100% 1.5px no-repeat;
+}
+.cny-logo-blossom { position: absolute; top: -11px; right: -9px; width: 20px; height: 20px; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); animation: cnySpin 14s linear infinite; }
+
+/* Small lantern hanging on menu cards. */
+.cny-menu-tag { position: absolute; top: 0; right: 28px; z-index: 4; pointer-events: none; }
+.cny-charm { position: absolute; left: 0; top: 0; display: flex; width: 22px; margin-left: -11px; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: cnySwing 4.4s ease-in-out infinite alternate; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 25%)); }
+.cny-charm-thread { width: 1.5px; height: var(--len); background: var(--cny-gold); }
+.cny-charm-body { width: 22px; height: auto; overflow: visible; }
+
+/* Steps: badge + watermark. */
+.cny-step-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--cny-card-edge);
+  border-radius: 16px;
+  color: var(--cny-ink);
+  background: rgb(255 255 255 / 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), var(--cny-shadow);
+  animation: cnyBob 6s ease-in-out infinite alternate;
+}
+[data-theme="dark"] .cny-step-badge { background: rgb(255 255 255 / 6%); }
+.cny-step-badge-art { display: grid; place-items: center; }
+.cny-step-watermark { position: absolute; right: -14px; bottom: -18px; z-index: 0; width: 120px; height: 120px; color: var(--cny-ink); opacity: .08; transform: rotate(-8deg); pointer-events: none; }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-step-card:nth-child(2) :is(.cny-step-badge, .cny-step-watermark) { color: var(--cny-gold-ink); animation-delay: -2s; }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-step-card:nth-child(3) :is(.cny-step-badge, .cny-step-watermark) { color: var(--cny-jade-ink); animation-delay: -4s; }
+
+/* Sections. */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-steps {
+  background:
+    radial-gradient(ellipse 40% 60% at 0% 100%, rgb(200 40 47 / 9%), transparent 70%),
+    radial-gradient(ellipse 35% 50% at 100% 0%, rgb(232 176 74 / 12%), transparent 70%),
+    linear-gradient(180deg, var(--cny-section-a), var(--cny-section-b));
+}
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-story {
+  background:
+    radial-gradient(ellipse 35% 55% at 25% 50%, rgb(255 170 90 / 12%), transparent 70%),
+    linear-gradient(180deg, var(--cny-section-b), var(--cny-section-a));
+}
+
+/* Story photo: gold and red frame, lanterns at the top corners, a plum sprig at the bottom. */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-photo { box-shadow: 0 0 0 3px var(--cny-gold), 0 0 0 7px var(--cny-band), 0 0 0 8px var(--cny-gold), 0 26px 50px -22px rgb(142 18 24 / 45%); }
+.cny-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.cny-photo-lantern { position: absolute; top: -18px; width: clamp(30px, 3.4vw, 44px); aspect-ratio: 60 / 100; transform-origin: 50% 0; animation: cnySwing 4.8s ease-in-out infinite alternate; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 25%)); }
+.cny-photo-lantern.is-left { left: 7%; }
+.cny-photo-lantern.is-right { right: 7%; animation-delay: -2.4s; }
+.cny-photo-plum { position: absolute; right: -18px; bottom: -22px; width: 42%; max-width: 220px; aspect-ratio: 220 / 130; transform: scaleY(-1); filter: drop-shadow(0 4px 6px rgb(0 0 0 / 18%)); }
+
+/* ── Inner pages ────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-page-figure { filter: drop-shadow(0 6px 10px rgb(142 18 24 / 16%)); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-page-figure { filter: none; }
+.cny-scene { display: block; overflow: visible; }
+
+/* Menu banner: red lacquer with gold clouds (its heading stays light in both themes). */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-banner {
+  background:
+    radial-gradient(ellipse at 50% 115%, rgb(255 170 90 / 28%), transparent 60%),
+    linear-gradient(170deg, #a51f26 0%, #7a1018 55%, #4e090e 100%);
+}
+.cny-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.cny-banner-clouds {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 14px 14px, transparent 6px, rgb(248 220 143 / 18%) 6.5px 8px, transparent 8.5px) 0 0 / 56px 40px,
+    radial-gradient(circle at 42px 34px, transparent 6px, rgb(248 220 143 / 14%) 6.5px 8px, transparent 8.5px) 0 0 / 56px 40px;
+}
+.cny-banner-lane { position: absolute; left: 0; right: 0; bottom: 4px; height: 64px; container-type: inline-size; z-index: 0; }
+.cny-banner-lion { position: absolute; left: 0; bottom: 0; width: 116px; aspect-ratio: 200 / 110; transform: translateX(-110%); animation: cnyParade 20s linear 1s infinite; }
+.cny-banner-art .season-banner-figure { z-index: 1; }
+
+/* ── Footer: the lantern street ─────────────────────────── */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-footer {
+  border-top: 0;
+  background: linear-gradient(180deg, var(--cny-section-a) 0%, var(--cny-section-b) 45%, var(--cny-section-a) 100%);
+}
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-footer .site-footer-accent { display: none; }
+/* The street is 1800 × 240: its height follows the width at every screen size. */
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-footer-scene { height: max(150px, 13.4vw); }
+.cny-street { position: relative; overflow: hidden; }
+.cny-street-art { display: block; width: 100%; height: 100%; }
+.cny-street-back { transform: translateY(calc((1 - var(--p, 1)) * 18px)); transition: transform .35s ease-out; }
+.cny-street-layer { position: absolute; inset: 0; pointer-events: none; }
+.cny-street-fireworks { position: absolute; inset: 0; }
+.cny-burst { position: absolute; width: max(44px, 4.6vw); aspect-ratio: 1; opacity: 0; transform: translate(-50%, -50%) scale(.15); }
+.cny-burst > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cny-street[data-lit] .cny-burst { animation: cnyBurst 5.6s cubic-bezier(.15, .7, .3, 1) var(--delay, 0s) infinite; }
+:root:not([data-theme="dark"]) .cny-burst { filter: saturate(1.3) brightness(.85); }
+@media (max-width: 639px) { .cny-burst:nth-child(n+3) { display: none; } }
+.cny-lion-lane { position: absolute; inset: 0; container-type: inline-size; }
+.cny-lion-run { position: absolute; left: 0; bottom: 3%; width: max(120px, 12vw); aspect-ratio: 200 / 110; transform: translateX(-110%); }
+.cny-street[data-lit] .cny-lion-run { animation: cnyParade 24s linear .5s infinite; }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-footer .footer-qr-strip { border-color: var(--cny-card-edge); background: linear-gradient(165deg, var(--cny-card), var(--cny-card-2)); box-shadow: var(--cny-shadow), inset 3px 0 var(--cny-band); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-footer .footer-qr-mark { color: var(--cny-ink); background: rgb(200 40 47 / 10%); border-color: rgb(200 40 47 / 26%); }
+.cny-footer-wish { display: inline-flex; align-items: center; gap: .45rem; color: var(--cny-ink); font-weight: 600; }
+
+/* One lion dancer: legs layer behind shuffles, body layer on top prances (both composited). */
+.cny-lion-dancer { position: relative; display: block; }
+.cny-lion-dancer > :is(.cny-lion-legs, .cny-lion-body) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cny-lion-legs { transform-origin: 50% 58%; animation: cnyShuffle .5s ease-in-out infinite alternate; }
+.cny-lion-legs > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cny-lion-body { overflow: visible; animation: cnyPrance .5s ease-in-out infinite alternate; }
+
+/* ── Atmosphere: plum petals drifting down ──────────────── */
+.cny-petals { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.cny-petal {
+  position: absolute;
+  top: -24px;
+  width: var(--size);
+  height: calc(var(--size) * .8);
+  border-radius: 70% 0 70% 0;
+  background: linear-gradient(135deg, #ffd0dc, #f08aa6);
+  opacity: 0;
+  animation: cnyFall var(--fall) linear var(--delay) infinite;
+}
+.cny-petal.is-gold { width: calc(var(--size) * .6); height: calc(var(--size) * .6); border-radius: 1px; background: linear-gradient(135deg, #fff0b8, #e8b04a); }
+@media (max-width: 639px) { .cny-petal:nth-child(n+9) { display: none; } }
+
+/* ── Keyframes ──────────────────────────────────────────── */
+@keyframes cnySheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes cnyTwinkle { 0%, 100% { opacity: .15; transform: scale(.7) rotate(0deg); } 50% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
+@keyframes cnySwing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes cnyBreath { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes cnySpark { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.2); } }
+/* Lion dance to the drum: rise, look left, look right, a proud nod. */
+@keyframes cnyLionDance {
+  0%, 100% { transform: translateY(16%) rotate(-3deg); }
+  20% { transform: translateY(4%) rotate(4deg); }
+  40% { transform: translateY(12%) rotate(-2deg); }
+  55% { transform: translateY(0) rotate(5deg) scale(1.04); }
+  75% { transform: translateY(10%) rotate(-5deg); }
+}
+@keyframes cnyPop { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.6); } 2% { opacity: 1; } 22% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--spin)) scale(1); } 32%, 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 24px)) rotate(var(--spin)) scale(1); } }
+@keyframes cnyBlink { 0%, 90%, 100% { transform: scaleY(0); } 94% { transform: scaleY(1); } }
+@keyframes cnyBob { from { transform: translateY(-2px) rotate(-1deg); } to { transform: translateY(2px) rotate(1deg); } }
+@keyframes cnySpin { to { transform: rotate(360deg); } }
+@keyframes cnyBurst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.15); } 5% { opacity: 1; } 38% { opacity: .95; transform: translate(-50%, -50%) scale(1); } 62%, 100% { opacity: 0; transform: translate(-50%, -42%) scale(1.1); } }
+/* The lion prances along the street, then the street rests before it comes round again. */
+@keyframes cnyParade { 0% { transform: translateX(-110%); } 80%, 100% { transform: translateX(calc(100cqw + 10%)); } }
+@keyframes cnyShuffle { from { transform: skewX(14deg); } to { transform: skewX(-14deg); } }
+@keyframes cnyPrance { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-4%) rotate(1deg); } }
+@keyframes cnyFall { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); } 8% { opacity: .9; } 50% { transform: translate3d(var(--sway, 0px), 55vh, 0) rotate(calc(var(--spin) / 2)); } 90% { opacity: .7; } 100% { opacity: 0; transform: translate3d(0, 110vh, 0) rotate(var(--spin)); } }
+
+/* ── Reduced motion: still lanterns ─────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cny-glint, .cny-hang, .cny-hang-glow, .cny-hero-crackers, .cny-spark, .cny-lion-bob, .cny-blink, .cny-glow-pulse, .cny-string-lantern,
+  .cny-logo-blossom, .cny-charm, .cny-step-badge, .cny-photo-lantern, .cny-lion-legs, .cny-lion-body { animation: none !important; }
+  .restaurant-appearance[data-seasonal-template="chinese_new_year"] .cny-ribbon::after { animation: none; opacity: 0; }
+  .cny-glint { opacity: .6; }
+  .cny-lion-bob { transform: translateY(6%); }
+  .cny-lion-lane, .cny-banner-lane, .cny-street-fireworks, .cny-sparks, .cny-pop { display: none; }
+  .cny-petal { animation: none; opacity: .5; transform: translateY(var(--still-y)) rotate(var(--spin)); }
+}

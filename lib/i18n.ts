@@ -178,6 +178,9 @@ const strings = {
   nyFooterWish:       { en: 'Wishing you a bright New Year',   km: 'សូមជូនពរឆ្នាំថ្មីដ៏ភ្លឺស្វាង' },
   wfGreeting:         { en: 'Happy Water Festival',            km: 'រីករាយបុណ្យអុំទូក បណ្ដែតប្រទីប និងសំពះព្រះខែ' },
   wfFooterWish:       { en: 'Wishing you a joyful Water Festival', km: 'សូមជូនពរបុណ្យអុំទូកប្រកបដោយសេចក្ដីសុខ' },
+  cnyGreeting:        { en: 'Happy Chinese New Year',          km: 'រីករាយបុណ្យចូលឆ្នាំចិន' },
+  cnyYearOf:          { en: 'Year of the',                     km: 'ឆ្នាំ' },
+  cnyFooterWish:      { en: 'Wishing you luck and prosperity in the new year', km: 'សូមជូនពរឆ្នាំថ្មីប្រកបដោយសំណាងល្អ និងវិបុលភាព' },
 } satisfies Record<string, { en: string; km: string }>
 
 export type StringKey = keyof typeof strings

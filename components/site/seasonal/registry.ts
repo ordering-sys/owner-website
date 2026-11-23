@@ -4,6 +4,7 @@ import type { SeasonalTemplateKey } from '@/lib/seasonal-template'
 import { christmasLazyDecor } from '@/components/site/christmas/lazy'
 import { newYearLazyDecor } from '@/components/site/new-year/lazy'
 import { waterFestivalLazyDecor } from '@/components/site/water-festival/lazy'
+import { chineseNewYearLazyDecor } from '@/components/site/chinese-new-year/lazy'
 
 /*
  * One entry per fully designed seasonal template. Pages ask for the active template's
@@ -58,6 +59,7 @@ const registry: Partial<Record<SeasonalTemplateKey, SeasonalDecor>> = {
   christmas: christmasLazyDecor,
   new_year: newYearLazyDecor,
   water_festival: waterFestivalLazyDecor,
+  chinese_new_year: chineseNewYearLazyDecor,
 }
 
 export function seasonalDecorFor(template: SeasonalTemplateKey | null | undefined): SeasonalDecor | null {
