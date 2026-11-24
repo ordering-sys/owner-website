@@ -1,5 +1,6 @@
 'use client'
 
+import { flushSync } from 'react-dom'
 import {
   createContext,
   useCallback,
@@ -10,6 +11,7 @@ import {
 } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { resolveInitialTheme, THEME_STORAGE_KEY, type Theme } from '@/lib/theme-boot'
+import { switchThemeSmoothly } from '@/lib/theme-transition'
 
 /* ─── Types ─── */
 export type { Theme }
@@ -17,7 +19,8 @@ export type { Theme }
 interface ThemeContextValue {
   theme: Theme
   lang: Lang
-  toggleTheme: () => void
+  /** Switches light/dark; origin is the button pressed (the new theme spreads from it). */
+  toggleTheme: (origin?: Element | null) => void
   setLang: (l: Lang) => void
 }
 
@@ -76,8 +79,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem('cafe-lang', lang) } catch { /* Storage is optional. */ }
   }, [lang, mounted])
 
-  const toggleTheme = useCallback(() => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'))
+  const toggleTheme = useCallback((origin?: Element | null) => {
+    const next: Theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'
+    switchThemeSmoothly(() => {
+      // Change the page synchronously so the transition captures the new theme.
+      document.documentElement.setAttribute('data-theme', next)
+      flushSync(() => setTheme(next))
+    }, origin)
   }, [])
 
   const setLang = useCallback((l: Lang) => {

@@ -1,12 +1,13 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { ArrowRight, MapPin, QrCode, UtensilsCrossed } from 'lucide-react'
 import { CoffeeBeanRain } from '@/components/site/CoffeeBeanRain'
 import { Hero3DShowcase } from '@/components/site/Hero3DShowcase'
 import { MenuImage } from '@/components/site/MenuImage'
+import { ShopPhoto } from '@/components/site/ShopPhoto'
+import { customHeroImages } from '@/lib/shop-images'
 import { useRestaurant } from '@/components/site/RestaurantProvider'
 import { useGuestMenu } from '@/lib/use-guest-menu'
 import { useTheme } from '@/lib/theme-context'
@@ -14,6 +15,8 @@ import { tableQs } from '@/lib/table-qs'
 import { t } from '@/lib/i18n'
 import { seasonalTemplates } from '@/lib/seasonal-template'
 import { SeasonalIcon } from '@/components/site/SeasonalIcon'
+import { HOME_MENU_GRID, MenuCardBones, SkeletonRegion } from '@/components/site/SiteSkeleton'
+import { useSplashHold } from '@/components/site/SiteSplash'
 import { TemplatePreviewContent } from '@/components/site/TemplatePreviewContent'
 import { seasonalDecorFor } from '@/components/site/seasonal/registry'
 
@@ -25,6 +28,7 @@ export default function OwnerHome() {
   const qs = tableQs(table, token)
   const restaurant = visit?.restaurant
   const { items, loading } = useGuestMenu(table, token)
+  useSplashHold(loading)
   const featuredItems = items.filter(item => item.available).slice(0, 4)
 
   if (preview) return <TemplatePreviewContent />
@@ -54,7 +58,7 @@ export default function OwnerHome() {
           </Link>
         </div>
       </div>
-      <Hero3DShowcase />
+      <Hero3DShowcase customImages={customHeroImages(restaurant?.heroImageUrl, restaurant?.heroSecondImageUrl)} />
       </div>
     </section>
 
@@ -69,9 +73,7 @@ export default function OwnerHome() {
             {t('viewFullMenu', lang)} <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        {loading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label={lang === 'km' ? 'កំពុងផ្ទុកម៉ឺនុយ' : 'Loading menu'}>
-          {[1, 2, 3, 4].map(index => <div key={index} className="skeleton h-64 rounded-xl" />)}
-        </div> : featuredItems.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {loading ? <SkeletonRegion label={lang === 'km' ? 'កំពុងផ្ទុកម៉ឺនុយ' : 'Loading menu'}><MenuCardBones count={4} className={HOME_MENU_GRID} /></SkeletonRegion> :featuredItems.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {featuredItems.map((item, index) => <Link key={item.id} href={`/order${qs}`} data-tilt={themed ? '' : undefined} data-reveal={themed ? '' : undefined} className={`card card-hover group overflow-hidden rounded-xl border ${themed ? 'season-menu-card' : ''}`} style={themed ? { textDecoration: 'none', '--reveal-i': index } as CSSProperties : { borderColor: 'var(--bg-border)', textDecoration: 'none' }}>
             <div className="aspect-[4/3] overflow-hidden" style={{ background: 'var(--bg-elevated)' }}>
               <MenuImage src={item.image_url} alt={lang === 'km' ? item.name_km : item.name_en} className="size-full object-cover transition-transform duration-150 group-hover:scale-105">
@@ -116,7 +118,7 @@ export default function OwnerHome() {
         {/* The frame decoration hangs past the photo's edges, so it sits outside the clipped image box. */}
         <div className="relative" data-reveal={themed ? '' : undefined}>
           <div className={`relative aspect-[4/3] overflow-hidden rounded-2xl border ${themed ? 'season-photo' : ''}`} style={{ borderColor: 'var(--bg-border)', background: 'var(--bg-surface)' }}>
-            <Image src="/images/hero-coffee-3d.jpg" alt={lang === 'km' ? 'កាហ្វេនៅក្នុងពែង' : 'Coffee in a cup'} fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
+            <ShopPhoto src={restaurant?.storyImageUrl} alt={lang === 'km' ? `រូបភាពហាង ${restaurant?.name ?? ''}`.trim() : `${restaurant?.name ?? 'Shop'} photo`} defaultAlt={lang === 'km' ? 'កាហ្វេនៅក្នុងពែង' : 'Coffee in a cup'} sizes="(max-width: 767px) 100vw, 50vw" />
           </div>
           {decor && <decor.PhotoDecor />}
         </div>
@@ -127,7 +129,7 @@ export default function OwnerHome() {
           <p className="mb-5 text-base leading-8" style={{ color: 'var(--text-secondary)' }}>{restaurant?.description ?? t('storyDesc', lang)}</p>
           {restaurant?.address && <p className="mb-5 flex items-start gap-2 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{restaurant.address}</p>}
           <div className="flex flex-wrap gap-3">
-            <Link href={`/about${qs}`} className="btn-outline inline-flex min-h-12 items-center gap-2 px-5">{t('storyBtn', lang)}</Link>
+            <Link href={`/about${qs}`} className="btn-outline inline-flex min-h-12 items-center gap-2 px-5">{t('storyBtn', lang)} <ArrowRight className="size-4" aria-hidden="true" /></Link>
             <Link href={`/map${qs}`} className="btn-outline inline-flex min-h-12 items-center gap-2 px-5"><MapPin className="size-4" aria-hidden="true" />{t('navMap', lang)}</Link>
           </div>
         </div>

@@ -74,6 +74,14 @@
   .restaurant-appearance[data-seasonal-template] .season-banner { padding: 3.6rem 150px 3.6rem; }
   .season-banner-figure { bottom: 10px; height: 122px; }
 }
+/* Phones: a short banner so the menu shows on the first screen. The figures move to the top
+   corners (beside the small table chip), where they can't cover the title or subtitle. */
+@media (max-width: 639px) {
+  .restaurant-appearance[data-seasonal-template] .season-banner { padding: 1.4rem 1rem 1.5rem; }
+  .season-banner-figure { top: 12px; bottom: auto; height: 40px; }
+  .season-banner-figure.is-left { left: 10px; }
+  .season-banner-figure.is-right { right: 10px; }
+}
 
 /* A little hop of joy when a mouse visits a scene. Figures never overlap content. */
 :is(.season-page-figure, .season-banner-figure) > svg { display: block; transform-origin: 50% 100%; }

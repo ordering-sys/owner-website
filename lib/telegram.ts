@@ -16,8 +16,12 @@ function decryptTelegramToken(value: string, restaurantId: string): string | nul
     return null
   }
   try {
-    const [iv, tag, encrypted] = value.split('.').map(part => Buffer.from(part, 'base64url'))
-    const decipher = createDecipheriv('aes-256-gcm', createHash('sha256').update(secret).digest(), iv)
+    const parts = value.split('.')
+    if (parts.length !== 3) throw new Error('malformed')
+    const [iv, tag, encrypted] = parts.map(part => Buffer.from(part, 'base64url'))
+    // Require the full 16-byte GCM tag: Node otherwise accepts truncated tags, weakening tamper detection.
+    if (iv.length !== 12 || tag.length !== 16) throw new Error('malformed')
+    const decipher = createDecipheriv('aes-256-gcm', createHash('sha256').update(secret).digest(), iv, { authTagLength: 16 })
     decipher.setAAD(Buffer.from(restaurantId))
     decipher.setAuthTag(tag)
     return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8')

@@ -15,6 +15,8 @@ import type { MenuItem } from '@/lib/types'
 import { useTheme } from '@/lib/theme-context'
 import { t } from '@/lib/i18n'
 import { GuestWifi } from '@/components/site/GuestWifi'
+import { OrderBones, SkeletonRegion } from '@/components/site/SiteSkeleton'
+import { useSplashHold } from '@/components/site/SiteSplash'
 import { seasonalDecorFor } from '@/components/site/seasonal/registry'
 
 export default function OrderContent() {
@@ -29,6 +31,7 @@ export default function OrderContent() {
   const decor = seasonalDecorFor(template)
   const themed = decor !== null
   const { items: menuItems, loading, error: menuError, reload: loadMenu } = useGuestMenu(table, token)
+  useSplashHold(loading)
   const [selectedCategory,  setSelectedCategory]  = useState<string>('all')
   const [detailItem,        setDetailItem]        = useState<MenuItem | null>(null)
 
@@ -46,17 +49,7 @@ export default function OrderContent() {
 
   /* ── Skeleton ── */
   if (loading) {
-    return (
-      <div className="mx-auto max-w-6xl px-6 py-10 space-y-6">
-        <div className="skeleton h-28 rounded-2xl" />
-        <div className="flex gap-2">
-          {[1,2,3,4].map(i => <div key={i} className="skeleton h-10 w-24 rounded-full" />)}
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[1,2,3,4,5,6,7,8].map(i => <div key={i} className="skeleton h-60 rounded-xl" />)}
-        </div>
-      </div>
-    )
+    return <SkeletonRegion label={lang === 'km' ? 'កំពុងផ្ទុកម៉ឺនុយ' : 'Loading menu'}><OrderBones /></SkeletonRegion>
   }
 
   return (
@@ -80,13 +73,14 @@ export default function OrderContent() {
       </div>
 
       {/* ── Content area ── */}
-      <div className="mx-auto max-w-6xl px-4 pt-7 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-7">
         <GuestWifi />
 
 
         {/* Category pills */}
         <div
-          className={`flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-6`}
+          className="sticky top-16 z-30 -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 py-2 no-scrollbar sm:static sm:mx-0 sm:mb-6 sm:px-0 sm:pt-0 sm:pb-2"
+          style={{ background: 'var(--bg-base)' }}
           role="tablist"
           aria-label="Menu categories"
         >
@@ -113,7 +107,7 @@ export default function OrderContent() {
 
         {menuError && <p role="alert" className="mb-4">{lang === 'km' ? 'មិនអាចទាញយកមុខម្ហូបបានទេ។ សូមព្យាយាមម្តងទៀត។' : 'Could not load the menu.'} <button onClick={() => void loadMenu()} className="underline">{lang === 'km' ? 'ព្យាយាមម្តងទៀត' : 'Try again'}</button></p>}
         {/* Menu grid */}
-        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
           {filteredItems.map((item, index) => {
             const inCart  = cart.find(c => c.id === item.id)
             const inQty   = cart.filter(line => line.id === item.id).reduce((sum, line) => sum + line.quantity, 0)
@@ -131,8 +125,8 @@ export default function OrderContent() {
                 <article className={`card flex flex-col h-full overflow-hidden ${themed ? 'season-menu-card relative' : ''}`} style={{ zIndex: 2, pointerEvents: 'none' }}>
                   {/* ── Image — tap opens detail ── */}
                   <div
-                    className="relative w-full overflow-hidden flex-shrink-0"
-                    style={{ height: 150, background: 'var(--bg-elevated)' }}
+                    className="relative h-32 w-full flex-shrink-0 overflow-hidden sm:h-[150px]"
+                    style={{ background: 'var(--bg-elevated)' }}
                     onClick={() => setDetailItem(item)}
                     role="button"
                     tabIndex={0}
@@ -214,7 +208,7 @@ export default function OrderContent() {
 
                   {/* ── Price + quick-add row ── */}
                   <div
-                    className="px-3 pb-3 flex flex-col items-stretch gap-2"
+                    className="px-3 pb-3 flex flex-wrap items-center justify-between gap-2"
                     onClick={e => e.stopPropagation()}
                   >
                     <span className="font-bold text-sm" style={{ color: 'var(--primary)' }}>
@@ -222,12 +216,12 @@ export default function OrderContent() {
                     </span>
 
                     {!canOrder ? (
-                      <span className="text-xs font-semibold text-right" style={{ color: 'var(--text-secondary)' }}>
+                      <span className="w-full text-xs font-semibold text-right" style={{ color: 'var(--text-secondary)' }}>
                         {t('mustScanInShop', lang)}
                       </span>
                     ) : inQty > 0 && !item.sugar_levels?.length ? (
                       /* Inline stepper when already in cart */
-                      <div className="qty-stepper self-end" role="group" aria-label={`Quantity of ${item.name_en}`}>
+                      <div className="qty-stepper ml-auto" role="group" aria-label={`Quantity of ${item.name_en}`}>
                         <button
                           onClick={() => inCart && updateQty(cartItemKey(inCart), -1)}
                           aria-label="Remove one"
@@ -249,7 +243,7 @@ export default function OrderContent() {
                       /* Add button → opens detail modal */
                       <button
                         onClick={() => setDetailItem(item)}
-                        className="size-11 self-end flex items-center justify-center rounded-lg transition-all active:scale-90"
+                        className="size-11 shrink-0 flex items-center justify-center rounded-lg transition-all active:scale-90"
                         style={{
                           background: 'var(--primary)',
                           color: 'var(--text-invert)',

@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import { createElement, Suspense, type ComponentType } from 'react'
 import type { Lang } from '@/lib/i18n'
 import type { SeasonalTemplateKey } from '@/lib/seasonal-template'
 import { christmasLazyDecor } from '@/components/site/christmas/lazy'
@@ -56,12 +56,30 @@ export type SeasonalDecor = {
   Atmosphere: ComponentType
 }
 
+/**
+ * Gives every lazy piece its own Suspense boundary. The first render of a lazy piece suspends
+ * briefly (even when its chunk is cached); without a boundary of its own that suspension reaches the
+ * page-level boundary, and React hides the WHOLE page for at least ~300ms — the black flash seen when
+ * navigating to Home as the menu cards (and their MenuTag) first appear. Now only the ornament waits.
+ * Built once per template so component identities stay stable between renders.
+ */
+function contained(decor: SeasonalDecor): SeasonalDecor {
+  const pieces: Record<string, ComponentType<object>> = {}
+  for (const [name, Piece] of Object.entries(decor) as [string, ComponentType<object>][]) {
+    const Contained = (props: object) => createElement(Suspense, { fallback: null }, createElement(Piece, props))
+    Contained.displayName = `Seasonal${name}`
+    // Exposed so tests can check the wrapped piece is still the code-split one.
+    pieces[name] = Object.assign(Contained, { piece: Piece })
+  }
+  return pieces as unknown as SeasonalDecor
+}
+
 const registry: Partial<Record<SeasonalTemplateKey, SeasonalDecor>> = {
-  christmas: christmasLazyDecor,
-  new_year: newYearLazyDecor,
-  water_festival: waterFestivalLazyDecor,
-  chinese_new_year: chineseNewYearLazyDecor,
-  khmer_new_year: khmerNewYearLazyDecor,
+  christmas: contained(christmasLazyDecor),
+  new_year: contained(newYearLazyDecor),
+  water_festival: contained(waterFestivalLazyDecor),
+  chinese_new_year: contained(chineseNewYearLazyDecor),
+  khmer_new_year: contained(khmerNewYearLazyDecor),
 }
 
 export function seasonalDecorFor(template: SeasonalTemplateKey | null | undefined): SeasonalDecor | null {

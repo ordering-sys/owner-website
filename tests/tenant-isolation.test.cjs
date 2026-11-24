@@ -69,7 +69,7 @@ function fixture() {
   const access = load('lib/table-access.ts', { 'server-only': {}, '@/lib/supabase/admin': database, './location': location })
   const sugar = load('lib/sugar.ts')
   const notify = { sendRestaurantTelegram: async (tenant, message) => { sent.push({ tenant, message }); return true } }
-  const visit = load('types/restaurant-actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/sugar': sugar, '@/lib/location': location })
+  const visit = load('types/restaurant-actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/sugar': sugar, '@/lib/location': location, '@/lib/shop-images': load('lib/shop-images.ts') })
   const orders = load('types/order/actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/sugar': sugar, '@/lib/telegram': notify })
   const tracking = load('app/(site)/tracking/[id]/actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/telegram': notify })
   const wifi = load('types/table-access-actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database })
@@ -91,6 +91,20 @@ test('same table names in different restaurants resolve by verified QR; public p
   assert.deepEqual((await f.visit.getGuestMenu('T1', 'token-a')).data.map(row => row.id), ['item-a'])
   f.setMissingSugar(true)
   assert.deepEqual((await f.visit.getGuestMenu('T1', 'token-b')).data.map(row => row.id), ['item-b'], 'legacy sugar fallback retains tenant filter')
+})
+
+test('website images come from the scanned restaurant only and unsafe links fall back to defaults', async () => {
+  const f = fixture()
+  const [rowA, rowB] = f.rows.platform_restaurants
+  Object.assign(rowA, { public_hero_image_url: 'https://pub.r2.dev/shop-images/a/hero.png', public_hero_second_image_url: 'javascript:alert(1)', public_story_image_url: null })
+  Object.assign(rowB, { public_hero_image_url: 'https://pub.r2.dev/shop-images/b/hero.png', public_story_image_url: 'https://pub.r2.dev/shop-images/b/story.jpg' })
+  const a = (await f.visit.getRestaurantVisit('T1', 'token-a')).data.restaurant
+  const b = (await f.visit.getRestaurantVisit('T1', 'token-b')).data.restaurant
+  assert.equal(a.heroImageUrl, 'https://pub.r2.dev/shop-images/a/hero.png')
+  assert.equal(a.heroSecondImageUrl, null, 'non-HTTPS link is dropped')
+  assert.equal(a.storyImageUrl, null)
+  assert.equal(b.storyImageUrl, 'https://pub.r2.dev/shop-images/b/story.jpg')
+  assert(!JSON.stringify(a).includes('/shop-images/b/'))
 })
 
 test('ended or unverifiable subscriptions stop guest ordering without revealing billing', async () => {

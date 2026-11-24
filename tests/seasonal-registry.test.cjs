@@ -45,7 +45,11 @@ test('designed templates are registered lazily, one chunk per template', () => {
     const entry = seasonalDecorFor(key)
     assert(entry, `${key} is registered`)
     assert.deepEqual(Object.keys(entry).sort(), [...PIECES].sort(), `${key} registers every piece`)
-    for (const piece of PIECES) assert.equal(entry[piece].lazy, true, `${key}.${piece} is code-split`)
+    for (const piece of PIECES) {
+      assert.equal(entry[piece].piece.lazy, true, `${key}.${piece} is code-split`)
+      // Each piece has its own Suspense boundary, so loading one ornament never blanks the whole page.
+      assert.equal(entry[piece]({}).type, React.Suspense, `${key}.${piece} suspends locally`)
+    }
   }
   for (const [file, module] of [['christmas/lazy.ts', 'christmas/ChristmasDecor'], ['new-year/lazy.ts', 'new-year/NewYearDecor'], ['water-festival/lazy.ts', 'water-festival/WaterDecor'], ['chinese-new-year/lazy.ts', 'chinese-new-year/LunarDecor'], ['khmer-new-year/lazy.ts', 'khmer-new-year/SongkranDecor']]) {
     const source = fs.readFileSync(path.join(root, 'components/site', file), 'utf8')

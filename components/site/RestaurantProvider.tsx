@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { LoaderCircle, QrCode } from 'lucide-react'
+import { QrCode } from 'lucide-react'
+import { markRestaurantReady, rememberSplash } from '@/components/site/SiteSplash'
 import { getRestaurantVisit } from '@/types/restaurant-actions'
 import type { RestaurantVisit } from '@/lib/restaurant-types'
 import { useTheme } from '@/lib/theme-context'
@@ -61,8 +62,6 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
   }, [startsAt, endsAt, now])
 
   const current = state?.key === key ? state : null
-  if (hasQr && !current) return <main className="flex min-h-[calc(100*var(--vh))] items-center justify-center gap-3 px-5" style={{ color: 'var(--text-primary)', background: 'var(--bg-base)' }}><LoaderCircle size={22} className="animate-spin" /><p role="status">{lang === 'km' ? 'កំពុងពិនិត្យ QR កូដ…' : 'Checking your restaurant QR…'}</p></main>
-  if (hasQr && !current?.data) return <main className="flex min-h-[calc(100*var(--vh))] flex-col items-center justify-center gap-5 px-6 text-center" style={{ color: 'var(--text-primary)', background: 'var(--bg-base)' }}><QrCode size={44} style={{ color: 'var(--primary)' }} /><h1 className="serif text-2xl font-bold">{lang === 'km' ? 'សូមស្កេន QR កូដនៅតុ' : 'Scan the QR on your table'}</h1><p role="alert" className="max-w-md text-sm leading-7" style={{ color: 'var(--text-secondary)' }}>{current?.error}</p><button className="btn-primary min-h-12" onClick={() => setRetry(value => value + 1)}>{lang === 'km' ? 'ព្យាយាមម្តងទៀត' : 'Try again'}</button></main>
   const visit = hasQr ? current?.data ?? null : null
   const requestedPreview = params.get('templatePreview')
   const preview = pathname === '/' && !hasQr && (requestedPreview === 'default' || isSeasonalTemplateKey(requestedPreview))
@@ -71,5 +70,16 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
   const seasonal = template ? seasonalTemplates[template] : null
   const appearance = publicAppearanceStyle(seasonal?.accent ?? visit?.restaurant.accentColor ?? null, seasonal?.glass ?? visit?.restaurant.glassColor ?? null, theme)
   if (seasonal) Object.assign(appearance, { '--seasonal-secondary-rgb': seasonal.secondaryRgb })
+
+  // The first-load splash (SiteSplash, in the layout) stays up until the visit is resolved.
+  const resolved = !hasQr || Boolean(current)
+  useEffect(() => { if (resolved) markRestaurantReady() }, [resolved])
+  // Remember this shop's name and colours so the next refresh opens on its own brand.
+  const shopName = visit?.restaurant.name
+  const appearanceKey = JSON.stringify(appearance)
+  useEffect(() => { if (shopName) rememberSplash(shopName, theme, JSON.parse(appearanceKey)) }, [shopName, theme, appearanceKey])
+
+  if (hasQr && !current) return null
+  if (hasQr && !current?.data) return <main className="flex min-h-[calc(100*var(--vh))] flex-col items-center justify-center gap-5 px-6 text-center" style={{ color: 'var(--text-primary)', background: 'var(--bg-base)' }}><QrCode size={44} style={{ color: 'var(--primary)' }} /><h1 className="serif text-2xl font-bold">{lang === 'km' ? 'សូមស្កេន QR កូដនៅតុ' : 'Scan the QR on your table'}</h1><p role="alert" className="max-w-md text-sm leading-7" style={{ color: 'var(--text-secondary)' }}>{current?.error}</p><button className="btn-primary min-h-12" onClick={() => setRetry(value => value + 1)}>{lang === 'km' ? 'ព្យាយាមម្តងទៀត' : 'Try again'}</button></main>
   return <RestaurantContext.Provider value={{ visit, table, token, template, preview }}><div className="restaurant-appearance" data-seasonal-template={template ?? undefined} style={appearance}>{children}</div></RestaurantContext.Provider>
 }

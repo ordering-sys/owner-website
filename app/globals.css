@@ -139,7 +139,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
-/* Zoom-aware viewport units. On screens wider than 1440px the whole page is scaled with CSS
+/* Zoom-aware viewport units. On screens wider than 1920px the whole page is scaled with CSS
    zoom (lib/page-scale.ts sets zoom and --page-zoom on <html>); zoom does not adjust viewport
    units, so always size with these instead of raw vw/vh (a test enforces it). */
 :root {
@@ -378,15 +378,90 @@ input, select, textarea { font-size: 16px; }
 /* ═══════════════════════════════════════════════════════════
    SKELETON
    ═══════════════════════════════════════════════════════════ */
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
+/* Bones (components/site/SiteSkeleton.tsx). In a layer so Tailwind rounded-* utilities can shape them.
+   Full motion: a sheen sweeps across each bone using transform only (compositor, no repaint).
+   Lite profile (phones/low-end): no per-bone sweep, one opacity pulse on the whole region.
+   Reduced motion: static. The region fades in after 150ms so quick loads never flash. */
+@layer components {
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.625rem;
+    /* Warm amber tint (follows the shop's accent colour) instead of flat grey. */
+    background: color-mix(in srgb, var(--primary) 15%, var(--bg-surface));
+    --skeleton-sheen: rgb(var(--brand-rgb) / 18%);
+  }
+  [data-theme="light"] .skeleton { --skeleton-sheen: rgb(255 255 255 / 75%); }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);
+    animation: skeleton-sweep 1.6s ease-in-out infinite;
+  }
 }
-.skeleton {
-  background: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-elevated) 50%, var(--bg-surface) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.6s infinite;
-  border-radius: 0.625rem;
+@keyframes skeleton-sweep { to { transform: translateX(100%); } }
+@keyframes skeleton-pulse { 50% { opacity: .5; } }
+@keyframes skeleton-in { from { opacity: 0; } to { opacity: 1; } }
+.site-skeleton-in { animation: skeleton-in .25s ease .15s both; }
+html[data-motion="lite"] .skeleton::after { display: none; }
+html[data-motion="lite"] .site-skeleton-pulse { animation: skeleton-pulse 1.6s ease-in-out .4s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { display: none; }
+  .site-skeleton-pulse, .site-skeleton-in { animation: none; }
+}
+
+/* First-load splash (components/site/SiteSplash.tsx): the shop's mark with gentle ripples, its
+   name, and a slim progress line, in the shop's own accent colour. One mount for the whole first
+   load; fades out once. Everything animates transform/opacity only; the glow is static. */
+.site-splash {
+  position: fixed; inset: 0; z-index: 90; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 2rem 1.25rem calc(2rem + 8 * var(--vh)); text-align: center;
+  color: var(--text-primary);
+  background:
+    radial-gradient(60% 45% at 50% 42%, rgb(var(--brand-rgb) / 16%), transparent 70%),
+    var(--bg-base);
+  transition: opacity .35s ease, visibility .35s;
+}
+.site-splash.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+.site-splash-mark { position: relative; display: grid; place-items: center; width: 168px; height: 168px; margin-bottom: 1.5rem; }
+.site-splash-ripple {
+  position: absolute; inset: 44px; border-radius: 30px;
+  border: 1.5px solid rgb(var(--brand-rgb) / 55%);
+  animation: splash-ripple 2.4s cubic-bezier(.2, .6, .35, 1) infinite;
+}
+.site-splash-ripple:nth-child(2) { animation-delay: 1.2s; }
+.site-splash-logo {
+  position: relative; display: grid; place-items: center; width: 80px; height: 80px; border-radius: 26px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--primary-light), var(--primary) 55%, var(--primary-dark));
+  box-shadow: 0 18px 40px -10px rgb(var(--brand-rgb) / 60%), inset 0 1px 0 rgb(255 255 255 / 30%);
+  animation: splash-breathe 2.4s ease-in-out infinite;
+}
+.site-splash-logo svg { margin-top: 6px; }
+.site-splash-steam { position: absolute; top: 11px; left: 50%; display: flex; gap: 5px; transform: translateX(-62%); }
+.site-splash-steam i { display: block; width: 3px; height: 11px; border-radius: 99px; background: rgb(255 255 255 / 85%); opacity: 0; animation: splash-steam 1.8s ease-out infinite; }
+.site-splash-steam i:nth-child(2) { animation-delay: .45s; }
+.site-splash-steam i:nth-child(3) { animation-delay: .9s; }
+.site-splash-name { max-width: min(28rem, 100%); font-size: clamp(1.75rem, calc(5 * var(--vw)), 2.4rem); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.site-splash-label { margin-top: .6rem; font-size: .95rem; color: var(--text-secondary); }
+.site-splash-progress { position: relative; display: block; width: 148px; height: 3px; margin-top: 1.5rem; overflow: hidden; border-radius: 99px; background: rgb(var(--brand-rgb) / 18%); }
+.site-splash-progress i { position: absolute; inset: 0; width: 45%; border-radius: inherit; background: linear-gradient(90deg, transparent, var(--primary), var(--primary-light)); animation: splash-progress 1.3s cubic-bezier(.45, 0, .25, 1) infinite; }
+@keyframes splash-ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+@keyframes splash-breathe { 50% { transform: scale(1.04); } }
+@keyframes splash-steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-7px); } }
+@keyframes splash-progress { from { transform: translateX(-100%); } to { transform: translateX(225%); } }
+/* Lite (phones, low-end): one ripple and the progress line; no breathing or steam. */
+html[data-motion="lite"] .site-splash-ripple:nth-child(2),
+html[data-motion="lite"] .site-splash-steam { display: none; }
+html[data-motion="lite"] .site-splash-logo { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .site-splash { transition: none; }
+  .site-splash-ripple, .site-splash-steam { display: none; }
+  .site-splash-logo, .site-splash-progress i { animation: none; }
+  .site-splash-progress i { width: 100%; opacity: .6; }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -883,6 +958,11 @@ input, select, textarea { font-size: 16px; }
   border-bottom: 1px solid var(--bg-border);
   background: linear-gradient(145deg, #1c2030 0%, #10121a 58%, #0d0f12 100%);
 }
+/* Phones: a short banner so the page content (the menu) starts on the first screen. */
+@media (max-width: 639px) {
+  .page-banner { padding: 1.4rem 1rem 1.5rem; }
+  .page-banner .table-chip { margin-bottom: 0.6rem; }
+}
 
 .menu-empty-state {
   position: relative;
@@ -1268,5 +1348,85 @@ input, select, textarea { font-size: 16px; }
   animation: bounceSlight 2.6s ease-in-out infinite;
 }
 
-
-
+/* Light/dark switch: the new theme spreads in a circle from the button pressed
+   (lib/theme-transition.ts, View Transitions). Browsers without the API switch at once. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal .6s cubic-bezier(.4, 0, .2, 1); }
+@keyframes theme-reveal {
+  from { clip-path: circle(0% at var(--theme-x, 50%) var(--theme-y, 0%)); }
+  to { clip-path: circle(150% at var(--theme-x, 50%) var(--theme-y, 0%)); }
+}
+@media (prefers-reduced-motion: reduce) { ::view-transition-new(root) { animation: none; } }
+/* Order tracking (components/site/tracking/StatusVisuals.tsx). Transform/opacity only; SVGs are static. */
+.track-hero {
+  position: relative; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%;
+  color: var(--tone);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tone) 22%, transparent), color-mix(in srgb, var(--tone) 8%, transparent));
+  border: 1.5px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--tone) 60%, transparent);
+}
+.track-hero svg { position: relative; }
+.track-hero-ripple { position: absolute; inset: -1.5px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--tone) 55%, transparent); animation: track-ripple 2.2s cubic-bezier(.2, .6, .35, 1) infinite; }
+.track-hero.is-ready { animation: track-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.track-steam { position: absolute; top: 15px; left: 50%; display: flex; gap: 5px; transform: translateX(-50%); }
+.track-steam i { display: block; width: 3px; height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--tone) 70%, transparent); opacity: 0; animation: track-steam 1.8s ease-out infinite; }
+.track-steam i:nth-child(2) { animation-delay: .45s; }
+.track-steam i:nth-child(3) { animation-delay: .9s; }
+.track-line { position: absolute; top: 18px; height: 3px; border-radius: 99px; overflow: hidden; background: var(--bg-border); }
+.track-fill { position: absolute; inset: 0; border-radius: inherit; transform-origin: left center; background: linear-gradient(90deg, var(--primary-dark), var(--primary)); transition: transform .8s cubic-bezier(.4, 0, .2, 1); }
+.track-fill.is-running::after { content: ''; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 55%), transparent); animation: track-flow 1.6s ease-in-out infinite; }
+.track-step {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  color: var(--text-dim); background: var(--bg-elevated); border: 1px solid var(--bg-border);
+  transition: background-color .4s, color .4s, border-color .4s;
+}
+.track-step.is-done { color: var(--text-invert); background: var(--primary); border-color: var(--primary); }
+.track-step.is-active { color: var(--text-invert); background: var(--primary); border-color: var(--primary); box-shadow: 0 6px 18px -6px rgb(var(--brand-rgb) / 70%); }
+.track-step.is-active::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid rgb(var(--brand-rgb) / 45%); animation: track-ripple 2s cubic-bezier(.2, .6, .35, 1) infinite; }
+@keyframes track-ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
+@keyframes track-pop { from { transform: scale(.85); } to { transform: scale(1); } }
+@keyframes track-steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes track-flow { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+/* Lite (phones, low-end): keep the moving light and the active pulse, drop the hero ripple and steam. */
+html[data-motion="lite"] .track-hero-ripple, html[data-motion="lite"] .track-steam { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .track-hero-ripple, .track-steam, .track-fill.is-running::after, .track-step.is-active::before { display: none; }
+  .track-hero.is-ready { animation: none; }
+  .track-fill { transition: none; }
+}
+/* Product detail (components/site/ProductDetailModal.tsx): one compact card on every screen —
+   a bottom sheet on phones, a centred 440px card from 640px. Short photo that fades into the panel
+   (white product shots don't glare), tight details, quantity + Add in the always-visible footer. */
+.product-modal { max-width: 440px; }
+.product-modal-close {
+  position: absolute; top: 1.25rem; right: 1.25rem; z-index: 3;
+  display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; border-radius: 999px;
+  color: #fff; background: rgb(0 0 0 / 45%); backdrop-filter: blur(8px);
+  transition: background-color .15s;
+}
+.product-modal-close:hover { background: rgb(0 0 0 / 65%); }
+/* Inset photo in a natural 16:10 frame, so the whole product shows (no thin, heavily cropped band). */
+.product-modal-media {
+  position: relative; flex-shrink: 0; margin: 0.75rem 0.75rem 0; aspect-ratio: 16 / 10;
+  max-height: calc(34 * var(--vh)); overflow: hidden; border-radius: 1rem;
+  background: var(--bg-elevated); box-shadow: inset 0 0 0 1px var(--bg-border);
+}
+.product-modal-main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.product-modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.9rem 1.25rem 1.1rem; }
+/* Add button sized like the stepper beside it (44px), calmer than the site's large CTA. */
+.product-add { height: 44px; min-height: 44px; padding: 0 1rem; border-radius: 0.75rem; font-size: 0.9rem; font-weight: 700; box-shadow: 0 4px 14px -6px rgba(48, 201, 160, 0.55); }
+.product-add:hover { box-shadow: 0 6px 18px -6px rgba(48, 201, 160, 0.65); transform: none; }
+.product-modal-footer { flex-shrink: 0; padding: 0.875rem 1.25rem max(0.875rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--bg-border); background: var(--bg-modal); }
+.product-sugar { display: grid; gap: 4px; padding: 4px; border-radius: 0.85rem; background: var(--bg-elevated); border: 1px solid var(--bg-border); }
+.product-sugar button {
+  min-height: 40px; border-radius: 0.6rem; font-size: 0.85rem; font-weight: 600;
+  color: var(--text-secondary); background: transparent; transition: background-color .15s, color .15s;
+}
+.product-sugar button:hover { color: var(--text-primary); background: var(--bg-hover); }
+.product-sugar button[aria-pressed="true"] { color: var(--text-invert); background: var(--primary); box-shadow: 0 4px 12px -4px rgb(var(--brand-rgb) / 60%); }
+.product-note-toggle {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0 0.25rem;
+  font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); transition: color .15s;
+}
+.product-note-toggle:hover { color: var(--fresh); }

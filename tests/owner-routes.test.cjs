@@ -36,8 +36,12 @@ test('owner home remains accessible and carries QR credentials into its links', 
     '@/components/site/Hero3DShowcase': { Hero3DShowcase: 'Hero3DShowcase' },
     '@/components/site/SeasonalIcon': { SeasonalIcon: 'SeasonalIcon' },
     '@/components/site/seasonal/registry': { seasonalDecorFor: () => null },
+    '@/components/site/SiteSkeleton': { HOME_MENU_GRID: '', MenuCardBones: 'MenuCardBones', SkeletonRegion: 'SkeletonRegion' },
+    '@/components/site/SiteSplash': { useSplashHold: () => {} },
     '@/components/site/TemplatePreviewContent': { TemplatePreviewContent: 'TemplatePreviewContent' },
     '@/components/site/MenuImage': { MenuImage: 'MenuImage' },
+    '@/components/site/ShopPhoto': { ShopPhoto: 'ShopPhoto' },
+    '@/lib/shop-images': load('lib/shop-images.ts'),
     '@/components/site/RestaurantProvider': { useRestaurant: () => ({ visit: { restaurant: { name: 'Test cafe', description: 'Hello' } }, table, token }) },
     '@/lib/use-guest-menu': { useGuestMenu: () => ({ items: [{ id: 'one', available: true, name_en: 'Coffee', name_km: 'កាហ្វេ', category: 'Drinks', price: 2 }], loading: false }) },
     '@/lib/theme-context': { useTheme: () => ({ lang: 'en' }) },
@@ -73,6 +77,7 @@ test('without a table QR, the site layout remains and Home shows its own scan pr
       '@/lib/dedupe-guest-request': { dedupeGuestRequest: (_key, load) => load() },
     '@/lib/public-appearance': { publicAppearanceStyle: () => ({}) },
     '@/lib/seasonal-template': { activeSeasonalTemplate: () => null, isSeasonalTemplateKey: () => false, seasonalTemplates: {} },
+    '@/components/site/SiteSplash': { markRestaurantReady: () => {}, rememberSplash: () => {} },
   }).RestaurantProvider
   const layout = renderToStaticMarkup(React.createElement(Provider, null, React.createElement('span', null, 'Site navigation')))
   assert.match(layout, /Site navigation/)
@@ -86,8 +91,12 @@ test('without a table QR, the site layout remains and Home shows its own scan pr
       '@/components/site/Hero3DShowcase': { Hero3DShowcase: () => { throw new Error('No animation before scan') } },
       '@/components/site/SeasonalIcon': { SeasonalIcon: () => null },
       '@/components/site/seasonal/registry': { seasonalDecorFor: () => null },
+      '@/components/site/SiteSkeleton': { HOME_MENU_GRID: '', MenuCardBones: 'MenuCardBones', SkeletonRegion: 'SkeletonRegion' },
+      '@/components/site/SiteSplash': { useSplashHold: () => {} },
       '@/components/site/TemplatePreviewContent': { TemplatePreviewContent: () => null },
       '@/components/site/MenuImage': { MenuImage: () => { throw new Error('No menu before scan') } },
+      '@/components/site/ShopPhoto': { ShopPhoto: () => { throw new Error('No shop photo before scan') } },
+      '@/lib/shop-images': load('lib/shop-images.ts'),
       '@/components/site/RestaurantProvider': { useRestaurant: () => ({ visit: null, table, token }) },
       '@/lib/use-guest-menu': { useGuestMenu: () => ({ items: [], loading: false }) },
       '@/lib/theme-context': { useTheme: () => ({ lang: 'en' }) },
@@ -107,11 +116,15 @@ test('owner website always mounts restaurant verification and the shop layout', 
     ...Object.fromEntries(['TableLocationGate', 'TableCartProvider', 'SiteFooter', 'SiteHeader', 'MobileBottomNav', 'RestaurantProvider'].map(name => [`@/components/site/${name}`, { [name]: name }])),
     '@/components/site/seasonal/TiltCards': { SeasonalTiltCards: 'SeasonalTiltCards' },
     '@/components/site/seasonal/registry': { seasonalDecorFor: () => null },
+    '@/components/site/SiteSplash': { SiteSplash: 'SiteSplash', PageHoldFallback: 'PageHoldFallback' },
     '@/components/site/seasonal/ScrollEffects': { SeasonalScrollEffects: 'SeasonalScrollEffects' },
   }).default
   const result = Layout({ children: 'Shop content' })
-  assert.equal(result.type, React.Suspense)
-  assert.equal(result.props.children.type, 'RestaurantProvider')
+  // The first-load splash is mounted once, outside every Suspense boundary, so it never restarts.
+  const [splash, boundary] = result.props.children
+  assert.equal(splash.type, 'SiteSplash')
+  assert.equal(boundary.type, React.Suspense)
+  assert.equal(boundary.props.children.type, 'RestaurantProvider')
 })
 
 test('Christmas snowfall uses custom SVG flakes, and coffee beans stay for other templates', () => {

@@ -41,7 +41,7 @@ function HeaderInner() {
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
-        <Link href={`/${qs}`} className="flex items-center gap-2.5 flex-shrink-0" style={{ textDecoration: 'none' }}>
+        <Link href={`/${qs}`} className="flex min-w-0 items-center gap-2.5" style={{ textDecoration: 'none' }}>
           <span className="relative shrink-0"><BrandLogo size="md" />{decor ? <decor.LogoMark /> : template && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full border border-[var(--bg-border)] bg-[var(--bg-surface)] text-[var(--primary)]"><SeasonalIcon template={template} className="size-3.5" /></span>}</span>
           <div className="min-w-0 max-w-[130px] xs:max-w-[190px] sm:max-w-none">
             <p className="font-bold text-sm leading-tight serif truncate" style={{ color: 'var(--text-primary)' }}>
@@ -69,7 +69,7 @@ function HeaderInner() {
           <LanguageDropdown />
 
           <button
-            onClick={toggleTheme}
+            onClick={event => toggleTheme(event.currentTarget)}
             className="btn-icon"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >

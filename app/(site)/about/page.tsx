@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { Suspense, type CSSProperties } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { ArrowRight, Coffee, Heart, MapPin, UtensilsCrossed } from 'lucide-react'
@@ -9,6 +8,7 @@ import { t } from '@/lib/i18n'
 import { tableQs } from '@/lib/table-qs'
 import { useTheme } from '@/lib/theme-context'
 import { useRestaurant } from '@/components/site/RestaurantProvider'
+import { ShopPhoto } from '@/components/site/ShopPhoto'
 import { seasonalDecorFor } from '@/components/site/seasonal/registry'
 
 /** Stagger index for the seasonal scroll reveal (only set while a designed template is active). */
@@ -91,12 +91,11 @@ function AboutContent() {
         {/* The seasonal frame decoration hangs past the photo's edges, so it sits outside the clipped box. */}
         <div className="relative lg:h-full" data-reveal={themed ? '' : undefined}>
           <div className={`relative min-h-80 aspect-[4/3] overflow-hidden rounded-2xl border lg:aspect-auto lg:h-full ${themed ? 'season-photo' : ''}`} style={{ borderColor: 'var(--bg-border)', background: 'var(--bg-elevated)' }}>
-            <Image
-              src="/images/hero-coffee-3d.jpg"
-              alt={lang === 'km' ? 'កាហ្វេឡាតេក្នុងពែងខ្មៅ' : 'Latte in a black cup'}
-              fill
+            <ShopPhoto
+              src={visit?.restaurant.storyImageUrl}
+              alt={lang === 'km' ? `រូបភាពហាង ${visit?.restaurant.name ?? ''}`.trim() : `${visit?.restaurant.name ?? 'Shop'} photo`}
+              defaultAlt={lang === 'km' ? 'កាហ្វេឡាតេក្នុងពែងខ្មៅ' : 'Latte in a black cup'}
               sizes="(max-width: 1023px) 100vw, 50vw"
-              className="object-cover"
             />
           </div>
           {decor && <decor.PhotoDecor />}

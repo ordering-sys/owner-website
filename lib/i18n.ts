@@ -46,16 +46,16 @@ const strings = {
   /* ── Popular picks ── */
   popularBadge:   { en: 'Our Featured Menu',   km: 'ម៉ឺនុយពិសេសរបស់យើង' },
   popularTitle:   { en: 'Popular Picks',        km: 'ជម្រើសពេញនិយម' },
-  viewFullMenu:   { en: 'View Full Menu →',     km: 'មើលម៉ឺនុយទាំងអស់ →' },
+  viewFullMenu:   { en: 'View Full Menu',     km: 'មើលម៉ឺនុយទាំងអស់' },
   addToCart:      { en: 'Add',                  km: 'បន្ថែម' },
 
   /* ── Story ── */
   storyBadge:     { en: 'About Us',             km: 'អំពីយើង' },
   storyTitle:     { en: 'Our Story',            km: 'រឿងរ៉ាវរបស់យើង' },
-  storyQuote:     { en: 'A Space\nfor Good\nMoments ♡', km: 'កន្លែង\nសម្រាប់\nពេលល្អ ♡' },
+  storyQuote:     { en: 'A Space\nfor Good\nMoments', km: 'កន្លែង\nសម្រាប់\nពេលល្អ' },
   storyDesc:      { en: 'Enjoy a simpler way to order. Scan your table QR, explore your restaurant’s menu, and follow your order from your phone.',
                     km: 'ហាងរបស់យើងកើតមកពីគំនិតសាមញ្ញ — កាហ្វេល្អធ្វើឱ្យមនុស្សជួបគ្នា។ អ្វីដែលចាប់ផ្តើមជាគម្រោងចង់បានតូចមួយ បានក្លាយជាហាងកាហ្វេស្រួលដែលចាប់រៀបចំរឿងរ៉ាវគ្រប់ពែង។' },
-  storyBtn:       { en: 'Learn More →',         km: 'ស្វែងយល់បន្ថែម →' },
+  storyBtn:       { en: 'Learn More',         km: 'ស្វែងយល់បន្ថែម' },
   aboutExperienceBadge: { en: 'THE EXPERIENCE', km: 'បទពិសោធន៍' },
   aboutExperienceTitle: { en: 'Good moments, made simple', km: 'ពេលវេលាល្អៗ កាន់តែងាយស្រួល' },
   aboutExperienceIntro: { en: 'Whether you stop in for a quick coffee or stay for a meal, we want every visit to feel easy and welcoming.', km: 'មិនថាអ្នកមកផឹកកាហ្វេមួយពែង ឬអង្គុយញ៉ាំអាហារ យើងចង់ឱ្យការមកលេងរាល់លើកមានភាពងាយស្រួល និងកក់ក្តៅ។' },
@@ -79,7 +79,7 @@ const strings = {
   joinBtn:        { en: 'Subscribe',            km: 'ជាវ' },
 
   /* ── Footer ── */
-  footerTagline:     { en: 'Good Coffee, Good People ♡', km: 'កាហ្វេល្អ មនុស្សល្អ ♡' },
+  footerTagline:     { en: 'Good Coffee, Good People', km: 'កាហ្វេល្អ មនុស្សល្អ' },
   footerDesc:        { en: 'Scan the QR at your table to order coffee, pastries and meals — no waiting, no app download.', km: 'ស្កេន QR នៅតុដើម្បីកុម្ម៉ង់កាហ្វេ នំ និងអាហារ — គ្មានរង់ចាំ គ្មានទាញកម្មវិធី។' },
   footerExplore:     { en: 'Explore',           km: 'រុករក' },
   footerVisit:       { en: 'Visit us',          km: 'មកលេងយើង' },
@@ -127,7 +127,7 @@ const strings = {
   calling:        { en: 'Calling…',             km: 'កំពុងហៅ…' },
   waiterOnWay:    { en: 'Staff has been notified.', km: 'បានជូនដំណឹងដល់បុគ្គលិកហើយ។' },
   waiterCallFailed: { en: 'Could not notify staff. Please try again.', km: 'មិនអាចជូនដំណឹងដល់បុគ្គលិកបានទេ។ សូមព្យាយាមម្តងទៀត។' },
-  thankYou:       { en: 'Thank you! Enjoy your coffee ☕', km: 'អរគុណ! សូមរីករាយជាមួយកាហ្វេ ☕' },
+  thankYou:       { en: 'Thank you! Enjoy your coffee.', km: 'អរគុណ! សូមរីករាយជាមួយកាហ្វេ។' },
   enjoyMeal:      { en: 'See you next time',    km: 'ជួបគ្នាពេលក្រោយ' },
   liveUpdates:    { en: 'Live order tracking',  km: 'តាមដានការកុម្ម៉ង់ផ្ទាល់' },
   checkingUpdates: { en: 'Checking for updates regularly', km: 'កំពុងពិនិត្យស្ថានភាពជាប្រចាំ' },
@@ -135,7 +135,7 @@ const strings = {
 
   statusPending:      { en: 'Order Received',   km: 'ទទួលការកុម្ម៉ង់' },
   statusPreparing:    { en: 'Preparing',        km: 'កំពុងចម្អិន' },
-  statusReady:        { en: 'Ready! 🎉',         km: 'រួចរាល់! 🎉' },
+  statusReady:        { en: 'Ready!',         km: 'រួចរាល់!' },
   statusCompleted:    { en: 'Completed',        km: 'ចប់' },
   statusCancelled:    { en: 'Cancelled',        km: 'បានបោះបង់' },
   statusPendingStep:  { en: 'Received',         km: 'ទទួល' },
@@ -161,6 +161,9 @@ const strings = {
   notesPlaceholder:   { en: 'e.g. no ice, extra hot…',         km: 'ឧ. គ្មានទឹកកក ក្ដៅណាស់…' },
   notesHint:          { en: 'Optional — sent directly to kitchen', km: 'ជម្រើស — ផ្ញើទៅផ្ទះបាយផ្ទាល់' },
   notesInCart:        { en: 'Note',                            km: 'កំណត់ចំណាំ' },
+  addNote:            { en: 'Add a note for the kitchen',      km: 'បន្ថែមកំណត់ចំណាំសម្រាប់ផ្ទះបាយ' },
+  addShort:           { en: 'Add',                             km: 'បន្ថែម' },
+  limitReached:       { en: 'You’ve added the most allowed for this item.', km: 'អ្នកបានបន្ថែមដល់ចំនួនអតិបរមាសម្រាប់មុខម្ហូបនេះហើយ។' },
   available:          { en: 'Available',                       km: 'មានផ្គត់ផ្គង់' },
   unavailable:        { en: 'Not available',                   km: 'អស់ស្តុក' },
   tapForDetail:       { en: 'Tap for details',                 km: 'ចុចដើម្បីមើល' },
