@@ -4,7 +4,14 @@ import { useEffect, useState, useRef } from 'react'
 import Image from 'next/image'
 import { useTheme } from '@/lib/theme-context'
 
-export function Hero3DShowcase() {
+/**
+ * Home hero drink. With no owner images it shows the built-in hot and iced coffee, switching
+ * every 6.5 s, with steam and a liquid shimmer drawn to fit those two cups. Owner images (from the
+ * admin "Website images" tab) replace that pair: one image stays still, two switch. The steam and
+ * shimmer are hidden for owner images because their positions only match the built-in cups.
+ * An owner image that fails to load is dropped; with none left the built-in pair returns.
+ */
+export function Hero3DShowcase({ customImages = [] }: { customImages?: string[] }) {
   const { theme } = useTheme()
   const isLight = theme === 'light'
   const cardRef = useRef<HTMLDivElement>(null)
@@ -13,15 +20,22 @@ export function Hero3DShowcase() {
   const [rotateX, setRotateX] = useState(0)
   const [rotateY, setRotateY] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
-  const [drink, setDrink] = useState<'hot' | 'iced'>('hot')
+  const [failed, setFailed] = useState<string[]>([])
+  const custom = customImages.filter(url => !failed.includes(url))
+  const usingCustom = custom.length > 0
+  const slideCount = usingCustom ? custom.length : 2
+  const [slide, setSlide] = useState(0)
+  const active = slide % slideCount
+  const drink = active === 0 ? 'hot' : 'iced'
 
   useEffect(() => {
+    if (slideCount < 2) return
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
     const interval = window.setInterval(() => {
-      if (!document.hidden && !motionPreference.matches) setDrink(current => current === 'hot' ? 'iced' : 'hot')
+      if (!document.hidden && !motionPreference.matches) setSlide(current => (current + 1) % slideCount)
     }, 6500)
     return () => window.clearInterval(interval)
-  }, [])
+  }, [slideCount])
 
   // Handle smooth 3D tilt on mouse movement
   const handleMouseMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -92,7 +106,25 @@ export function Hero3DShowcase() {
         />
 
         {/* ── Transparent Cup Render (No background box!) ── */}
-        <div className="relative w-full h-full flex items-center justify-center" role="img" aria-label={drink === 'hot' ? 'Hot latte in a ceramic cup' : 'Iced latte in a glass'}>
+        <div className="relative w-full h-full flex items-center justify-center" role="img" aria-label={usingCustom ? 'Featured drink' : drink === 'hot' ? 'Hot latte in a ceramic cup' : 'Iced latte in a glass'}>
+          {usingCustom ? custom.map((url, index) => (
+            // Owner images are served straight from R2 (any bucket domain), so they skip next/image.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={url}
+              src={url}
+              alt=""
+              aria-hidden="true"
+              width={480}
+              height={480}
+              loading="eager"
+              decoding="async"
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              onError={() => setFailed(current => current.includes(url) ? current : [...current, url])}
+              className={`hero-drink-image absolute inset-0 w-full h-full object-contain filter drop-shadow-2xl ${active === index ? 'is-visible' : ''}`}
+              style={{ transform: isHovered ? 'scale(1.05)' : 'scale(1.0)' }}
+            />
+          )) : <>
           <Image
             src="/images/hero-cup-transparent.png"
             alt=""
@@ -180,6 +212,7 @@ export function Hero3DShowcase() {
               </defs>
             </svg>
           </div>
+          </>}
         </div>
 
       </div>

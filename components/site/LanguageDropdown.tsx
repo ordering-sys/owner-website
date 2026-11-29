@@ -203,124 +203,36 @@ export function LanguageDropdown() {
         />
       </button>
 
-      {/* ── Dropdown Panel (matching Image 2) ── */}
+      {/* ── Dropdown panel: compact list, current language marked in the shop colour ── */}
       {isOpen && (
         <div
-          className="lang-dropdown-panel absolute right-0 top-full mt-2 w-60 sm:w-64 z-50 rounded-2xl overflow-hidden shadow-xl border animate-fadeUpFast"
-          style={{
-            background: 'var(--bg-surface)',
-            borderColor: 'var(--bg-border)',
-            boxShadow: 'var(--shadow-lg)',
-          }}
+          className="lang-dropdown-panel absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border p-1 animate-fadeUpFast"
+          style={{ background: 'var(--bg-surface)', borderColor: 'var(--bg-border)', boxShadow: 'var(--shadow-lg)' }}
           role="listbox"
-          aria-label="Select a language"
+          aria-label={lang === 'km' ? 'ជ្រើសរើសភាសា' : 'Select a language'}
         >
-          {/* Header row: Globe icon + uppercase LANGUAGE label */}
-          <div
-            className="px-4 py-2.5 flex items-center gap-2 border-b"
-            style={{
-              borderColor: 'var(--bg-border)',
-              background: 'var(--bg-elevated)',
-            }}
-          >
-            <div
-              className="w-5 h-5 rounded-full flex items-center justify-center"
-              style={{
-                background: 'rgba(99, 102, 241, 0.14)',
-                color: 'var(--primary)',
-              }}
-            >
-              <GlobeIcon size={12} />
-            </div>
-            <span
-              className="text-[10px] font-extrabold tracking-wider uppercase"
-              style={{ color: 'var(--text-dim)' }}
-            >
-              LANGUAGE
-            </span>
-          </div>
-
-          {/* Options List */}
-          <div className="p-1.5 space-y-1">
-            {/* 1. English Option */}
-            <button
-              type="button"
-              onClick={() => handleSelectLanguage('en')}
-              className={`w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-left transition-all duration-150 group ${
-                lang === 'en' ? 'lang-item-active' : 'hover:bg-[var(--bg-hover)]'
-              }`}
-              style={{
-                background: lang === 'en' ? 'rgba(99, 102, 241, 0.08)' : 'transparent',
-              }}
-              role="option"
-              aria-selected={lang === 'en'}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <UKFlag />
-                <div className="min-w-0 py-0.5">
-                  <p
-                    className="font-bold text-sm leading-snug"
-                    style={{
-                      color: lang === 'en' ? 'var(--primary)' : 'var(--text-primary)',
-                    }}
-                  >
-                    English
-                  </p>
-                </div>
-              </div>
-
-              {lang === 'en' && (
-                <div
-                  className="flex items-center justify-center w-5 h-5 rounded-full flex-shrink-0"
-                  style={{
-                    color: 'var(--primary)',
-                  }}
-                >
-                  <Check className="w-4 h-4 stroke-[2.5]" />
-                </div>
-              )}
-            </button>
-
-            {/* 2. Khmer Option */}
-            <button
-              type="button"
-              onClick={() => handleSelectLanguage('km')}
-              className={`w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-left transition-all duration-150 group ${
-                lang === 'km' ? 'lang-item-active' : 'hover:bg-[var(--bg-hover)]'
-              }`}
-              style={{
-                background: lang === 'km' ? 'rgba(99, 102, 241, 0.08)' : 'transparent',
-              }}
-              role="option"
-              aria-selected={lang === 'km'}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <CambodiaFlag />
-                <div className="min-w-0 py-0.5">
-                  <p
-                    className="font-bold text-sm leading-snug"
-                    style={{
-                      color: lang === 'km' ? 'var(--primary)' : 'var(--text-primary)',
-                    }}
-                  >
-                    ភាសាខ្មែរ
-                  </p>
-
-                </div>
-              </div>
-
-              {lang === 'km' && (
-                <div
-                  className="flex items-center justify-center w-5 h-5 rounded-full flex-shrink-0"
-                  style={{
-                    color: 'var(--primary)',
-                  }}
-                >
-                  <Check className="w-4 h-4 stroke-[2.5]" />
-                </div>
-              )}
-            </button>
-          </div>
+          {([
+            { code: 'en', label: 'English', Flag: UKFlag },
+            { code: 'km', label: 'ភាសាខ្មែរ', Flag: CambodiaFlag },
+          ] as const).map(({ code, label, Flag }) => {
+            const active = lang === code
+            return (
+              <button
+                key={code}
+                type="button"
+                onClick={() => handleSelectLanguage(code)}
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-[var(--bg-hover)]"
+                style={active ? { background: 'var(--primary-glow)', color: 'var(--primary)' } : { color: 'var(--text-primary)' }}
+                role="option"
+                aria-selected={active}
+                lang={code}
+              >
+                <Flag />
+                <span className={`flex-1 ${active ? 'font-semibold' : 'font-medium'}`}>{label}</span>
+                {active && <Check className="size-4 shrink-0 stroke-[2.5]" aria-hidden="true" />}
+              </button>
+            )
+          })}
         </div>
       )}
     </div>

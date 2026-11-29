@@ -1,0 +1,292 @@
+/* ═══════════════════════════════════════════════════════════
+   Shared motion for every seasonal template.
+   Script: components/site/seasonal/* (mounted for any active template).
+   Markup opts in with attributes, so a template only adds art and colours:
+
+     data-tilt          3D tilt + glare under the mouse (TiltCards.tsx)
+     data-reveal        fade and rise in on scroll; --reveal-i staggers (ScrollEffects.tsx)
+     data-scroll-scene  gets [data-lit] while on screen and a --p scroll progress
+
+   Templates can tune the look with --seasonal-glare and --seasonal-shadow-hover.
+   Motion rules: transform/opacity only; prefers-reduced-motion turns it all off.
+   ═══════════════════════════════════════════════════════════ */
+
+/* 3D tilt + glare. TiltCards writes --rx/--ry/--gx/--gy on mouse devices only;
+   touch devices still get the plain lift on :hover. The scroll reveal (opacity and
+   the separate `translate` property) shares this transition list, because the tilt
+   rule must win over the cards' own transitions. */
+.restaurant-appearance[data-seasonal-template] [data-tilt] {
+  --reveal-delay: calc(var(--reveal-i, 0) * 110ms);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1), box-shadow .3s ease, opacity .7s ease var(--reveal-delay), translate .8s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay) !important;
+}
+.restaurant-appearance[data-seasonal-template] [data-tilt]:hover { --lift: -4px; box-shadow: var(--seasonal-shadow-hover, 0 18px 36px -18px rgb(0 0 0 / 35%)); }
+.restaurant-appearance[data-seasonal-template] [data-tilt][data-tilting] { transition: transform .12s ease-out, box-shadow .3s ease, opacity .7s ease, translate .8s cubic-bezier(.2, .7, .2, 1) !important; }
+.restaurant-appearance[data-seasonal-template] [data-tilt]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), var(--seasonal-glare, rgb(255 255 255 / 25%)), transparent 55%);
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template] [data-tilt][data-tilting]::after { opacity: 1; }
+
+/* Scroll reveal. Content is hidden only after the script has marked <html> ready,
+   so nothing is lost without script; reduced motion never sets the flag. */
+.restaurant-appearance[data-seasonal-template] [data-reveal] {
+  transition: opacity .7s ease calc(var(--reveal-i, 0) * 110ms), translate .8s cubic-bezier(.2, .7, .2, 1) calc(var(--reveal-i, 0) * 110ms);
+}
+[data-reveal-ready] .restaurant-appearance[data-seasonal-template] [data-reveal]:not([data-shown]) { opacity: 0; translate: 0 32px; }
+/* Menu cards keep DaisyUI's filter transition for their hover shadow alongside the reveal. */
+.restaurant-appearance[data-seasonal-template] .hover-3d[data-reveal] {
+  transition: filter 240ms ease-out, opacity .7s ease calc(var(--reveal-i, 0) * 90ms), translate .8s cubic-bezier(.2, .7, .2, 1) calc(var(--reveal-i, 0) * 90ms);
+}
+
+/* ── Page scenes beside a centred inner-page title (decor.PageArt) ──
+   Phones: a small pair in the flow above the title. md+: absolutely placed at the sides,
+   with side padding reserved on the header so long titles never run under the art.
+   Each figure's aspect-ratio comes from its artwork (inline style). */
+.season-page-art { display: flex; justify-content: center; align-items: flex-end; gap: 40px; height: 84px; margin-bottom: 14px; pointer-events: none; }
+.season-page-figure { display: block; height: 100%; animation: seasonPopIn .7s cubic-bezier(.2, .8, .3, 1.25) both; }
+.season-page-figure.is-right { animation-delay: .12s; }
+@media (min-width: 768px) {
+  .restaurant-appearance[data-seasonal-template] .season-page-head { position: relative; padding-inline: 150px; }
+  .season-page-art { position: absolute; inset: 0; height: auto; margin: 0; justify-content: space-between; align-items: center; }
+  .season-page-figure { height: 128px; }
+}
+
+/* ── Menu banner figures (decor.BannerArt); the banner's colours are per template ── */
+.restaurant-appearance[data-seasonal-template] .season-banner { padding-bottom: 5.4rem; border-bottom: 0; }
+.season-banner-figure {
+  position: absolute;
+  bottom: 12px;
+  height: 64px;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 40%));
+  animation: seasonPopIn .8s cubic-bezier(.2, .8, .3, 1.25) .1s both;
+}
+.season-banner-figure.is-left { left: max(4%, calc((100% - 1100px) / 2)); }
+.season-banner-figure.is-right { right: max(4%, calc((100% - 1100px) / 2)); animation-delay: .25s; }
+@media (min-width: 768px) {
+  .restaurant-appearance[data-seasonal-template] .season-banner { padding: 3.6rem 150px 3.6rem; }
+  .season-banner-figure { bottom: 10px; height: 122px; }
+}
+/* Phones: a short banner so the menu shows on the first screen. The figures move to the top
+   corners (beside the small table chip), where they can't cover the title or subtitle. */
+@media (max-width: 639px) {
+  .restaurant-appearance[data-seasonal-template] .season-banner { padding: 1.4rem 1rem 1.5rem; }
+  .season-banner-figure { top: 12px; bottom: auto; height: 40px; }
+  .season-banner-figure.is-left { left: 10px; }
+  .season-banner-figure.is-right { right: 10px; }
+}
+
+/* A little hop of joy when a mouse visits a scene. Figures never overlap content. */
+:is(.season-page-figure, .season-banner-figure) > svg { display: block; transform-origin: 50% 100%; }
+@media (hover: hover) {
+  .season-page-figure, .season-banner-figure { pointer-events: auto; }
+  :is(.season-page-figure, .season-banner-figure):hover > svg { animation: seasonJoy .9s cubic-bezier(.3, .7, .3, 1.3); }
+}
+
+@keyframes seasonPopIn { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes seasonJoy { 0%, 100% { transform: none; } 30% { transform: translateY(-8px) rotate(-4deg); } 60% { transform: translateY(0) rotate(3deg); } 80% { transform: rotate(-1deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .restaurant-appearance[data-seasonal-template] [data-tilt] { transition: none !important; }
+  .restaurant-appearance[data-seasonal-template] :is([data-reveal], .hover-3d[data-reveal]) { transition: none; }
+  .season-page-figure, .season-banner-figure, :is(.season-page-figure, .season-banner-figure) > svg { animation: none !important; }
+}
+
+/* Scene unit for hero props: 1px. Wide screens are handled by the page scale (lib/page-scale.ts),
+   which zooms the whole page uniformly, so scenes and content always keep their proportions. */
+.restaurant-appearance { --scene-u: 1px; }
+
+/* Footer scene (decor.FooterScene): the height always follows the width (no cap), so the
+   1800-wide artwork is shown whole at every screen size and zoom level, never sliced. */
+.season-footer-scene { display: block; width: 100%; height: max(110px, calc(9.45 * var(--vw))); }
+
+/* ── 3D ornaments (components/site/seasonal/Ornaments3D.tsx) ──
+   Glass baubles, an extruded star, gift cubes and glints, shared by templates.
+   Colour hook: --orn-gold (thread, sparkle). Moved from the Christmas stylesheet. */
+.orn-pendulum {
+  position: absolute;
+  display: flex;
+  width: var(--size);
+  margin-left: calc(var(--size) / -2);
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: ornPendulum var(--swing, 5s) ease-in-out var(--swing-delay, 0s) infinite alternate;
+  pointer-events: none;
+}
+.orn-thread { width: 1.5px; height: var(--len); background: linear-gradient(var(--orn-gold, #e0b04f), color-mix(in srgb, var(--orn-gold, #e0b04f) 60%, transparent)); }
+.orn-cap {
+  width: 34%;
+  height: calc(var(--size) * .16);
+  margin-bottom: -2%;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(90deg, #7a5313, #f6dc9a 35%, #b9862f 60%, #f6dc9a 80%, #7a5313);
+}
+.orn-orb {
+  --hi: #ff9a9a; --base: #c23b45; --lo: #4f0f15;
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  font-size: var(--size);
+  background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 95%) 0 4%, var(--hi) 13%, var(--base) 46%, var(--lo) 100%);
+  box-shadow: inset -.06em -.1em .16em rgb(0 0 0 / 30%), inset .04em .04em .1em rgb(255 255 255 / 25%), 0 .14em .24em -.06em rgb(0 0 0 / 35%);
+}
+.orn-orb-gold { --hi: #fff1c2; --base: #d9a441; --lo: #5c3f0c; }
+.orn-orb-pine { --hi: #9be7bf; --base: #2c7a59; --lo: #0a2c1f; }
+.orn-orb-silver { --hi: #ffffff; --base: #c3d1d8; --lo: #4d5f69; }
+.orn-orb-violet { --hi: #d9d3ff; --base: #6c61e0; --lo: #241b6b; }
+.orn-orb-rose { --hi: #ffc2d3; --base: #d6466f; --lo: #5c1028; }
+/* Glitter band slides sideways, which reads as the ball slowly turning. */
+.orn-orb-band {
+  position: absolute;
+  top: 50%;
+  left: -50%;
+  width: 200%;
+  height: 13%;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 55%) 0 4%, transparent 4% 8%);
+  mix-blend-mode: soft-light;
+  animation: ornOrbTurn 7s linear infinite;
+}
+
+/* Extruded star: five faces spread along Z inside a turning 3D box. */
+.orn-pendulum-star { perspective: 320px; }
+.orn-star3d {
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  animation: ornStarSpin 9s linear infinite;
+}
+.orn-star3d-face {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(calc((var(--layer) - 2) * var(--size) * .035));
+  filter: drop-shadow(0 0 calc(var(--size) * .12) rgb(242 201 122 / 45%));
+}
+
+/* Gift: CSS cube with ribbon cross and a standing bow. */
+.orn-gift { --gift: #c23b45; --gift-dark: #8d2630; --ribbon: #f2c97a; position: relative; display: block; width: var(--s); height: var(--s); perspective: 600px; }
+.orn-gift-pine { --gift: #2c7a59; --gift-dark: #1a4f39; }
+.orn-gift-violet { --gift: #6c61e0; --gift-dark: #3f348f; }
+.orn-gift-gold { --gift: #e0b04f; --gift-dark: #9a6b17; }
+.orn-gift-rose { --gift: #d6466f; --gift-dark: #8f2348; }
+.orn-ribbon-snow { --ribbon: #f4efe6; }
+.orn-ribbon-violet { --ribbon: #b3acf5; }
+.orn-gift-cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: ornGiftTurn var(--turn, 18s) linear var(--turn-delay, 0s) infinite;
+}
+.orn-gift-face {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
+    linear-gradient(160deg, var(--gift), var(--gift-dark));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+}
+.orn-gift-face.is-front { transform: translateZ(calc(var(--s) / 2)); }
+.orn-gift-face.is-back { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); filter: brightness(.8); }
+.orn-gift-face.is-right { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.88); }
+.orn-gift-face.is-left { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.88); }
+.orn-gift-face.is-top {
+  transform: rotateX(90deg) translateZ(calc(var(--s) / 2));
+  background:
+    linear-gradient(90deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
+    linear-gradient(0deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
+    linear-gradient(160deg, var(--gift), var(--gift-dark));
+  filter: brightness(1.12);
+}
+.orn-gift-face.is-bottom { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.6); }
+.orn-gift-bow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--s) * .56);
+  height: calc(var(--s) * .3);
+  transform: translate(-50%, -88%);
+}
+.orn-gift-bow::before,
+.orn-gift-bow::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 50%;
+  height: 100%;
+  border: max(2px, calc(var(--s) * .06)) solid var(--ribbon);
+  border-radius: 50% 50% 10% 50%;
+}
+.orn-gift-bow::before { left: 0; transform: rotate(-18deg); transform-origin: 100% 100%; }
+.orn-gift-bow::after { right: 0; border-radius: 50% 50% 50% 10%; transform: rotate(18deg); transform-origin: 0 100%; }
+.orn-gift-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -14%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(0 0 0 / 28%), transparent 70%);
+}
+
+.orn-sparkle {
+  position: absolute;
+  width: 3.2cqw;
+  min-width: 7px;
+  color: var(--orn-gold, #e0b04f);
+  opacity: 0;
+  animation: ornTwinkleStar var(--twinkle, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+@keyframes ornPendulum { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes ornOrbTurn { to { transform: translateX(25%); } }
+@keyframes ornStarSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes ornGiftTurn { from { transform: rotateX(-16deg) rotateY(0deg); } to { transform: rotateX(-16deg) rotateY(360deg); } }
+@keyframes ornTwinkleStar { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: .9; transform: scale(1) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .orn-pendulum, .orn-orb-band, .orn-star3d, .orn-gift-cube { animation: none; }
+  .orn-sparkle { animation: none; opacity: .6; }
+  .orn-gift-cube { transform: rotateX(-16deg) rotateY(-28deg); }
+  .orn-star3d { transform: rotateY(-20deg); }
+}
+
+/* ── Footer scenes rest while off screen (every device) ─────
+   SeasonalScrollEffects marks the scene [data-lit] only while it is visible. */
+[data-reveal-ready] .season-footer-scene:not([data-lit]) * { animation-play-state: paused !important; }
+
+/* ── Lite motion profile (phones and low-power devices) ─────
+   Chosen before first paint by lib/motion-boot.ts. Animations inside SVG artwork repaint
+   the whole drawing on the main thread every frame, and filters/blend modes on moving
+   layers multiply that cost, so lite keeps only cheap composited motion: falling snow or
+   confetti, swinging ornaments, the hero scene's layers and fireworks. Scenes stay as
+   still pictures. Measured on a CPU-throttled phone (see tests/perf notes in the PR). */
+:root[data-motion="lite"] .restaurant-appearance[data-seasonal-template] svg * { animation: none !important; transition: none !important; }
+:root[data-motion="lite"] .restaurant-appearance[data-seasonal-template] :is(.orn-orb-band, .orn-star3d-face) { animation: none !important; filter: none !important; mix-blend-mode: normal; }
+/* Atmosphere: fewer pieces, no blur or glow, no full-screen dust sheet. */
+:root[data-motion="lite"] .xmas-snow-dust { display: none; }
+:root[data-motion="lite"] :is(.xmas-flake, .ny-bubble-rise):nth-of-type(n+12) { display: none; }
+:root[data-motion="lite"] .xmas-flake { filter: none !important; will-change: transform; }
+:root[data-motion="lite"] .xmas-flake-sway { box-shadow: none !important; }
+/* Glass blur and blend modes on moving elements. */
+:root[data-motion="lite"] .xmas-step-badge { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-motion="lite"] .ny-discoball-facets { animation: none; mix-blend-mode: normal; opacity: .6; }
+/* Hero: three fireworks (every part composited); no sleigh crossing. */
+:root[data-motion="lite"] .ny-hero-sky .ny-firework:nth-child(n+4) { display: none; }
+:root[data-motion="lite"] .xmas-sky { display: none; }
+/* Footer fireworks over the city: two on a phone. */
+:root[data-motion="lite"] .ny-city-fireworks .ny-firework:nth-child(n+3) { display: none; }
+:root[data-motion="lite"] .ny-pendant { filter: none; }
+/* New Year sunburst: a large masked gradient layer; still and smaller in lite. */
+:root[data-motion="lite"] .ny-sunburst { animation: none; width: 60vmax; opacity: .3; }
+/* Water Festival: fewer drifting lights on phones; no lamp/lotus drop-shadows on moving layers. */
+:root[data-motion="lite"] .wf-glow:nth-child(n+9) { display: none; }
+:root[data-motion="lite"] :is(.wf-lamp, .wf-logo-lotus) { filter: none; }

@@ -6,17 +6,18 @@ import { MenuImage } from '@/components/site/MenuImage'
 import { ProductDetailModal } from '@/components/site/ProductDetailModal'
 import { useTableCart } from '@/components/site/TableCartProvider'
 
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Plus, Minus, FileText, ChevronRight, QrCode, Flower2, Sparkles } from 'lucide-react'
+import { Plus, Minus, FileText, ChevronRight, QrCode } from 'lucide-react'
 import { useGuestMenu } from '@/lib/use-guest-menu'
 import { useRestaurant } from '@/components/site/RestaurantProvider'
 import type { MenuItem } from '@/lib/types'
 import { useTheme } from '@/lib/theme-context'
 import { t } from '@/lib/i18n'
 import { GuestWifi } from '@/components/site/GuestWifi'
-import { SeasonalIcon } from '@/components/site/SeasonalIcon'
-import { seasonalTemplates } from '@/lib/seasonal-template'
+import { OrderBones, SkeletonRegion } from '@/components/site/SiteSkeleton'
+import { useSplashHold } from '@/components/site/SiteSplash'
+import { seasonalDecorFor } from '@/components/site/seasonal/registry'
 
 export default function OrderContent() {
   const searchParams = useSearchParams()
@@ -27,8 +28,10 @@ export default function OrderContent() {
   const { cart, addItem, updateQty } = useTableCart()
 
   const { visit, template } = useRestaurant()
-  const khmerNewYear = template === 'khmer_new_year'
+  const decor = seasonalDecorFor(template)
+  const themed = decor !== null
   const { items: menuItems, loading, error: menuError, reload: loadMenu } = useGuestMenu(table, token)
+  useSplashHold(loading)
   const [selectedCategory,  setSelectedCategory]  = useState<string>('all')
   const [detailItem,        setDetailItem]        = useState<MenuItem | null>(null)
 
@@ -42,39 +45,25 @@ export default function OrderContent() {
     ? menuItems
     : menuItems.filter(i => i.category === selectedCategory)
 
-  if (!canOrder) return <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center gap-5 px-6 py-12 text-center" style={{ color: 'var(--text-primary)' }}><QrCode size={48} style={{ color: 'var(--primary)' }} aria-hidden="true" /><h1 className="serif text-3xl font-bold">{lang === 'km' ? 'ស្កេន QR នៅតុ ដើម្បីកុម្ម៉ង់' : 'Scan your table QR to order'}</h1><p className="text-base leading-8" style={{ color: 'var(--text-secondary)' }}>{lang === 'km' ? 'QR កូដនៅតុរបស់អ្នកនឹងបើកម៉ឺនុយហាង និងភ្ជាប់ការកុម្ម៉ង់ទៅតុរបស់អ្នក។ សូមទាក់ទងបុគ្គលិក ប្រសិនបើអ្នកត្រូវការជំនួយ។' : 'The QR code on your table opens this shop’s menu and connects your order to your table. Please ask a staff member if you need help.'}</p></main>
+  if (!canOrder) return <main className="mx-auto flex min-h-[calc(60*var(--vh))] max-w-lg flex-col items-center justify-center gap-5 px-6 py-12 text-center" style={{ color: 'var(--text-primary)' }}><QrCode size={48} style={{ color: 'var(--primary)' }} aria-hidden="true" /><h1 className="serif text-3xl font-bold">{lang === 'km' ? 'ស្កេន QR នៅតុ ដើម្បីកុម្ម៉ង់' : 'Scan your table QR to order'}</h1><p className="text-base leading-8" style={{ color: 'var(--text-secondary)' }}>{lang === 'km' ? 'QR កូដនៅតុរបស់អ្នកនឹងបើកម៉ឺនុយហាង និងភ្ជាប់ការកុម្ម៉ង់ទៅតុរបស់អ្នក។ សូមទាក់ទងបុគ្គលិក ប្រសិនបើអ្នកត្រូវការជំនួយ។' : 'The QR code on your table opens this shop’s menu and connects your order to your table. Please ask a staff member if you need help.'}</p></main>
 
   /* ── Skeleton ── */
   if (loading) {
-    return (
-      <div className="mx-auto max-w-6xl px-6 py-10 space-y-6">
-        <div className="skeleton h-28 rounded-2xl" />
-        <div className="flex gap-2">
-          {[1,2,3,4].map(i => <div key={i} className="skeleton h-10 w-24 rounded-full" />)}
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[1,2,3,4,5,6,7,8].map(i => <div key={i} className="skeleton h-60 rounded-xl" />)}
-        </div>
-      </div>
-    )
+    return <SkeletonRegion label={lang === 'km' ? 'កំពុងផ្ទុកម៉ឺនុយ' : 'Loading menu'}><OrderBones /></SkeletonRegion>
   }
 
   return (
-    <div className={`pb-32 ${khmerNewYear ? 'khmer-new-year-menu' : ''}`}>
+    <div className="pb-32">
       {/* ── Page hero banner ── */}
-      <div className={`page-banner ${khmerNewYear ? 'khmer-new-year-banner' : ''}`}>
+      <div className={`page-banner ${themed ? 'season-banner' : ''}`}>
+        {decor && <decor.BannerArt />}
         <div className="hero-grain" aria-hidden="true" />
-        {khmerNewYear && <>
-          <div className="khmer-banner-art khmer-banner-art-left" aria-hidden="true"><Flower2 className="size-full" strokeWidth={1} /><Sparkles className="khmer-banner-sparkle" strokeWidth={1.5} /></div>
-          <div className="khmer-banner-art khmer-banner-art-right" aria-hidden="true"><Flower2 className="size-full" strokeWidth={1} /><Sparkles className="khmer-banner-sparkle" strokeWidth={1.5} /></div>
-        </>}
         <div className="relative z-10">
-          {khmerNewYear && <span className="khmer-menu-season-label"><SeasonalIcon template="khmer_new_year" className="size-4" />{lang === 'km' ? seasonalTemplates.khmer_new_year.labelKm : seasonalTemplates.khmer_new_year.label}</span>}
           <div className="table-chip mb-4">
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--fresh)' }} aria-hidden="true" />
             {t('tableLabel', lang)} {table ?? '—'}
           </div>
-          <h1 className="serif font-bold mb-2" style={{ fontSize: 'clamp(1.8rem,5vw,2.8rem)', color: '#edf0f4', lineHeight: 1.2 }}>
+          <h1 className="serif font-bold mb-2" style={{ fontSize: 'clamp(1.8rem,calc(5*var(--vw)),2.8rem)', color: '#edf0f4', lineHeight: 1.2 }}>
             {visit?.restaurant.name ?? t('menuTitle', lang)}
           </h1>
           <p style={{ color: 'rgba(237,240,244,0.58)', fontSize: '0.9rem' }}>
@@ -84,14 +73,14 @@ export default function OrderContent() {
       </div>
 
       {/* ── Content area ── */}
-      <div className="mx-auto max-w-6xl px-4 pt-7 sm:px-6">
-        <div className={khmerNewYear ? 'khmer-menu-wifi' : ''}><GuestWifi /></div>
+      <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-7">
+        <GuestWifi />
 
-        {khmerNewYear && <div className="khmer-menu-intro"><div><p className="khmer-menu-overline">{lang === 'km' ? 'ម៉ឺនុយ' : 'THE MENU'}</p><h2>{lang === 'km' ? 'ជ្រើសរើសមុខដែលអ្នកចូលចិត្ត' : 'Choose something lovely'}</h2></div><Flower2 className="size-7" strokeWidth={1.5} aria-hidden="true" /></div>}
 
         {/* Category pills */}
         <div
-          className={`flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-6 ${khmerNewYear ? 'khmer-menu-categories' : ''}`}
+          className="sticky top-16 z-30 -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 py-2 no-scrollbar sm:static sm:mx-0 sm:mb-6 sm:px-0 sm:pt-0 sm:pb-2"
+          style={{ background: 'var(--bg-base)' }}
           role="tablist"
           aria-label="Menu categories"
         >
@@ -103,14 +92,13 @@ export default function OrderContent() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(cat)}
-                className="flex-shrink-0 min-h-11 px-5 py-2 rounded-full text-sm font-semibold transition-all"
+                className={`flex-shrink-0 min-h-11 px-5 py-2 rounded-full text-sm font-semibold transition-all ${themed ? `season-category${active ? ' is-active' : ''}` : ''}`}
                 style={
-                  active
+                  themed ? undefined : active
                     ? { background: 'var(--primary)', color: 'var(--text-invert)', boxShadow: 'var(--shadow-primary)' }
                     : { background: 'var(--bg-surface)', border: '1px solid var(--bg-border)', color: 'var(--text-secondary)' }
                 }
               >
-                {khmerNewYear && active && <Flower2 className="mr-2 inline size-4 align-[-3px]" aria-hidden="true" />}
                 {cat === 'all' ? t('allCategories', lang) : cat}
               </button>
             )
@@ -119,8 +107,8 @@ export default function OrderContent() {
 
         {menuError && <p role="alert" className="mb-4">{lang === 'km' ? 'មិនអាចទាញយកមុខម្ហូបបានទេ។ សូមព្យាយាមម្តងទៀត។' : 'Could not load the menu.'} <button onClick={() => void loadMenu()} className="underline">{lang === 'km' ? 'ព្យាយាមម្តងទៀត' : 'Try again'}</button></p>}
         {/* Menu grid */}
-        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
-          {filteredItems.map(item => {
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
+          {filteredItems.map((item, index) => {
             const inCart  = cart.find(c => c.id === item.id)
             const inQty   = cart.filter(line => line.id === item.id).reduce((sum, line) => sum + line.quantity, 0)
             const addRemaining = remainingQuantity(cart, item, inCart?.notes ?? '', inCart?.sugar_level)
@@ -131,12 +119,14 @@ export default function OrderContent() {
                 key={item.id}
                 className="hover-3d group w-full h-full cursor-pointer"
                 onClick={() => setDetailItem(item)}
+                data-reveal={themed ? '' : undefined}
+                style={themed ? { '--reveal-i': index % 4 } as CSSProperties : undefined}
               >
-                <article className={`card flex flex-col h-full overflow-hidden ${khmerNewYear ? 'khmer-menu-product' : ''}`} style={{ zIndex: 2, pointerEvents: 'none' }}>
+                <article className={`card flex flex-col h-full overflow-hidden ${themed ? 'season-menu-card relative' : ''}`} style={{ zIndex: 2, pointerEvents: 'none' }}>
                   {/* ── Image — tap opens detail ── */}
                   <div
-                    className="relative w-full overflow-hidden flex-shrink-0"
-                    style={{ height: 150, background: 'var(--bg-elevated)' }}
+                    className="relative h-32 w-full flex-shrink-0 overflow-hidden sm:h-[150px]"
+                    style={{ background: 'var(--bg-elevated)' }}
                     onClick={() => setDetailItem(item)}
                     role="button"
                     tabIndex={0}
@@ -160,7 +150,6 @@ export default function OrderContent() {
                       </div>
                     </MenuImage>
 
-                    {khmerNewYear && <span className="khmer-menu-product-flower" aria-hidden="true"><Flower2 className="size-5" strokeWidth={1.5} /></span>}
 
                     {/* Category tag */}
                     <span
@@ -219,7 +208,7 @@ export default function OrderContent() {
 
                   {/* ── Price + quick-add row ── */}
                   <div
-                    className="px-3 pb-3 flex flex-col items-stretch gap-2"
+                    className="px-3 pb-3 flex flex-wrap items-center justify-between gap-2"
                     onClick={e => e.stopPropagation()}
                   >
                     <span className="font-bold text-sm" style={{ color: 'var(--primary)' }}>
@@ -227,12 +216,12 @@ export default function OrderContent() {
                     </span>
 
                     {!canOrder ? (
-                      <span className="text-xs font-semibold text-right" style={{ color: 'var(--text-secondary)' }}>
+                      <span className="w-full text-xs font-semibold text-right" style={{ color: 'var(--text-secondary)' }}>
                         {t('mustScanInShop', lang)}
                       </span>
                     ) : inQty > 0 && !item.sugar_levels?.length ? (
                       /* Inline stepper when already in cart */
-                      <div className="qty-stepper self-end" role="group" aria-label={`Quantity of ${item.name_en}`}>
+                      <div className="qty-stepper ml-auto" role="group" aria-label={`Quantity of ${item.name_en}`}>
                         <button
                           onClick={() => inCart && updateQty(cartItemKey(inCart), -1)}
                           aria-label="Remove one"
@@ -254,7 +243,7 @@ export default function OrderContent() {
                       /* Add button → opens detail modal */
                       <button
                         onClick={() => setDetailItem(item)}
-                        className="size-11 self-end flex items-center justify-center rounded-lg transition-all active:scale-90"
+                        className="size-11 shrink-0 flex items-center justify-center rounded-lg transition-all active:scale-90"
                         style={{
                           background: 'var(--primary)',
                           color: 'var(--text-invert)',
@@ -273,8 +262,7 @@ export default function OrderContent() {
             )
           })}
         </div>
-        {!menuError && filteredItems.length === 0 && <div className={`menu-empty-state ${khmerNewYear ? 'khmer-menu-empty' : ''}`} role="status">
-          {khmerNewYear && <Flower2 className="menu-empty-flower" strokeWidth={1.1} aria-hidden="true" />}
+        {!menuError && filteredItems.length === 0 && <div className="menu-empty-state" role="status">
           <div className="relative z-10"><h3>{selectedCategory === 'all' ? (lang === 'km' ? 'មិនទាន់មានមុខម្ហូបនៅឡើយទេ' : 'The menu is coming soon') : (lang === 'km' ? 'មិនមានមុខម្ហូបក្នុងប្រភេទនេះទេ' : 'Nothing in this category yet')}</h3><p>{lang === 'km' ? 'សូមពិនិត្យមើលម្តងទៀតនៅពេលក្រោយ។' : 'Please check back shortly or choose another category.'}</p></div>
         </div>}
       </div>

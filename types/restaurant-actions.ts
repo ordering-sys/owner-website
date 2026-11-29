@@ -4,6 +4,7 @@ import { resolveTableAccess } from '@/lib/table-access'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSugarSchemaUnavailable } from '@/lib/sugar'
 import { validCoordinates } from '@/lib/location'
+import { safeImageUrl } from '@/lib/shop-images'
 import type { RestaurantVisit } from '@/lib/restaurant-types'
 import type { MenuItem } from '@/lib/types'
 import { allow, clientIp, limits, RATE_LIMITED_MESSAGE } from '@/lib/rate-limit'
@@ -20,9 +21,12 @@ export async function getRestaurantVisit(number: string, token: string): Promise
       .select('public_accent_color, public_glass_color').eq('id', table.restaurant_id).maybeSingle()
     const { data: seasonal } = await createAdminClient().from('platform_restaurants')
       .select('public_template_key, public_template_starts_at, public_template_ends_at').eq('id', table.restaurant_id).maybeSingle()
+    // Separate query: if PUBLIC-SHOP-IMAGES-SETUP.sql is not applied yet, the site keeps its default images.
+    const { data: images } = await createAdminClient().from('platform_restaurants')
+      .select('public_hero_image_url, public_hero_second_image_url, public_story_image_url').eq('id', table.restaurant_id).maybeSingle()
     const hasCoordinates = validCoordinates(table.latitude, table.longitude)
     return { data: {
-      restaurant: { ...table.restaurant, description: profile?.public_description ?? null, aboutQuote: profile?.public_about_quote ?? null, address: profile?.public_address ?? null, phone: profile?.public_phone ?? null, email: profile?.public_email ?? null, hours: profile?.public_hours ?? null, accentColor: appearance?.public_accent_color ?? null, glassColor: appearance?.public_glass_color ?? null, templateKey: seasonal?.public_template_key ?? null, templateStartsAt: seasonal?.public_template_starts_at ?? null, templateEndsAt: seasonal?.public_template_ends_at ?? null },
+      restaurant: { ...table.restaurant, description: profile?.public_description ?? null, aboutQuote: profile?.public_about_quote ?? null, address: profile?.public_address ?? null, phone: profile?.public_phone ?? null, email: profile?.public_email ?? null, hours: profile?.public_hours ?? null, accentColor: appearance?.public_accent_color ?? null, glassColor: appearance?.public_glass_color ?? null, templateKey: seasonal?.public_template_key ?? null, templateStartsAt: seasonal?.public_template_starts_at ?? null, templateEndsAt: seasonal?.public_template_ends_at ?? null, heroImageUrl: safeImageUrl(images?.public_hero_image_url), heroSecondImageUrl: safeImageUrl(images?.public_hero_second_image_url), storyImageUrl: safeImageUrl(images?.public_story_image_url) },
       table: { number: table.number, latitude: hasCoordinates ? table.latitude : null, longitude: hasCoordinates ? table.longitude : null },
     } }
   } catch {

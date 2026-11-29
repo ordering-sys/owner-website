@@ -1,8 +1,9 @@
-import { Flower2, Snowflake, Sparkles, Waves } from 'lucide-react'
+import { Flower2, Sparkles, Waves } from 'lucide-react'
 import type { SeasonalTemplateKey } from '@/lib/seasonal-template'
+import { ChristmasSnowflake } from '@/components/site/christmas/ChristmasArt'
 
 export function SeasonalIcon({ template, className = 'size-5' }: { template: SeasonalTemplateKey; className?: string }) {
-  if (template === 'christmas') return <Snowflake className={className} aria-hidden="true" />
+  if (template === 'christmas') return <ChristmasSnowflake className={className} />
   if (template === 'khmer_new_year') return <Flower2 className={className} aria-hidden="true" />
   if (template === 'new_year') return <Sparkles className={className} aria-hidden="true" />
   if (template === 'water_festival') return <Waves className={className} aria-hidden="true" />

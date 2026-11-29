@@ -139,6 +139,23 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
+/* Zoom-aware viewport units. On screens wider than 1920px the whole page is scaled with CSS
+   zoom (lib/page-scale.ts sets zoom and --page-zoom on <html>); zoom does not adjust viewport
+   units, so always size with these instead of raw vw/vh (a test enforces it). */
+:root {
+  --page-zoom: 1;
+  --vw: calc(1vw / var(--page-zoom));
+  --vh: calc(1vh / var(--page-zoom));
+  --dvh: calc(1dvh / var(--page-zoom));
+  --svh: calc(1svh / var(--page-zoom));
+  --lvh: calc(1lvh / var(--page-zoom));
+}
+/* Print at the page's natural size. */
+@media print {
+  html { zoom: 1 !important; }
+  :root { --page-zoom: 1 !important; }
+}
+
 body {
   background-color: var(--bg-base);
   color: var(--text-primary);
@@ -213,7 +230,7 @@ input, select, textarea { font-size: 16px; }
 
 .heading-hero {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-size: clamp(2.6rem, calc(6 * var(--vw)), 4.2rem);
   font-weight: 700;
   line-height: 1.12;
   color: #edf0f4;  /* always light — over dark hero */
@@ -222,7 +239,7 @@ input, select, textarea { font-size: 16px; }
 
 .heading-section {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-size: clamp(1.6rem, calc(4 * var(--vw)), 2.2rem);
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.2;
@@ -301,6 +318,10 @@ input, select, textarea { font-size: 16px; }
 }
 .btn-outline:hover  { background: rgba(255,255,255,0.12); border-color: rgba(237,240,244,0.6); transform: translateY(-1px); }
 .btn-outline:active { transform: translateY(0); }
+/* The base style is white-on-glass for dark backgrounds; light mode needs dark ink.
+   Contrast on --bg-base: text 17.5:1, border 3.4:1, hover border 3.3:1. */
+[data-theme="light"] .btn-outline { background: var(--bg-surface); color: var(--text-primary); border-color: #7d8796; }
+[data-theme="light"] .btn-outline:hover { background: var(--bg-hover); border-color: var(--primary); }
 
 /* ── Icon button ── */
 .btn-icon {
@@ -357,15 +378,90 @@ input, select, textarea { font-size: 16px; }
 /* ═══════════════════════════════════════════════════════════
    SKELETON
    ═══════════════════════════════════════════════════════════ */
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
+/* Bones (components/site/SiteSkeleton.tsx). In a layer so Tailwind rounded-* utilities can shape them.
+   Full motion: a sheen sweeps across each bone using transform only (compositor, no repaint).
+   Lite profile (phones/low-end): no per-bone sweep, one opacity pulse on the whole region.
+   Reduced motion: static. The region fades in after 150ms so quick loads never flash. */
+@layer components {
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.625rem;
+    /* Warm amber tint (follows the shop's accent colour) instead of flat grey. */
+    background: color-mix(in srgb, var(--primary) 15%, var(--bg-surface));
+    --skeleton-sheen: rgb(var(--brand-rgb) / 18%);
+  }
+  [data-theme="light"] .skeleton { --skeleton-sheen: rgb(255 255 255 / 75%); }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);
+    animation: skeleton-sweep 1.6s ease-in-out infinite;
+  }
 }
-.skeleton {
-  background: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-elevated) 50%, var(--bg-surface) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.6s infinite;
-  border-radius: 0.625rem;
+@keyframes skeleton-sweep { to { transform: translateX(100%); } }
+@keyframes skeleton-pulse { 50% { opacity: .5; } }
+@keyframes skeleton-in { from { opacity: 0; } to { opacity: 1; } }
+.site-skeleton-in { animation: skeleton-in .25s ease .15s both; }
+html[data-motion="lite"] .skeleton::after { display: none; }
+html[data-motion="lite"] .site-skeleton-pulse { animation: skeleton-pulse 1.6s ease-in-out .4s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { display: none; }
+  .site-skeleton-pulse, .site-skeleton-in { animation: none; }
+}
+
+/* First-load splash (components/site/SiteSplash.tsx): the shop's mark with gentle ripples, its
+   name, and a slim progress line, in the shop's own accent colour. One mount for the whole first
+   load; fades out once. Everything animates transform/opacity only; the glow is static. */
+.site-splash {
+  position: fixed; inset: 0; z-index: 90; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 2rem 1.25rem calc(2rem + 8 * var(--vh)); text-align: center;
+  color: var(--text-primary);
+  background:
+    radial-gradient(60% 45% at 50% 42%, rgb(var(--brand-rgb) / 16%), transparent 70%),
+    var(--bg-base);
+  transition: opacity .35s ease, visibility .35s;
+}
+.site-splash.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+.site-splash-mark { position: relative; display: grid; place-items: center; width: 168px; height: 168px; margin-bottom: 1.5rem; }
+.site-splash-ripple {
+  position: absolute; inset: 44px; border-radius: 30px;
+  border: 1.5px solid rgb(var(--brand-rgb) / 55%);
+  animation: splash-ripple 2.4s cubic-bezier(.2, .6, .35, 1) infinite;
+}
+.site-splash-ripple:nth-child(2) { animation-delay: 1.2s; }
+.site-splash-logo {
+  position: relative; display: grid; place-items: center; width: 80px; height: 80px; border-radius: 26px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--primary-light), var(--primary) 55%, var(--primary-dark));
+  box-shadow: 0 18px 40px -10px rgb(var(--brand-rgb) / 60%), inset 0 1px 0 rgb(255 255 255 / 30%);
+  animation: splash-breathe 2.4s ease-in-out infinite;
+}
+.site-splash-logo svg { margin-top: 6px; }
+.site-splash-steam { position: absolute; top: 11px; left: 50%; display: flex; gap: 5px; transform: translateX(-62%); }
+.site-splash-steam i { display: block; width: 3px; height: 11px; border-radius: 99px; background: rgb(255 255 255 / 85%); opacity: 0; animation: splash-steam 1.8s ease-out infinite; }
+.site-splash-steam i:nth-child(2) { animation-delay: .45s; }
+.site-splash-steam i:nth-child(3) { animation-delay: .9s; }
+.site-splash-name { max-width: min(28rem, 100%); font-size: clamp(1.75rem, calc(5 * var(--vw)), 2.4rem); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.site-splash-label { margin-top: .6rem; font-size: .95rem; color: var(--text-secondary); }
+.site-splash-progress { position: relative; display: block; width: 148px; height: 3px; margin-top: 1.5rem; overflow: hidden; border-radius: 99px; background: rgb(var(--brand-rgb) / 18%); }
+.site-splash-progress i { position: absolute; inset: 0; width: 45%; border-radius: inherit; background: linear-gradient(90deg, transparent, var(--primary), var(--primary-light)); animation: splash-progress 1.3s cubic-bezier(.45, 0, .25, 1) infinite; }
+@keyframes splash-ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+@keyframes splash-breathe { 50% { transform: scale(1.04); } }
+@keyframes splash-steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-7px); } }
+@keyframes splash-progress { from { transform: translateX(-100%); } to { transform: translateX(225%); } }
+/* Lite (phones, low-end): one ripple and the progress line; no breathing or steam. */
+html[data-motion="lite"] .site-splash-ripple:nth-child(2),
+html[data-motion="lite"] .site-splash-steam { display: none; }
+html[data-motion="lite"] .site-splash-logo { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .site-splash { transition: none; }
+  .site-splash-ripple, .site-splash-steam { display: none; }
+  .site-splash-logo, .site-splash-progress i { animation: none; }
+  .site-splash-progress i { width: 100%; opacity: .6; }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -437,7 +533,7 @@ input, select, textarea { font-size: 16px; }
   position: relative;
   width: 100%;
   max-width: 520px;
-  max-height: 92vh;
+  max-height: calc(92 * var(--vh));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -447,7 +543,7 @@ input, select, textarea { font-size: 16px; }
   box-shadow: var(--shadow-modal);
 }
 @media (min-width: 640px) {
-  .modal-panel { border-radius: 1.25rem; max-height: 88vh; margin: 1rem; }
+  .modal-panel { border-radius: 1.25rem; max-height: calc(88 * var(--vh)); margin: 1rem; }
 }
 
 @keyframes slideUp {
@@ -497,7 +593,7 @@ input, select, textarea { font-size: 16px; }
   overflow: hidden;
 }
 @media (min-width: 768px) {
-  .hero-section { min-height: 88vh; }
+  .hero-section { min-height: calc(88 * var(--vh)); }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -527,89 +623,11 @@ input, select, textarea { font-size: 16px; }
 .seasonal-ribbon span { font-size: 1.2rem; line-height: 1; }
 .restaurant-appearance[data-seasonal-template] .animate-bean-fall:nth-child(3n) { color: var(--primary-light); filter: drop-shadow(0 0 8px var(--primary-glow)); }
 .restaurant-appearance[data-seasonal-template="water_festival"] .animate-bean-fall:nth-child(3n) { color: #78d7f2; }
-.restaurant-appearance[data-seasonal-template="christmas"] {
-  --christmas-green: #16734d;
-  --christmas-gold: #9b6916;
-  --christmas-ice: #397b9e;
-}
-[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] {
-  --christmas-green: #8bd7a9;
-  --christmas-gold: #f4ca78;
-  --christmas-ice: #cfebfa;
-}
-
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card {
-  border-color: rgb(var(--brand-rgb) / 28%);
-  background: linear-gradient(135deg, rgb(var(--brand-rgb) / 7%), transparent 68%), var(--bg-card);
-  box-shadow: var(--shadow-sm);
-  isolation: isolate;
-}
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, var(--christmas-green), var(--primary), var(--christmas-gold));
-  opacity: .85;
-  animation: christmasCardGlow 5s ease-in-out infinite;
-}
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-icon {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  margin-bottom: 1.25rem;
-  border-radius: 14px;
-  color: #fff;
-  background: #16734d;
-  box-shadow: 0 8px 18px rgba(22, 115, 77, .18);
-  animation: christmasIconFloat 4.5s ease-in-out infinite;
-}
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(2) .christmas-step-icon { background: #c73343; box-shadow: 0 8px 18px rgba(199, 51, 67, .18); animation-delay: -1.5s; }
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(3) .christmas-step-icon { background: #a97318; box-shadow: 0 8px 18px rgba(169, 115, 24, .18); animation-delay: -3s; }
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-watermark {
-  position: absolute;
-  right: -10px;
-  bottom: -14px;
-  width: 100px;
-  height: 100px;
-  color: var(--christmas-green);
-  opacity: .08;
-  transform: rotate(-12deg);
-  pointer-events: none;
-}
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(2) .christmas-step-watermark { color: var(--primary); }
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card:nth-child(3) .christmas-step-watermark { color: var(--christmas-gold); }
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-menu-card { border-color: rgb(var(--brand-rgb) / 25%); }
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-menu-icon {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgb(var(--brand-rgb) / 18%);
-  border-radius: 11px;
-  color: var(--primary);
-  background: var(--bg-card);
-  box-shadow: var(--shadow-sm);
-}
-@keyframes christmasCardGlow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
-@keyframes christmasIconFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) {
-  .restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-card::before,
-  .restaurant-appearance[data-seasonal-template="christmas"] .christmas-step-icon { animation: none; }
-}
-@keyframes seasonalSnow { 0%, 100% { transform: translateX(-9px) rotate(-20deg); } 50% { transform: translateX(13px) rotate(24deg); } }
+/* Christmas template styles live in app/christmas.css */
 @keyframes seasonalFlower { 0%, 100% { transform: translateX(-8px) rotate(-16deg); } 50% { transform: translateX(15px) rotate(30deg); } }
 @keyframes seasonalLantern { 0%, 100% { transform: translateX(0) rotate(-8deg); } 50% { transform: translateX(8px) rotate(8deg); } }
 @keyframes seasonalStars { 0%, 100% { transform: scale(.8) rotate(-12deg); } 50% { transform: scale(1.12) rotate(14deg); } }
 @keyframes seasonalWaves { 0%, 100% { transform: translateX(-12px) translateY(0); } 50% { transform: translateX(12px) translateY(-6px); } }
-.restaurant-appearance[data-seasonal-template="christmas"] .seasonal-ornament { animation-name: seasonalSnow; }
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .seasonal-ornament { animation-name: seasonalFlower; }
 .restaurant-appearance[data-seasonal-template="chinese_new_year"] .seasonal-ornament { animation-name: seasonalLantern; }
 .restaurant-appearance[data-seasonal-template="new_year"] .seasonal-ornament { animation-name: seasonalStars; }
@@ -848,20 +866,11 @@ input, select, textarea { font-size: 16px; }
     opacity: 1;
   }
   100% {
-    transform: translateY(calc(100vh + 160px)) rotate(360deg);
+    transform: translateY(calc(calc(100 * var(--vh)) + 160px)) rotate(360deg);
     opacity: 0;
   }
 }
 
-@keyframes christmasFall {
-  0% { transform: translateY(-80px) rotate(-12deg); opacity: 0; }
-  12%, 88% { opacity: .72; }
-  100% { transform: translateY(calc(100vh + 160px)) rotate(18deg); opacity: 0; }
-}
-.restaurant-appearance[data-seasonal-template="christmas"] .christmas-particle { animation-name: christmasFall; }
-@media (max-width: 639px) {
-  .restaurant-appearance[data-seasonal-template="christmas"] .christmas-particle:nth-child(n+9) { display: none; }
-}
 
 .animate-bean-fall {
   animation-name: beanFall;
@@ -949,89 +958,12 @@ input, select, textarea { font-size: 16px; }
   border-bottom: 1px solid var(--bg-border);
   background: linear-gradient(145deg, #1c2030 0%, #10121a 58%, #0d0f12 100%);
 }
+/* Phones: a short banner so the page content (the menu) starts on the first screen. */
+@media (max-width: 639px) {
+  .page-banner { padding: 1.4rem 1rem 1.5rem; }
+  .page-banner .table-chip { margin-bottom: 0.6rem; }
+}
 
-.restaurant-appearance[data-seasonal-template="khmer_new_year"] .khmer-new-year-banner {
-  min-height: 250px;
-  display: grid;
-  place-items: center;
-  border-bottom: 3px solid #cba85f;
-  background: linear-gradient(115deg, #17362e, #17493d 52%, #17362e);
-}
-.khmer-new-year-banner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(90deg, transparent 0 78px, rgba(242, 212, 150, .045) 79px 80px);
-}
-.khmer-menu-season-label {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  margin-bottom: 1rem;
-  padding: .4rem .8rem;
-  border: 1px solid rgba(244, 213, 151, .45);
-  border-radius: .6rem;
-  background: rgba(9, 32, 27, .35);
-  color: #f4d597;
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: .03em;
-}
-.khmer-banner-art {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  width: clamp(92px, 12vw, 185px);
-  height: clamp(92px, 12vw, 185px);
-  color: #e8c77e;
-  opacity: .26;
-  pointer-events: none;
-  animation: khmerFlowerDrift 7s ease-in-out infinite;
-}
-.khmer-banner-art-left { left: max(3%, calc((100vw - 1200px) / 2)); transform: translateY(-50%) rotate(-18deg); }
-.khmer-banner-art-right { right: max(3%, calc((100vw - 1200px) / 2)); transform: translateY(-50%) rotate(18deg); animation-delay: -3.5s; }
-.khmer-banner-sparkle { position: absolute; top: 0; right: -15%; width: 22%; height: 22%; color: #f4d597; }
-@keyframes khmerFlowerDrift {
-  0%, 100% { translate: 0 0; opacity: .22; }
-  50% { translate: 0 -8px; opacity: .34; }
-}
-.khmer-menu-wifi > div {
-  background: linear-gradient(90deg, rgb(var(--seasonal-secondary-rgb) / 9%), var(--bg-card));
-  box-shadow: inset 3px 0 var(--primary);
-}
-.khmer-menu-intro {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 1.75rem 0 1rem;
-  padding-bottom: .9rem;
-  border-bottom: 1px solid var(--bg-border);
-  color: var(--primary);
-}
-.khmer-menu-overline { margin-bottom: .25rem; color: var(--primary); font-size: .68rem; font-weight: 800; letter-spacing: .14em; }
-.khmer-menu-intro h2 { color: var(--text-primary); font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.25rem, 3vw, 1.7rem); font-weight: 700; }
-.khmer-menu-categories { padding-top: .25rem; }
-.restaurant-appearance[data-seasonal-template="khmer_new_year"] .khmer-menu-product {
-  border-color: rgb(var(--seasonal-secondary-rgb) / 35%);
-  box-shadow: inset 0 3px var(--primary), var(--shadow-sm);
-}
-.khmer-menu-product-flower {
-  position: absolute;
-  right: .65rem;
-  bottom: .65rem;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgb(var(--seasonal-secondary-rgb) / 30%);
-  border-radius: .6rem;
-  background: var(--bg-card);
-  color: var(--primary);
-  box-shadow: var(--shadow-sm);
-}
 .menu-empty-state {
   position: relative;
   display: grid;
@@ -1047,17 +979,9 @@ input, select, textarea { font-size: 16px; }
 }
 .menu-empty-state h3 { color: var(--text-primary); font-size: 1.15rem; font-weight: 700; }
 .menu-empty-state p { margin-top: .4rem; color: var(--text-secondary); font-size: .88rem; line-height: 1.6; }
-.khmer-menu-empty { border-color: rgb(var(--seasonal-secondary-rgb) / 35%); background: linear-gradient(135deg, rgb(var(--seasonal-secondary-rgb) / 10%), var(--bg-card) 70%); }
-.menu-empty-flower { position: absolute; right: -36px; bottom: -48px; width: 200px; height: 200px; color: var(--primary); opacity: .08; transform: rotate(-18deg); }
-@media (max-width: 639px) {
-  .khmer-banner-art { opacity: .12; }
-  .khmer-banner-art-left { left: -40px; }
-  .khmer-banner-art-right { right: -40px; }
-}
-@media (prefers-reduced-motion: reduce) { .khmer-banner-art { animation: none; } }
-
 .nav-link {
   padding: 0.5rem 0.8rem;
+  white-space: nowrap; /* a menu word never breaks onto two lines */
   border-radius: 0.5rem;
   font-size: 0.875rem;
   font-weight: 600;
@@ -1177,7 +1101,7 @@ input, select, textarea { font-size: 16px; }
 }
 .cart-drawer {
   height: 100%;
-  height: 100dvh;
+  height: calc(100 * var(--dvh));
   animation: cartSlideIn 0.24s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 @keyframes cartSlideIn {
@@ -1424,5 +1348,85 @@ input, select, textarea { font-size: 16px; }
   animation: bounceSlight 2.6s ease-in-out infinite;
 }
 
-
-
+/* Light/dark switch: the new theme spreads in a circle from the button pressed
+   (lib/theme-transition.ts, View Transitions). Browsers without the API switch at once. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal .6s cubic-bezier(.4, 0, .2, 1); }
+@keyframes theme-reveal {
+  from { clip-path: circle(0% at var(--theme-x, 50%) var(--theme-y, 0%)); }
+  to { clip-path: circle(150% at var(--theme-x, 50%) var(--theme-y, 0%)); }
+}
+@media (prefers-reduced-motion: reduce) { ::view-transition-new(root) { animation: none; } }
+/* Order tracking (components/site/tracking/StatusVisuals.tsx). Transform/opacity only; SVGs are static. */
+.track-hero {
+  position: relative; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%;
+  color: var(--tone);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tone) 22%, transparent), color-mix(in srgb, var(--tone) 8%, transparent));
+  border: 1.5px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--tone) 60%, transparent);
+}
+.track-hero svg { position: relative; }
+.track-hero-ripple { position: absolute; inset: -1.5px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--tone) 55%, transparent); animation: track-ripple 2.2s cubic-bezier(.2, .6, .35, 1) infinite; }
+.track-hero.is-ready { animation: track-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.track-steam { position: absolute; top: 15px; left: 50%; display: flex; gap: 5px; transform: translateX(-50%); }
+.track-steam i { display: block; width: 3px; height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--tone) 70%, transparent); opacity: 0; animation: track-steam 1.8s ease-out infinite; }
+.track-steam i:nth-child(2) { animation-delay: .45s; }
+.track-steam i:nth-child(3) { animation-delay: .9s; }
+.track-line { position: absolute; top: 18px; height: 3px; border-radius: 99px; overflow: hidden; background: var(--bg-border); }
+.track-fill { position: absolute; inset: 0; border-radius: inherit; transform-origin: left center; background: linear-gradient(90deg, var(--primary-dark), var(--primary)); transition: transform .8s cubic-bezier(.4, 0, .2, 1); }
+.track-fill.is-running::after { content: ''; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 55%), transparent); animation: track-flow 1.6s ease-in-out infinite; }
+.track-step {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  color: var(--text-dim); background: var(--bg-elevated); border: 1px solid var(--bg-border);
+  transition: background-color .4s, color .4s, border-color .4s;
+}
+.track-step.is-done { color: var(--text-invert); background: var(--primary); border-color: var(--primary); }
+.track-step.is-active { color: var(--text-invert); background: var(--primary); border-color: var(--primary); box-shadow: 0 6px 18px -6px rgb(var(--brand-rgb) / 70%); }
+.track-step.is-active::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid rgb(var(--brand-rgb) / 45%); animation: track-ripple 2s cubic-bezier(.2, .6, .35, 1) infinite; }
+@keyframes track-ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
+@keyframes track-pop { from { transform: scale(.85); } to { transform: scale(1); } }
+@keyframes track-steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes track-flow { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+/* Lite (phones, low-end): keep the moving light and the active pulse, drop the hero ripple and steam. */
+html[data-motion="lite"] .track-hero-ripple, html[data-motion="lite"] .track-steam { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .track-hero-ripple, .track-steam, .track-fill.is-running::after, .track-step.is-active::before { display: none; }
+  .track-hero.is-ready { animation: none; }
+  .track-fill { transition: none; }
+}
+/* Product detail (components/site/ProductDetailModal.tsx): one compact card on every screen —
+   a bottom sheet on phones, a centred 440px card from 640px. Short photo that fades into the panel
+   (white product shots don't glare), tight details, quantity + Add in the always-visible footer. */
+.product-modal { max-width: 440px; }
+.product-modal-close {
+  position: absolute; top: 1.25rem; right: 1.25rem; z-index: 3;
+  display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; border-radius: 999px;
+  color: #fff; background: rgb(0 0 0 / 45%); backdrop-filter: blur(8px);
+  transition: background-color .15s;
+}
+.product-modal-close:hover { background: rgb(0 0 0 / 65%); }
+/* Inset photo in a natural 16:10 frame, so the whole product shows (no thin, heavily cropped band). */
+.product-modal-media {
+  position: relative; flex-shrink: 0; margin: 0.75rem 0.75rem 0; aspect-ratio: 16 / 10;
+  max-height: calc(34 * var(--vh)); overflow: hidden; border-radius: 1rem;
+  background: var(--bg-elevated); box-shadow: inset 0 0 0 1px var(--bg-border);
+}
+.product-modal-main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.product-modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.9rem 1.25rem 1.1rem; }
+/* Add button sized like the stepper beside it (44px), calmer than the site's large CTA. */
+.product-add { height: 44px; min-height: 44px; padding: 0 1rem; border-radius: 0.75rem; font-size: 0.9rem; font-weight: 700; box-shadow: 0 4px 14px -6px rgba(48, 201, 160, 0.55); }
+.product-add:hover { box-shadow: 0 6px 18px -6px rgba(48, 201, 160, 0.65); transform: none; }
+.product-modal-footer { flex-shrink: 0; padding: 0.875rem 1.25rem max(0.875rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--bg-border); background: var(--bg-modal); }
+.product-sugar { display: grid; gap: 4px; padding: 4px; border-radius: 0.85rem; background: var(--bg-elevated); border: 1px solid var(--bg-border); }
+.product-sugar button {
+  min-height: 40px; border-radius: 0.6rem; font-size: 0.85rem; font-weight: 600;
+  color: var(--text-secondary); background: transparent; transition: background-color .15s, color .15s;
+}
+.product-sugar button:hover { color: var(--text-primary); background: var(--bg-hover); }
+.product-sugar button[aria-pressed="true"] { color: var(--text-invert); background: var(--primary); box-shadow: 0 4px 12px -4px rgb(var(--brand-rgb) / 60%); }
+.product-note-toggle {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0 0.25rem;
+  font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); transition: color .15s;
+}
+.product-note-toggle:hover { color: var(--fresh); }

@@ -1,0 +1,383 @@
+/* ═══════════════════════════════════════════════════════════
+   WATER FESTIVAL seasonal template — "River of Lights"
+   (Bon Om Touk · Bandaet Prateep · Sampeah Preah Khae · Ak Ambok)
+   Markup: components/site/water-festival/*. Only active under
+   .restaurant-appearance[data-seasonal-template="water_festival"].
+   Shared motion and layout: app/seasonal.css.
+
+   Contrast (WCAG AA): light teal ink #0d5a73 7.2:1 and lotus ink #b8325f 5.4:1 on cream;
+   white on the teal button 4.6–6.1:1; dark gold #f7dc93 10.8:1 and teal #7fd3ea 8.6:1
+   on night cards. --wf-gold is decoration only, never text.
+
+   Motion: every loop runs on HTML layers with transform/opacity (composited); animations
+   inside SVG artwork are a desktop extra that the lite profile stops. Loops are 3s or slower,
+   except the paddle stroke (a desktop-only SVG detail).
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Tokens ─────────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="water_festival"] {
+  --wf-gold: #e8b85a;
+  --wf-ink: #0d5a73;
+  --wf-lotus-ink: #b8325f;
+  --wf-teal: #2fa3c4;
+  --wf-card: #fbf7ef;
+  --wf-card-2: #eef7f9;
+  --wf-card-edge: rgb(47 163 196 / 32%);
+  --wf-section-a: #fbf7ef;
+  --wf-section-b: #edf6f8;
+  --wf-shadow: 0 1px 2px rgb(13 90 115 / 7%), 0 8px 20px rgb(13 90 115 / 9%), 0 18px 36px -20px rgb(242 154 58 / 28%);
+  --wf-shadow-hover: 0 2px 4px rgb(13 90 115 / 10%), 0 16px 32px rgb(13 90 115 / 14%), 0 28px 48px -22px rgb(242 154 58 / 38%);
+  --wf-shore: #7fa9b7;
+  --wf-shore-far: #b3d0d9;
+  --wf-edge: #a8761f;
+  --wf-water: #cfe6ec;
+  --seasonal-glare: rgb(255 255 255 / 40%);
+  --seasonal-shadow-hover: var(--wf-shadow-hover);
+  --orn-gold: var(--wf-gold);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="water_festival"] {
+  --wf-gold: #f2c662;
+  --wf-ink: #7fd3ea;
+  --wf-lotus-ink: #ff9fc0;
+  --wf-card: #0f2c3a;
+  --wf-card-2: #0b2230;
+  --wf-card-edge: rgb(127 211 234 / 22%);
+  --wf-section-a: #071b26;
+  --wf-section-b: #0b2531;
+  --wf-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px rgb(0 0 0 / 35%);
+  --wf-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(127 211 234 / 22%);
+  --wf-shore: #143746;
+  --wf-shore-far: #0d2733;
+  --wf-edge: #e8b85a;
+  --wf-water: #082431;
+  --seasonal-glare: rgb(255 255 255 / 10%);
+}
+
+/* ── Hero background, buttons, nav ──────────────────────── */
+.restaurant-appearance[data-seasonal-template="water_festival"] .hero-bg {
+  background-color: #fbf7ef;
+  background-image:
+    radial-gradient(ellipse 35% 45% at 84% 16%, rgb(255 241 201 / 70%), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgb(47 163 196 / 22%), transparent 70%),
+    linear-gradient(180deg, #e7f2f6 0%, #fbf7ef 60%, #e6f2f5 100%);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="water_festival"] .hero-bg {
+  background-color: #061a24;
+  background-image:
+    radial-gradient(ellipse 35% 45% at 84% 16%, rgb(255 241 201 / 16%), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgb(47 163 196 / 22%), transparent 70%),
+    linear-gradient(180deg, #0b2a3a 0%, #071d28 60%, #05151d 100%);
+}
+.restaurant-appearance[data-seasonal-template="water_festival"] .hero-bg::before { background-image: radial-gradient(circle at 1px 1px, rgb(232 184 90 / 60%) 1px, transparent 0); }
+
+.restaurant-appearance[data-seasonal-template="water_festival"] .btn-primary:not(:disabled) {
+  background: linear-gradient(165deg, #1f7f9f 0%, #176a87 55%, #0f5168 100%);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(15 81 104 / 60%), inset 0 0 0 1px rgb(247 220 147 / 45%), inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+.restaurant-appearance[data-seasonal-template="water_festival"] .btn-primary:not(:disabled):hover { box-shadow: 0 10px 26px -8px rgb(15 81 104 / 70%), inset 0 0 0 1px rgb(247 220 147 / 75%), inset 0 1px 0 rgb(255 255 255 / 28%); }
+.restaurant-appearance[data-seasonal-template="water_festival"] .btn-outline { background: rgb(255 255 255 / 72%); color: #13617c; border-color: rgb(19 97 124 / 55%); }
+.restaurant-appearance[data-seasonal-template="water_festival"] .btn-outline:hover { background: #e8f4f7; border-color: #13617c; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="water_festival"] .btn-outline { background: rgb(15 44 58 / 60%); color: #f4efe6; border-color: rgb(247 220 147 / 55%); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="water_festival"] .btn-outline:hover { background: rgb(247 220 147 / 12%); border-color: var(--wf-gold); }
+.restaurant-appearance[data-seasonal-template="water_festival"] .nav-link.is-active { background: rgb(47 163 196 / 12%); box-shadow: inset 0 -2px 0 var(--wf-gold); }
+
+/* ── Cards: river paper, wave edge at the top ───────────── */
+.restaurant-appearance[data-seasonal-template="water_festival"] :is(.season-step-card, .season-menu-card, .season-card) {
+  border-color: var(--wf-card-edge);
+  background:
+    radial-gradient(circle at 20% 30%, rgb(47 163 196 / 18%) 0 .8px, transparent 1.4px) 0 0 / 38px 38px,
+    linear-gradient(165deg, var(--wf-card), var(--wf-card-2));
+  box-shadow: var(--wf-shadow);
+  isolation: isolate;
+}
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-step-card { z-index: 2; }
+.restaurant-appearance[data-seasonal-template="water_festival"] :is(.season-step-card, .season-menu-card, .season-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 4px;
+  background: radial-gradient(circle at 6px -2px, transparent 5px, var(--wf-gold) 5.5px 6.5px, transparent 7px) 0 0 / 12px 4px repeat-x;
+  opacity: .85;
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-step-row { position: relative; overflow: hidden; }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-step-row > span:first-child { color: var(--wf-lotus-ink); }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-chip { color: var(--wf-ink); background: rgb(47 163 196 / 12%); box-shadow: inset 0 0 0 1px rgb(47 163 196 / 26%); }
+.restaurant-appearance[data-seasonal-template="water_festival"] :is(article.season-card:nth-child(3n + 2) .season-chip, div:nth-child(3n + 2) > .season-chip) { color: var(--wf-lotus-ink); background: rgb(232 111 154 / 12%); box-shadow: inset 0 0 0 1px rgb(232 111 154 / 26%); }
+.restaurant-appearance[data-seasonal-template="water_festival"] :is(article.season-card:nth-child(3n) .season-chip, div:nth-child(3n) > .season-chip) { color: #8a5a10; background: rgb(232 184 90 / 16%); box-shadow: inset 0 0 0 1px rgb(232 184 90 / 34%); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="water_festival"] :is(article.season-card:nth-child(3n) .season-chip, div:nth-child(3n) > .season-chip) { color: #f7dc93; }
+
+/* About quote: night river panel with moonlight. */
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-quote {
+  border-color: rgb(247 220 147 / 30%) !important;
+  background:
+    radial-gradient(circle at 82% 18%, #fff4d6 0 15px, rgb(255 241 201 / 55%) 16px, rgb(255 241 201 / 14%) 26px, transparent 62px),
+    radial-gradient(circle, rgb(255 255 255 / 50%) 0 1px, transparent 1.6px) 0 0 / 46px 46px,
+    repeating-linear-gradient(180deg, transparent 0 12px, rgb(127 211 234 / 9%) 12px 14px) 0 100% / 100% 20% no-repeat,
+    linear-gradient(170deg, #12384a, #0b2a3a 60%, #061c27) !important;
+  box-shadow: var(--wf-shadow);
+}
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-quote > [aria-hidden="true"] { display: none; }
+
+/* Menu categories: river pills; the selected one is teal with a gold edge. */
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-category { color: var(--text-secondary); background: var(--wf-card); border: 1px solid var(--wf-card-edge); box-shadow: 0 1px 2px rgb(13 90 115 / 8%); }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-category:hover { color: var(--text-primary); border-color: var(--wf-gold); }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-category.is-active {
+  color: #fff;
+  background: linear-gradient(165deg, #1f7f9f, #176a87 55%, #0f5168);
+  border-color: transparent;
+  box-shadow: 0 6px 16px -6px rgb(15 81 104 / 60%), inset 0 0 0 1px rgb(247 220 147 / 55%);
+}
+
+/* ── Greeting ribbon ────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="water_festival"] .wf-ribbon {
+  position: relative;
+  overflow: hidden;
+  color: var(--wf-ink);
+  border-color: var(--wf-card-edge);
+  background: linear-gradient(90deg, rgb(47 163 196 / 12%), rgb(232 184 90 / 14%));
+  box-shadow: var(--wf-shadow);
+}
+.restaurant-appearance[data-seasonal-template="water_festival"] .wf-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 45%) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: wfSheen 6s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+
+/* ── Hero: river of lights ──────────────────────────────── */
+.wf-hero { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.wf-hero[data-paused] * { animation-play-state: paused !important; }
+.wf-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -1px), 0);
+  transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+}
+.wf-star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff6dc; box-shadow: 0 0 6px 1px rgb(255 246 220 / 70%); opacity: .2; animation: wfTwinkle var(--twinkle, 4s) ease-in-out var(--twinkle-delay, 0s) infinite; }
+.wf-hero-moon .wf-moon { position: absolute; top: 4%; right: 4%; width: clamp(96px, calc(15 * var(--vw)), calc(210 * var(--scene-u))); height: auto; animation: wfMoonGlow 8s ease-in-out infinite; }
+/* Tall enough that boats, crews and floats are never cut off; the water itself starts lower down. */
+.wf-river { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(150px, calc(26 * var(--vh)), calc(230 * var(--scene-u))); overflow: hidden; }
+.wf-river::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgb(47 163 196 / 22%) 52%, rgb(13 90 115 / 30%)); }
+[data-theme="dark"] .wf-river::before { background: linear-gradient(180deg, transparent 30%, rgb(11 42 58 / 70%) 52%, rgb(4 18 26 / 90%)); }
+/* Moonlight on the water: a shimmering column under the moon. */
+.wf-moon-path { position: absolute; top: 34%; right: calc(4% + clamp(96px, calc(15 * var(--vw)), calc(210 * var(--scene-u))) / 2 - 45px); width: 90px; height: 66%; background: repeating-linear-gradient(180deg, rgb(255 241 201 / 70%) 0 1.5px, transparent 1.5px 7px); -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 10%, transparent 80%); mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 10%, transparent 80%); opacity: .45; animation: wfShimmer 3.6s ease-in-out infinite alternate; }
+/* Wave bands: wide tiled stripes sliding sideways (one composited layer each). */
+.wf-wave { position: absolute; left: -200px; right: -200px; height: 14px; background: radial-gradient(ellipse 30px 7px at 30px 14px, transparent 6px, rgb(127 211 234 / 55%) 6.5px 8px, transparent 8.5px) 0 0 / 60px 14px repeat-x; }
+.wf-wave.is-far { top: 40%; opacity: .5; animation: wfFlow 9s linear infinite; }
+.wf-wave.is-mid { top: 62%; opacity: .7; animation: wfFlow 7s linear infinite reverse; }
+.wf-wave.is-near { top: 86%; opacity: .85; animation: wfFlow 5.5s linear infinite; }
+/* Boat race: two rival crews cross the river together and trade the lead (wfDuelA and wfDuelB
+   pass each other twice), then the river rests before the next heat. The far boat runs
+   behind the floats, the near boat in front. */
+.wf-boat-lane { position: absolute; inset: 0; container-type: inline-size; }
+.wf-boat-run { position: absolute; left: 0; aspect-ratio: 300 / 90; transform: translateX(-110%); animation: wfDuelA 24s linear 1s infinite; }
+.wf-boat-run.is-near { bottom: 4%; width: clamp(200px, calc(29 * var(--vw)), calc(420 * var(--scene-u))); }
+.wf-boat-run.is-far { bottom: 45%; width: clamp(150px, calc(20 * var(--vw)), calc(290 * var(--scene-u))); animation-name: wfDuelB; --stroke-delay: -.55s; }
+.wf-boat-bob { display: block; width: 100%; height: 100%; animation: wfSurge 1.6s ease-in-out var(--stroke-delay, 0s) infinite; }
+
+/* One racing boat: crew layer behind, hull on top. The crew rocks through the stroke as one
+   composited layer (skewing about the seats swings heads forward while the blades sweep back). */
+.wf-dragon-boat { position: relative; display: block; }
+.wf-dragon-boat > :is(.wf-boat-crew, .wf-boat-hull) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wf-boat-crew { transform-origin: 50% 62%; animation: wfStroke 1.6s cubic-bezier(.5, 0, .3, 1) var(--stroke-delay, 0s) infinite; }
+.wf-boat-crew > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wf-boat-wake { position: absolute; left: -6%; bottom: 6%; width: 86%; height: 14%; border-radius: 50%; background: radial-gradient(ellipse at 100% 50%, rgb(234 248 252 / 55%), transparent 70%); opacity: .4; transform-origin: 100% 50%; animation: wfWake 1.6s ease-out var(--stroke-delay, 0s) infinite; }
+/* Illuminated floats and candle boats bobbing on the current. */
+.wf-float { position: absolute; bottom: 12%; width: clamp(110px, calc(13 * var(--vw)), calc(190 * var(--scene-u))); aspect-ratio: 160 / 110; animation: wfDrift 7s ease-in-out infinite alternate; }
+.wf-float.is-a { left: 50%; }
+.wf-float.is-b { left: 74%; animation-delay: -3.5s; }
+.wf-candle { position: absolute; bottom: 6%; width: clamp(34px, calc(4 * var(--vw)), calc(52 * var(--scene-u))); aspect-ratio: 120 / 130; animation: wfDrift 6s ease-in-out infinite alternate; }
+.wf-candle.is-a { left: 44%; animation-delay: -1.6s; }
+.wf-candle.is-b { left: 92%; animation-delay: -4.2s; }
+@media (max-width: 767px) {
+  .wf-river { height: clamp(130px, calc(22 * var(--vh)), 180px); }
+  .wf-float.is-a { left: 58%; }
+  .wf-float.is-b, .wf-candle.is-b { display: none; }
+  .wf-hero-moon .wf-moon { width: 86px; top: 2%; opacity: .9; }
+  .wf-moon-path { display: none; }
+}
+
+/* Light theme: a deep teal halo behind the float lights so they read on the pale river. */
+:root:not([data-theme="dark"]) .wf-prateep-halo { stroke: #0d5a73; opacity: .28; }
+
+/* Artwork details (desktop extra; the lite profile keeps these still). */
+.wf-float-light { animation: wfLight 3.4s ease-in-out infinite; }
+.wf-moon { overflow: visible; }
+
+/* ── Small decorations ──────────────────────────────────── */
+.wf-section-divider { position: absolute; top: 4px; left: 0; right: 0; z-index: 2; width: 100%; height: 30px; pointer-events: none; }
+.wf-header-lanterns { position: absolute; left: 0; right: 0; bottom: -14px; width: 100%; height: 22px; pointer-events: none; }
+.wf-string-lantern { animation: wfLight 3.6s ease-in-out infinite; }
+.wf-label-mark { width: 16px; height: 16px; flex-shrink: 0; }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
+.wf-wave-rule { display: block; width: 110px; height: 10px; background: radial-gradient(ellipse 9px 5px at 9px 10px, transparent 4px, var(--wf-gold) 4.5px 6px, transparent 6.5px) 0 0 / 18px 10px repeat-x; }
+.wf-logo-lotus { position: absolute; top: -12px; right: -8px; width: 20px; height: 20px; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); animation: wfBob 4s ease-in-out infinite alternate; }
+
+/* Hanging lotus lamp on menu cards. */
+.wf-menu-tag { position: absolute; top: 0; right: 28px; z-index: 4; pointer-events: none; }
+.wf-lamp { position: absolute; left: 0; top: 0; display: flex; width: 24px; margin-left: -12px; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: wfSwing 4.6s ease-in-out infinite alternate; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 25%)); }
+.wf-lamp-thread { width: 1.5px; height: var(--len); background: var(--wf-gold); }
+.wf-lamp-body { width: 24px; height: auto; overflow: visible; }
+
+/* Steps: badge + watermark. */
+.wf-step-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--wf-card-edge);
+  border-radius: 16px;
+  color: var(--wf-ink);
+  background: rgb(255 255 255 / 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), var(--wf-shadow);
+  animation: wfBob 6s ease-in-out infinite alternate;
+}
+[data-theme="dark"] .wf-step-badge { background: rgb(255 255 255 / 6%); }
+.wf-step-badge-art { display: grid; place-items: center; }
+.wf-step-watermark { position: absolute; right: -14px; bottom: -18px; z-index: 0; width: 120px; height: 120px; color: var(--wf-ink); opacity: .08; transform: rotate(-8deg); pointer-events: none; }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-step-card:nth-child(2) :is(.wf-step-badge, .wf-step-watermark) { color: var(--wf-lotus-ink); animation-delay: -2s; }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-step-card:nth-child(3) :is(.wf-step-badge, .wf-step-watermark) { color: #b07a1a; animation-delay: -4s; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="water_festival"] .season-step-card:nth-child(3) :is(.wf-step-badge, .wf-step-watermark) { color: #f7dc93; }
+
+/* Sections. */
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-steps {
+  background:
+    radial-gradient(ellipse 40% 60% at 0% 100%, rgb(47 163 196 / 12%), transparent 70%),
+    radial-gradient(ellipse 35% 50% at 100% 0%, rgb(232 111 154 / 8%), transparent 70%),
+    linear-gradient(180deg, var(--wf-section-a), var(--wf-section-b));
+}
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-story {
+  background:
+    radial-gradient(ellipse 35% 55% at 25% 50%, rgb(242 154 58 / 12%), transparent 70%),
+    linear-gradient(180deg, var(--wf-section-b), var(--wf-section-a));
+}
+
+/* Story photo: gold frame, lanterns along the top, lotus at the corners. */
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-photo { box-shadow: 0 0 0 3px var(--wf-gold), 0 0 0 7px var(--wf-card), 0 0 0 8px var(--wf-card-edge), 0 26px 50px -22px rgb(13 90 115 / 40%); }
+.wf-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.wf-photo-lanterns { position: absolute; top: -10px; left: -2%; width: 104%; height: auto; overflow: visible; }
+.wf-photo-lotus { position: absolute; bottom: -16px; width: clamp(40px, calc(5 * var(--vw)), 60px); aspect-ratio: 1; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+.wf-photo-lotus.is-left { left: -14px; }
+.wf-photo-lotus.is-right { right: -14px; }
+
+/* ── Inner pages ────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-page-figure { filter: drop-shadow(0 6px 10px rgb(13 90 115 / 16%)); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="water_festival"] .season-page-figure { filter: none; }
+.wf-scene { display: block; overflow: visible; }
+.wf-scene :is(.wf-steam, .wf-incense-smoke, .wf-flame) { transform-box: fill-box; }
+.wf-steam, .wf-incense-smoke { transform-origin: 50% 100%; opacity: 0; animation: wfSteam 3.6s ease-out infinite; }
+.wf-flame { transform-origin: 50% 100%; animation: wfFlame 3s ease-in-out infinite; }
+.wf-ripple-group { animation: wfLight 3.4s ease-in-out infinite; }
+
+/* Menu banner: the night river (its heading stays light in both themes). */
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-banner {
+  background:
+    radial-gradient(ellipse at 50% 115%, rgb(242 154 58 / 22%), transparent 60%),
+    linear-gradient(170deg, #12384a 0%, #0b2a3a 55%, #061c27 100%);
+}
+.wf-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.wf-banner-stars { position: absolute; inset: 0; background-image: radial-gradient(circle, rgb(255 255 255 / 75%) 0 1px, transparent 1.6px), radial-gradient(circle, rgb(247 220 147 / 70%) 0 1px, transparent 1.6px); background-size: 120px 90px, 190px 130px; background-position: 10px 30px, 70px 60px; opacity: .6; }
+.wf-banner-water { position: absolute; left: 0; right: 0; bottom: 0; height: 38px; background: linear-gradient(180deg, transparent, rgb(47 163 196 / 30%)); }
+.wf-banner-lane { position: absolute; left: 0; right: 0; bottom: 6px; height: 46px; container-type: inline-size; }
+.wf-banner-boat { position: absolute; left: 0; bottom: 0; width: 150px; aspect-ratio: 300 / 90; transform: translateX(-110%); animation: wfRace 18s linear 1s infinite; opacity: .9; }
+
+/* ── Footer: the riverfront at night ────────────────────── */
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-footer {
+  border-top: 0;
+  background: linear-gradient(180deg, var(--wf-section-a) 0%, var(--wf-section-b) 45%, var(--wf-section-a) 100%);
+}
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-footer .site-footer-accent { display: none; }
+.wf-riverfront { position: relative; overflow: hidden; }
+/* The riverfront is 1800 × 240: its height follows the width at every screen size. */
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-footer-scene { height: max(150px, calc(13.4 * var(--vw))); }
+.wf-riverfront-art { display: block; width: 100%; height: 100%; }
+.wf-shore { transform: translateY(calc((1 - var(--p, 1)) * 18px)); transition: transform .35s ease-out; }
+.wf-riverfront-layer { position: absolute; inset: 0; pointer-events: none; }
+.wf-front-float { position: absolute; bottom: 3%; width: max(72px, calc(7.5 * var(--vw))); aspect-ratio: 160 / 110; opacity: .35; transform: translateY(6px); transition: opacity .8s ease var(--d, 0s), transform .8s ease var(--d, 0s); animation: wfDrift 7s ease-in-out infinite alternate; }
+/* Floats light up one by one while the riverfront is on screen. */
+.wf-riverfront[data-lit] .wf-front-float, :root:not([data-reveal-ready]) .wf-front-float { opacity: 1; }
+.wf-front-lane { position: absolute; inset: 0; container-type: inline-size; }
+.wf-front-boat { position: absolute; left: 0; bottom: 1%; width: max(150px, calc(15 * var(--vw))); aspect-ratio: 300 / 90; transform: translateX(-110%); }
+.wf-front-boat.is-far { bottom: 17%; width: max(110px, calc(11 * var(--vw))); --stroke-delay: -.55s; }
+.wf-riverfront[data-lit] .wf-front-boat { animation: wfDuelA 20s linear .6s infinite; }
+.wf-riverfront[data-lit] .wf-front-boat.is-far { animation-name: wfDuelB; }
+/* Fireworks over the palace: each burst blooms and fades (transform + opacity only). */
+.wf-front-fireworks { position: absolute; inset: 0; }
+.wf-burst { position: absolute; width: max(44px, calc(4.6 * var(--vw))); aspect-ratio: 1; opacity: 0; transform: translate(-50%, -50%) scale(.15); }
+.wf-burst > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wf-riverfront[data-lit] .wf-burst { animation: wfBurst 5.6s cubic-bezier(.15, .7, .3, 1) var(--delay, 0s) infinite; }
+:root:not([data-theme="dark"]) .wf-burst { filter: saturate(1.3) brightness(.85); }
+@media (max-width: 639px) { .wf-burst:nth-child(n+3) { display: none; } }
+.wf-front-water { position: absolute; left: -200px; right: -200px; bottom: 6%; height: 12px; background: radial-gradient(ellipse 30px 6px at 30px 12px, transparent 5px, rgb(127 211 234 / 50%) 5.5px 7px, transparent 7.5px) 0 0 / 60px 12px repeat-x; animation: wfFlow 7s linear infinite; }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-footer .footer-qr-strip { border-color: var(--wf-card-edge); background: linear-gradient(165deg, var(--wf-card), var(--wf-card-2)); box-shadow: var(--wf-shadow), inset 3px 0 var(--wf-gold); }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-footer .footer-qr-mark { color: var(--wf-ink); background: rgb(47 163 196 / 12%); border-color: rgb(47 163 196 / 28%); }
+.wf-footer-wish { display: inline-flex; align-items: center; gap: .45rem; color: var(--wf-ink); font-weight: 600; }
+
+/* ── Atmosphere: warm lantern lights drifting up ────────── */
+.wf-glows { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.wf-glow {
+  position: absolute;
+  bottom: -20px;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0 20%, var(--hue) 45%, transparent 72%);
+  opacity: 0;
+  animation: wfRise var(--rise) linear var(--delay) infinite;
+}
+@media (max-width: 639px) { .wf-glow:nth-child(n+11) { display: none; } }
+
+/* ── Keyframes ──────────────────────────────────────────── */
+@keyframes wfSheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes wfBurst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.15); } 5% { opacity: 1; } 38% { opacity: .95; transform: translate(-50%, -50%) scale(1); } 62%, 100% { opacity: 0; transform: translate(-50%, -42%) scale(1.1); } }
+@keyframes wfTwinkle { 0%, 100% { opacity: .15; } 50% { opacity: .95; } }
+@keyframes wfMoonGlow { 0%, 100% { transform: scale(1); opacity: .95; } 50% { transform: scale(1.03); opacity: 1; } }
+@keyframes wfShimmer { from { opacity: .35; transform: scaleX(.85); } to { opacity: .7; transform: scaleX(1.1); } }
+@keyframes wfFlow { to { transform: translateX(60px); } }
+@keyframes wfRace { 0% { transform: translateX(-110%); } 70%, 100% { transform: translateX(calc(100cqw + 10%)); } }
+@keyframes wfBob { from { transform: translateY(-2px) rotate(-1deg); } to { transform: translateY(2px) rotate(1deg); } }
+@keyframes wfDrift { from { transform: translate(-6px, 0) rotate(-1.5deg); } to { transform: translate(6px, -3px) rotate(1.5deg); } }
+/* Catch (lean forward, blades reach) → drive (pull back) → recover. */
+@keyframes wfStroke { 0%, 100% { transform: skewX(13deg); } 42% { transform: skewX(-15deg); } 60% { transform: skewX(-12deg); } }
+/* The boat surges on each drive and settles on the recovery. */
+@keyframes wfSurge { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 45% { transform: translate(7px, -1.5px) rotate(-.6deg); } 70% { transform: translate(5px, 0) rotate(.2deg); } }
+@keyframes wfWake { 0% { opacity: .25; transform: scaleX(.7); } 45% { opacity: .7; transform: scaleX(1); } 100% { opacity: .25; transform: scaleX(.75); } }
+/* Two crews: B jumps ahead, A reels it in and edges the finish. */
+@keyframes wfDuelA { 0% { transform: translateX(-110%); } 25% { transform: translateX(calc(22cqw - 50%)); } 50% { transform: translateX(calc(52cqw - 50%)); } 75%, 100% { transform: translateX(calc(100cqw + 15%)); } }
+@keyframes wfDuelB { 0% { transform: translateX(-110%); } 25% { transform: translateX(calc(30cqw - 50%)); } 50% { transform: translateX(calc(50cqw - 50%)); } 75%, 100% { transform: translateX(calc(100cqw + 15%)); } }
+@keyframes wfLight { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes wfSwing { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes wfSteam { 0% { opacity: 0; transform: translateY(6px) scaleX(.8); } 30% { opacity: .8; } 100% { opacity: 0; transform: translateY(-14px) scaleX(1.25); } }
+@keyframes wfFlame { 0%, 100% { transform: scale(1, 1) skewX(0deg); } 25% { transform: scale(.92, 1.08) skewX(-4deg); } 50% { transform: scale(1.05, .94) skewX(3deg); } 75% { transform: scale(.97, 1.05) skewX(-2deg); } }
+@keyframes wfRise { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 12% { opacity: .9; } 50% { transform: translate3d(var(--wobble, 0px), -calc(55 * var(--vh)), 0); } 88% { opacity: .55; } 100% { opacity: 0; transform: translate3d(0, -calc(110 * var(--vh)), 0); } }
+
+/* ── Reduced motion: a calm, still river ────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .wf-star, .wf-hero-moon .wf-moon, .wf-moon-path, .wf-wave, .wf-boat-bob, .wf-boat-crew, .wf-boat-wake, .wf-float, .wf-candle, .wf-float-light,
+  .wf-string-lantern, .wf-logo-lotus, .wf-lamp, .wf-step-badge, .wf-scene *, .wf-front-float, .wf-front-water, .wf-ripple-group { animation: none !important; }
+  .restaurant-appearance[data-seasonal-template="water_festival"] .wf-ribbon::after { animation: none; opacity: 0; }
+  .wf-star { opacity: .6; }
+  /* Boats wait moored on the river instead of racing. */
+  .wf-boat-run { animation: none !important; }
+  .wf-boat-run.is-near { transform: translateX(4cqw); }
+  .wf-boat-run.is-far { transform: translateX(22cqw); }
+  .wf-front-lane, .wf-banner-lane, .wf-front-fireworks { display: none; }
+  .wf-glow { animation: none; opacity: .5; transform: translateY(calc(var(--still-y) * -1)); }
+  .wf-steam, .wf-incense-smoke { opacity: .6; }
+}
+
+/* Light theme: the pale river needs deeper wave lines to read. */
+:root:not([data-theme="dark"]) .wf-wave, :root:not([data-theme="dark"]) .wf-front-water { background-image: radial-gradient(ellipse 30px 7px at 30px 14px, transparent 6px, rgb(31 127 159 / 45%) 6.5px 8px, transparent 8.5px); }
+
+/* Menu banner: the boat passes behind the moon and the candle boat. */
+.wf-banner-lane { z-index: 0; }
+.wf-banner-art .season-banner-figure { z-index: 1; }

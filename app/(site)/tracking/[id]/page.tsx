@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { CheckCircle, Clock, ChefHat, Sparkles, Phone } from 'lucide-react'
+import { CheckCircle, Phone } from 'lucide-react'
+import { OrderProgress, StatusHero, TrackIcon } from '@/components/site/tracking/StatusVisuals'
 import { type Order } from '@/lib/types'
 import { getTrackedOrder, sendWaiterAlert } from './actions'
 import { tableQs } from '@/lib/table-qs'
@@ -10,6 +11,8 @@ import { consumeOrderPlaced, readOrderAccess } from '@/lib/order-access'
 import { getLocation } from '@/lib/location'
 import { useTheme } from '@/lib/theme-context'
 import { t } from '@/lib/i18n'
+import { SkeletonRegion, TrackingBones } from '@/components/site/SiteSkeleton'
+import { useSplashHold } from '@/components/site/SiteSplash'
 
 const STATUS_ORDER = ['pending', 'preparing', 'ready', 'completed'] as const
 
@@ -27,6 +30,7 @@ function TrackingContent() {
   const [loadedKey, setLoadedKey] = useState('')
   const order = loadedKey === key ? orderState : null
   const loading = loadedKey !== key
+  useSplashHold(loading)
   const [callingWaiter, setCallingWaiter] = useState(false)
   const [waiterCalled, setWaiterCalled] = useState(false)
   const orderAccess = table && token ? { table, token } : null
@@ -120,22 +124,20 @@ function TrackingContent() {
   /* ── Loading ── */
   if (loading) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-8 space-y-4">
-        {successNotice}
-        <div className="skeleton h-24 rounded-2xl" />
-        <div className="skeleton h-64 rounded-2xl" />
-        <div className="skeleton h-48 rounded-2xl" />
-      </div>
+      <>
+        {successNotice && <div className="mx-auto max-w-lg px-4 pt-8">{successNotice}</div>}
+        <SkeletonRegion><TrackingBones /></SkeletonRegion>
+      </>
     )
   }
 
   if (!order) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center px-4">
+      <div className="flex flex-col items-center justify-center min-h-[calc(60*var(--vh))] gap-4 text-center px-4">
         {successNotice}
-        <div className="w-16 h-16 rounded-full flex items-center justify-center text-2xl"
-          style={{ background: 'rgba(224,82,82,0.1)', border: '1px solid rgba(224,82,82,0.3)' }}>
-          ⚠️
+        <div className="w-16 h-16 rounded-full flex items-center justify-center"
+          style={{ background: 'rgba(224,82,82,0.1)', border: '1px solid rgba(224,82,82,0.3)', color: 'var(--red-err)' }}>
+          <TrackIcon name="alert" size={28} />
         </div>
         <p className="font-bold text-lg serif" style={{ color: 'var(--text-primary)' }}>{t(syncError ? 'trackingUnavailable' : 'orderNotFound', lang)}</p>
         {syncError && <button type="button" onClick={() => setRetryKey(value => value + 1)} className="btn-primary">{t('tryAgain', lang)}</button>}
@@ -154,9 +156,9 @@ function TrackingContent() {
   }
 
   const steps = [
-    { key: 'pending',   label: t('statusPendingStep',   lang), icon: <Clock    className="w-4 h-4" /> },
-    { key: 'preparing', label: t('statusPreparingStep', lang), icon: <ChefHat  className="w-4 h-4" /> },
-    { key: 'ready',     label: t('statusReadyStep',     lang), icon: <Sparkles className="w-4 h-4" /> },
+    { key: 'pending',   label: t('statusPendingStep',   lang) },
+    { key: 'preparing', label: t('statusPreparingStep', lang) },
+    { key: 'ready',     label: t('statusReadyStep',     lang) },
   ]
 
   return (
@@ -166,7 +168,7 @@ function TrackingContent() {
         <div className="hero-grain" aria-hidden="true" />
         <div className="relative z-10">
           <p className="label-overline mb-2" style={{ color: 'var(--primary-light)' }}>{t('orderLabel', lang)}</p>
-          <h1 className="serif font-bold" style={{ fontSize: 'clamp(1.5rem,4vw,2rem)', color: '#edf0f4' }}>
+          <h1 className="serif font-bold" style={{ fontSize: 'clamp(1.5rem,calc(4*var(--vw)),2rem)', color: '#edf0f4' }}>
             #{order.id.slice(0, 8).toUpperCase()}
           </h1>
           <p className="text-xs mt-1" style={{ color: 'rgba(237,240,244,0.5)' }}>
@@ -180,54 +182,11 @@ function TrackingContent() {
 
         {/* ── Status card ── */}
         <div className="card p-6 text-center">
-          {/* Animated icon */}
-          <div className="flex justify-center mb-4">
-            <StatusIcon status={order.status} />
-          </div>
-
-          <div className={`inline-flex px-3 py-1 rounded-full text-xs font-bold mb-3 status-${order.status}`}>
+          <div className={`inline-flex px-3 py-1 rounded-full text-xs font-bold mb-5 status-${order.status}`} role="status">
             {statusLabel[order.status]}
           </div>
-
-          {/* Progress track */}
-          <div className="relative mt-6">
-            <div className="absolute top-4 left-[calc(16.67%)] right-[calc(16.67%)] h-0.5" style={{ background: 'var(--bg-border)' }} aria-hidden="true" />
-            <div
-              className="absolute top-4 left-[calc(16.67%)] h-0.5 transition-all duration-700"
-              style={{
-                background: 'var(--primary)',
-                width: currentIdx <= 0 ? '0%' : currentIdx === 1 ? '50%' : '100%',
-              }}
-              aria-hidden="true"
-            />
-            <div className="relative flex justify-around">
-              {steps.map((step, i) => {
-                const done   = currentIdx > i
-                const active = currentIdx === i
-                return (
-                  <div key={step.key} className="flex flex-col items-center gap-2 w-1/3">
-                    <div
-                      className="w-8 h-8 rounded-full flex items-center justify-center z-10 transition-all duration-500"
-                      style={
-                        done   ? { background: 'var(--green-ok)', color: '#fff', boxShadow: '0 0 10px rgba(76,175,130,0.4)' } :
-                        active ? { background: 'var(--primary)', color: 'var(--text-invert)', boxShadow: 'var(--shadow-primary)' } :
-                                 { background: 'var(--bg-elevated)', color: 'var(--text-dim)', border: '1px solid var(--bg-border)' }
-                      }
-                      aria-hidden="true"
-                    >
-                      {step.icon}
-                    </div>
-                    <p
-                      className="text-[11px] font-semibold text-center"
-                      style={{ color: done || active ? 'var(--text-primary)' : 'var(--text-dim)' }}
-                    >
-                      {step.label}
-                    </p>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
+          <StatusHero status={order.status} lang={lang} />
+          {order.status !== 'cancelled' && <OrderProgress currentIndex={currentIdx} steps={steps} />}
         </div>
 
         {/* ── Order summary ── */}
@@ -295,7 +254,7 @@ function TrackingContent() {
             className="card p-6 text-center"
             style={{ border: '1px solid rgba(200,145,58,0.3)', background: 'rgba(200,145,58,0.05)' }}
           >
-            <p className="text-4xl mb-3" aria-hidden="true">☕</p>
+            <span className="mx-auto mb-3 grid size-14 place-items-center rounded-full" style={{ background: 'var(--primary-glow)', color: 'var(--primary)' }}><TrackIcon name="cup" size={28} /></span>
             <p className="font-bold text-lg serif" style={{ color: 'var(--primary)' }}>{t('thankYou', lang)}</p>
             <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{t('enjoyMeal', lang)}</p>
           </div>
@@ -312,22 +271,5 @@ function TrackingContent() {
 }
 
 export default function TrackingPage() {
-  return <Suspense fallback={<p role="status" className="p-8 text-center">កំពុងផ្ទុក… / Loading…</p>}><TrackingContent /></Suspense>
-}
-
-function StatusIcon({ status }: { status: Order['status'] }) {
-  const cls = 'w-14 h-14'
-  const ring = (c: string, shadow: string, child: React.ReactNode) => (
-    <div className="w-20 h-20 rounded-full flex items-center justify-center"
-      style={{ background: `${c}18`, border: `1.5px solid ${c}44`, boxShadow: shadow }}>
-      {child}
-    </div>
-  )
-  switch (status) {
-    case 'pending':   return ring('var(--blue-info)',   'none',                            <Clock    className={`${cls} animate-pulse`}  style={{ color: 'var(--blue-info)'   }} />)
-    case 'preparing': return ring('var(--amber-warn)',  'none',                            <ChefHat  className={`${cls} animate-bounce`} style={{ color: 'var(--amber-warn)'  }} />)
-    case 'ready':     return ring('var(--green-ok)',    '0 0 20px rgba(76,175,130,0.3)',   <Sparkles className={cls}                     style={{ color: 'var(--green-ok)'    }} />)
-    case 'completed': return ring('var(--primary)',     '0 0 20px rgba(200,145,58,0.25)', <CheckCircle className={cls}                   style={{ color: 'var(--primary)'     }} />)
-    default:          return ring('var(--text-dim)',    'none',                            <Clock    className={cls}                     style={{ color: 'var(--text-dim)'    }} />)
-  }
+  return <Suspense fallback={<SkeletonRegion delayed><TrackingBones /></SkeletonRegion>}><TrackingContent /></Suspense>
 }

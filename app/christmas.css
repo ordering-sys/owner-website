@@ -1,0 +1,678 @@
+/* ═══════════════════════════════════════════════════════════
+   CHRISTMAS seasonal template — "Warm Nordic"
+   Markup: components/site/christmas/*. Only active under
+   .restaurant-appearance[data-seasonal-template="christmas"].
+
+   Contrast (WCAG AA): light ink pine 7.2:1 on snow, berry 5.2:1 on white,
+   gold-ink 5.6:1; dark gold 10.9:1, berry 5.1:1, snow 14.9:1 on card.
+   --xmas-gold in light mode is 3.2:1 → decoration only, never text.
+
+   Motion rules: transform/opacity only for anything that loops; every loop
+   is 3s or slower; prefers-reduced-motion turns all of it off (bottom of file).
+   ═══════════════════════════════════════════════════════════ */
+
+.xmas-art * { vector-effect: non-scaling-stroke; }
+
+/* ── Tokens ─────────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="christmas"] {
+  --xmas-pine: #1f5e46;
+  --xmas-berry: #c23b45;
+  --xmas-gold: #b9862f;
+  --xmas-snow: #fbf8f3;
+  --xmas-frost: #e8f1f2;
+  --xmas-leaf: #1f5e46;
+  --xmas-ink: #1f5e46;
+  --xmas-gold-ink: #8a5f17;
+  --xmas-flake: #8fb3c2;
+  --xmas-card: #fbf8f3;
+  --xmas-card-2: #f3f7f6;
+  --xmas-card-edge: rgb(185 134 47 / 32%);
+  --xmas-speck: rgb(255 255 255 / 85%);
+  --xmas-badge: rgb(255 255 255 / 62%);
+  --xmas-drift: #f6fafb;
+  --xmas-drift-back: #dbe8ec;
+  --xmas-glare: rgb(255 255 255 / 38%);
+  --xmas-shadow: 0 1px 2px rgb(31 94 70 / 6%), 0 6px 16px rgb(31 94 70 / 7%), 0 18px 36px -20px rgb(194 59 69 / 18%);
+  --xmas-shadow-hover: 0 2px 4px rgb(31 94 70 / 8%), 0 14px 30px rgb(31 94 70 / 12%), 0 28px 48px -22px rgb(194 59 69 / 28%);
+  /* Hooks for the shared motion styles in app/seasonal.css (they follow the dark overrides below). */
+  --seasonal-glare: var(--xmas-glare);
+  --orn-gold: var(--xmas-gold);
+  --seasonal-shadow-hover: var(--xmas-shadow-hover);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] {
+  --xmas-pine: #0f2a21;
+  --xmas-berry: #e0646c;
+  --xmas-gold: #f2c97a;
+  --xmas-snow: #f4efe6;
+  --xmas-frost: #cfe3e8;
+  --xmas-leaf: #7cc79e;
+  --xmas-ink: #f2c97a;
+  --xmas-gold-ink: #f2c97a;
+  --xmas-flake: #e8f1f2;
+  --xmas-card: #12241d;
+  --xmas-card-2: #181c22;
+  --xmas-card-edge: rgb(242 201 122 / 22%);
+  --xmas-speck: rgb(244 239 230 / 9%);
+  --xmas-badge: rgb(244 239 230 / 7%);
+  --xmas-drift: rgb(244 239 230 / 92%);
+  --xmas-drift-back: rgb(207 227 232 / 35%);
+  --xmas-glare: rgb(255 255 255 / 10%);
+  --xmas-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 32%);
+  --xmas-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(242 201 122 / 18%);
+}
+
+/* ── Hero background, buttons and nav ───────────────────────
+   Replaces the generic seasonal tint (a large accent-red glow that read as pink)
+   with snow cream, a warm candle glow behind the hero image and pine shade.
+   Contrast: white on the button's darkest text area (#b8323d) 5.9:1; pine outline
+   text 7.2:1 on snow; dark-mode outline text 13.9:1. */
+.restaurant-appearance[data-seasonal-template="christmas"] .hero-bg {
+  background-color: #fbf8f3;
+  background-image:
+    radial-gradient(ellipse 45% 55% at 76% 46%, rgb(242 201 122 / 30%), transparent 70%),
+    radial-gradient(ellipse 40% 45% at 4% 96%, rgb(31 94 70 / 13%), transparent 70%),
+    radial-gradient(ellipse 30% 35% at 100% 0%, rgb(31 94 70 / 12%), transparent 70%),
+    linear-gradient(180deg, #f1f6f3 0%, #fbf8f3 50%, #fdf5ea 100%);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] .hero-bg {
+  background-color: #0c1915;
+  background-image:
+    radial-gradient(ellipse 45% 55% at 76% 46%, rgb(242 201 122 / 15%), transparent 70%),
+    radial-gradient(ellipse 40% 45% at 4% 96%, rgb(124 199 158 / 10%), transparent 70%),
+    radial-gradient(ellipse 35% 40% at 100% 0%, rgb(224 100 108 / 12%), transparent 70%),
+    linear-gradient(165deg, #11281f 0%, #0c1915 55%, #110f13 100%);
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .hero-bg::before { background-image: radial-gradient(circle at 1px 1px, rgb(185 134 47 / 70%) 1px, transparent 0); }
+
+.restaurant-appearance[data-seasonal-template="christmas"] .btn-primary:not(:disabled) {
+  background: linear-gradient(165deg, #c94650 0%, #b8323d 55%, #8f2230 100%);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(143 34 48 / 60%), inset 0 0 0 1px rgb(242 201 122 / 45%), inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .btn-primary:not(:disabled):hover { box-shadow: 0 10px 26px -8px rgb(143 34 48 / 70%), inset 0 0 0 1px rgb(242 201 122 / 70%), inset 0 1px 0 rgb(255 255 255 / 28%); }
+.restaurant-appearance[data-seasonal-template="christmas"] .btn-outline { background: rgb(255 255 255 / 72%); color: #1f5e46; border-color: #3d7d62; }
+.restaurant-appearance[data-seasonal-template="christmas"] .btn-outline:hover { background: #eef5f1; border-color: #1f5e46; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] .btn-outline { background: rgb(15 42 33 / 55%); color: #f4efe6; border-color: rgb(242 201 122 / 55%); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] .btn-outline:hover { background: rgb(242 201 122 / 12%); border-color: #f2c97a; }
+.restaurant-appearance[data-seasonal-template="christmas"] .nav-link.is-active { background: rgb(31 94 70 / 10%); box-shadow: inset 0 -2px 0 var(--xmas-berry); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] .nav-link.is-active { background: rgb(124 199 158 / 12%); }
+
+/* ── Cards: cream paper, snow specks, gold hairline ─────── */
+.restaurant-appearance[data-seasonal-template="christmas"] :is(.season-step-card, .season-menu-card) {
+  border-color: var(--xmas-card-edge);
+  background:
+    radial-gradient(circle at 20% 30%, var(--xmas-speck) 0 1px, transparent 1.6px) 0 0 / 34px 34px,
+    radial-gradient(circle at 70% 75%, var(--xmas-speck) 0 1.2px, transparent 1.8px) 0 0 / 52px 52px,
+    linear-gradient(165deg, var(--xmas-card), var(--xmas-card-2));
+  box-shadow: var(--xmas-shadow);
+  isolation: isolate;
+}
+/* Keep step text above the falling snow (menu cards already sit at z-20 via .card). */
+.restaurant-appearance[data-seasonal-template="christmas"] .season-step-card { z-index: 2; }
+.restaurant-appearance[data-seasonal-template="christmas"] :is(.season-step-card, .season-menu-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--xmas-gold) 18%, var(--xmas-gold) 82%, transparent);
+  opacity: .8;
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-menu-card:focus-visible { outline: 2px solid var(--xmas-berry); outline-offset: 3px; }
+
+
+/* ── Hero scene (ChristmasHeroScene.tsx) ─────────────────── */
+.xmas-hero { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.xmas-hero-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(150px, calc(30 * var(--vw)), calc(400 * var(--scene-u)));
+  aspect-ratio: 100 / 62;
+  container-type: inline-size;
+}
+.xmas-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -1px), 0);
+  transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+}
+.xmas-hero-branch { position: absolute; top: 0; right: 0; width: 100%; color: var(--xmas-leaf); transform-origin: 100% 0; animation: xmasBranch 8s ease-in-out infinite; }
+.xmas-hero-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 44px;
+  transform: scaleY(-1);
+  filter: drop-shadow(0 2px 4px rgb(31 94 70 / 10%));
+}
+.xmas-hero-gifts { position: absolute; right: clamp(16px, calc(5 * var(--vw)), 72px); bottom: 18px; display: none; align-items: flex-end; gap: 14px; }
+.xmas-hero[data-paused] * { animation-play-state: paused !important; }
+@media (min-width: 768px) { .xmas-hero-gifts { display: flex; } }
+@media (max-width: 639px) {
+  .xmas-hero-corner { width: 150px; opacity: .8; }
+  .orn-sparkle { display: none; }
+}
+
+/* ── Greeting ribbon ─────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="christmas"] .xmas-ribbon {
+  position: relative;
+  overflow: hidden;
+  color: var(--xmas-ink);
+  border-color: var(--xmas-card-edge);
+  background: linear-gradient(90deg, rgb(194 59 69 / 8%), rgb(185 134 47 / 10%));
+  box-shadow: var(--xmas-shadow);
+}
+.xmas-ribbon-flake { color: var(--xmas-berry); animation: xmasSpinSlow 12s linear infinite; }
+/* A soft light passes over the ribbon every few seconds. */
+.restaurant-appearance[data-seasonal-template="christmas"] .xmas-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 45%) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: xmasSheen 6s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+
+/* ── Menu cards ─────────────────────────────────────────── */
+.xmas-menu-tag { position: absolute; top: 0; right: 28px; z-index: 4; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 22%)); pointer-events: none; }
+.xmas-menu-tag .orn-pendulum { left: 0; top: 0; }
+
+/* ── Steps: frosted badge turning in 3D + watermark ─────── */
+.xmas-step-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--xmas-card-edge);
+  border-radius: 16px;
+  color: var(--xmas-leaf);
+  background: var(--xmas-badge);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), var(--xmas-shadow);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: xmasBadge 7s ease-in-out infinite;
+}
+.xmas-step-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 50%) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: xmasSheen 7s ease-in-out infinite;
+}
+.xmas-step-badge-art { display: grid; place-items: center; animation: xmasFloat 7s ease-in-out infinite; }
+.xmas-step-watermark {
+  position: absolute;
+  right: -14px;
+  bottom: -18px;
+  z-index: 0;
+  width: 120px;
+  height: 120px;
+  color: var(--xmas-leaf);
+  opacity: .09;
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-step-card:nth-child(2) :is(.xmas-step-badge, .xmas-step-watermark) { color: var(--xmas-berry); }
+.restaurant-appearance[data-seasonal-template="christmas"] .season-step-card:nth-child(3) :is(.xmas-step-badge, .xmas-step-watermark) { color: var(--xmas-gold-ink); }
+.restaurant-appearance[data-seasonal-template="christmas"] .season-step-card:nth-child(2) :is(.xmas-step-badge, .xmas-step-badge-art),
+.restaurant-appearance[data-seasonal-template="christmas"] .season-step-card:nth-child(2) .xmas-step-badge::after { animation-delay: -2.3s; }
+.restaurant-appearance[data-seasonal-template="christmas"] .season-step-card:nth-child(3) :is(.xmas-step-badge, .xmas-step-badge-art),
+.restaurant-appearance[data-seasonal-template="christmas"] .season-step-card:nth-child(3) .xmas-step-badge::after { animation-delay: -4.6s; }
+
+/* ── Lights, logo, footer ───────────────────────────────── */
+.xmas-header-lights { position: absolute; left: 0; right: 0; bottom: -14px; height: 20px; color: var(--xmas-leaf); pointer-events: none; }
+.xmas-section-garland { position: absolute; top: -1px; left: 0; right: 0; z-index: 2; height: 20px; color: var(--xmas-leaf); pointer-events: none; }
+.xmas-twinkle { animation: xmasTwinkle 5s ease-in-out infinite; }
+.xmas-twinkle-alt { animation: xmasTwinkle 6.5s ease-in-out -2.5s infinite; }
+/* Zero-size anchor on the logo's right edge; the bauble hangs down so it overlaps the bottom corner. */
+.xmas-logo-bauble { position: absolute; right: -2px; bottom: 16px; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); }
+.xmas-logo-bauble .orn-pendulum { left: 0; top: 0; animation-duration: 4s; }
+
+/* ── Snowfall (Snowfall.tsx) ─────────────────────────────
+   Fixed layer below positioned content: cards z-20, hero text z-2, header z-50. */
+.xmas-snowfall { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.xmas-flake {
+  position: absolute;
+  top: -28px;
+  color: var(--xmas-flake);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: xmasFall var(--fall) linear var(--delay) infinite;
+}
+.xmas-flake.is-far { filter: blur(.6px); }
+.xmas-flake.is-near { filter: drop-shadow(0 0 4px rgb(255 255 255 / 55%)); }
+.xmas-flake-sway { display: block; width: 100%; height: 100%; animation: xmasSway var(--sway) ease-in-out var(--delay) infinite alternate; }
+/* Tiny distant snow: one tiled sheet moving down. 1870px = LCM of the 110px and 170px tiles, so the loop is seamless. */
+.xmas-snow-dust {
+  position: absolute;
+  inset: -1870px 0 0;
+  background-image:
+    radial-gradient(circle, var(--xmas-flake) 0 1px, transparent 1.6px),
+    radial-gradient(circle, var(--xmas-flake) 0 .8px, transparent 1.4px);
+  background-size: 90px 110px, 140px 170px;
+  background-position: 0 0, 45px 60px;
+  opacity: .35;
+  animation: xmasDust 60s linear infinite;
+}
+@media (max-width: 639px) { .xmas-flake:nth-child(n+12) { display: none; } }
+
+/* ── Characters (Characters.tsx) ────────────────────────────
+   Moving parts rotate around their own box (fill-box), so the pivots stay
+   correct at any rendered size. */
+.xmas-character { display: block; overflow: visible; }
+.xmas-character :is(.xmas-snowman-body, .xmas-snowman-arm, .xmas-snowman-hat, .xmas-snowman-scarf, .xmas-blink) { transform-box: fill-box; }
+.xmas-snowman-body { transform-origin: 50% 100%; animation: xmasBob 4.8s ease-in-out infinite; }
+.xmas-snowman-arm { transform-origin: 0% 100%; animation: xmasWave 5.2s ease-in-out -1.6s infinite; }
+.xmas-snowman-hat { transform-origin: 50% 100%; animation: xmasHatNod 7s ease-in-out -2s infinite; }
+.xmas-snowman-scarf { transform-origin: 50% 0%; animation: xmasScarf 3.6s ease-in-out infinite alternate; }
+.xmas-blink { transform-origin: 50% 50%; animation: xmasBlink 5.5s linear infinite; }
+.xmas-snowman .xmas-blink { animation-delay: -2.4s; }
+/* White snow and paper need an edge on the light page. */
+.restaurant-appearance[data-seasonal-template="christmas"] :is(.season-page-figure, .xmas-hero-snowman) { filter: drop-shadow(0 0 1px rgb(31 94 70 / 30%)) drop-shadow(0 6px 10px rgb(31 94 70 / 14%)); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] :is(.season-page-figure, .xmas-hero-snowman) { filter: drop-shadow(0 8px 14px rgb(0 0 0 / 45%)); }
+
+/* Hero: sleigh crossing the sky, snowman beside the gifts (tablet and up). */
+.xmas-sky { position: absolute; top: clamp(8px, calc(2.5 * var(--vh)), 24px); left: 0; right: 0; display: none; height: 90px; container-type: inline-size; }
+.xmas-sleigh-path {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(170px, calc(17 * var(--vw)), calc(250 * var(--scene-u)));
+  aspect-ratio: 270 / 86;
+  transform: translateX(-110%);
+  animation: xmasSleighFly 30s linear 2s infinite;
+}
+/* Rise-and-fall on its own element, so the flight reads as a gentle arc rather than a straight line. */
+.xmas-sleigh-bob {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 8px rgb(31 94 70 / 18%));
+  animation: xmasSleighBob 3.4s ease-in-out infinite alternate;
+}
+[data-theme="dark"] .xmas-sleigh-bob { filter: drop-shadow(0 0 10px rgb(242 201 122 / 22%)); }
+.xmas-reindeer { animation: xmasGallop 3s ease-in-out infinite; }
+.xmas-sleigh-dust { animation: xmasTwinkle 3s ease-in-out infinite; }
+
+/* Pine bough: needle colours lighten in dark mode so the branch keeps its shape. */
+.restaurant-appearance[data-seasonal-template="christmas"] { --xmas-needle-back-hi: #1f5a43; --xmas-needle-back: #0f3326; --xmas-needle-hi: #3f9a6c; --xmas-needle: #1f5e46; --xmas-needle-tip: #6fbf92; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] { --xmas-needle-back-hi: #1f5a43; --xmas-needle-back: #103428; --xmas-needle-hi: #3a9268; --xmas-needle: #21614a; --xmas-needle-tip: #6cb88d; }
+.xmas-bough { display: block; overflow: visible; filter: drop-shadow(0 4px 6px rgb(15 42 33 / 22%)); }
+.xmas-bough-bow { transform-box: fill-box; transform-origin: 50% 20%; animation: xmasHatNod 5s ease-in-out infinite; }
+.xmas-hero-snowman { width: 72px; height: auto; aspect-ratio: 100 / 150; margin-right: 4px; }
+@media (min-width: 768px) { .xmas-sky { display: block; } }
+
+/* Page-scene and banner-figure layout is shared by all templates: app/seasonal.css. */
+
+/* Menu banner: winter night with lights, stars, a snow bank and both characters.
+   The banner keeps its light heading colour, so the background stays dark in both themes. */
+.restaurant-appearance[data-seasonal-template="christmas"] .season-banner {
+  background:
+    radial-gradient(ellipse at 50% 115%, rgb(242 201 122 / 18%), transparent 60%),
+    linear-gradient(165deg, #1b4a3a 0%, #0f2a21 55%, #0a1c16 100%);
+}
+.xmas-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.xmas-banner-lights { position: absolute; top: 0; left: 0; right: 0; height: 20px; color: #7cc79e; }
+.xmas-banner-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 75%) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgb(242 201 122 / 70%) 0 1px, transparent 1.6px);
+  background-size: 120px 90px, 190px 130px;
+  background-position: 10px 30px, 70px 60px;
+  opacity: .55;
+  animation: xmasTwinkle 6s ease-in-out infinite;
+}
+.xmas-banner-drift { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 34px; transform: scaleY(-1); }
+
+/* ── Page scenes (PageScenes.tsx) ───────────────────────────
+   Each moving part pivots on its own box. Loops are 3s or slower and only
+   use transform/opacity; parts of one scene share a duration so they stay in step. */
+.restaurant-appearance[data-seasonal-template="christmas"] { --xmas-smoke: #b9c7cd; --xmas-steam: #e8eef0; --xmas-metal: #2b2f36; }
+/* Black ironwork vanishes on the dark page, so it becomes antique brass. */
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] { --xmas-smoke: #e8eef0; --xmas-metal: #a07a3c; }
+/* The dark page needs no shadow edge; filters on animated art also cost paint time. */
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] .season-page-figure { filter: none; }
+.xmas-scene { display: block; overflow: visible; transform-origin: 50% 100%; }
+.xmas-scene :is(.xmas-ginger-hop, .xmas-ginger-arm, .xmas-steam, .xmas-marshmallow, .xmas-cane-sway, .xmas-tree-sway, .xmas-star-halo,
+  .xmas-tree-star, .xmas-smoke, .xmas-mailbox-hop, .xmas-letter-peek, .xmas-mail-flag, .xmas-letter-fly, .xmas-wing, .xmas-letter-flap,
+  .xmas-float-heart, .xmas-sign-board, .xmas-robin, .xmas-robin-tail, .xmas-robin-head, .xmas-lantern-swing, .xmas-lantern-glow, .xmas-flame) { transform-box: fill-box; }
+
+/* Menu: gingerbread man hops and waves; cocoa steams. */
+.xmas-ginger-hop { transform-origin: 50% 100%; animation: xmasHop 3.6s ease-in-out infinite; }
+.xmas-ginger-arm { transform-origin: 0% 100%; animation: xmasWave 3.6s ease-in-out -1.8s infinite; }
+.xmas-steam { transform-origin: 50% 100%; opacity: 0; animation: xmasSteam 3.6s ease-out infinite; }
+.xmas-marshmallow { transform-origin: 50% 50%; animation: xmasBobble 3.4s ease-in-out infinite alternate; }
+.xmas-cane-sway { transform-origin: 50% 100%; animation: xmasHatNod 5s ease-in-out infinite; }
+
+/* About: tree lights chase, star glows; house windows flicker, chimney smokes. */
+.xmas-tree-sway { transform-origin: 50% 100%; animation: xmasBranch 6s ease-in-out infinite; }
+.xmas-bulb { animation: xmasBulb 3.8s ease-in-out infinite; }
+.xmas-star-halo { transform-origin: 50% 50%; animation: xmasHalo 3.2s ease-in-out infinite; }
+.xmas-tree-star { transform-origin: 50% 50%; animation: xmasStarPulse 6s ease-in-out infinite; }
+.xmas-smoke { transform-origin: 50% 50%; opacity: 0; animation: xmasSmoke 3.9s ease-out infinite; }
+.xmas-window, .xmas-window-glow { animation: xmasFlicker 3.4s ease-in-out infinite; }
+
+/* Contact: the flag goes up while a letter peeks out; a winged letter flutters by. */
+.xmas-mailbox-hop { transform-origin: 50% 100%; animation: xmasMailHop 4.2s ease-in-out infinite; }
+.xmas-letter-peek { transform-origin: 100% 50%; animation: xmasLetterPeek 4.2s ease-in-out infinite; }
+.xmas-mail-flag { transform-origin: 50% 100%; animation: xmasFlag 4.2s ease-in-out infinite; }
+.xmas-letter-fly { transform-origin: 50% 50%; animation: xmasLetterFly 6s ease-in-out infinite; }
+.xmas-wing.is-left { transform-origin: 100% 60%; animation: xmasWingLeft 3s ease-in-out infinite; }
+.xmas-wing.is-right { transform-origin: 0% 60%; animation: xmasWingRight 3s ease-in-out infinite; }
+.xmas-letter-flap { transform-origin: 50% 0%; animation: xmasFlap 6s ease-in-out infinite; }
+.xmas-float-heart { transform-origin: 50% 50%; opacity: 0; animation: xmasHeartRise 3.6s ease-out infinite; }
+
+/* Map: signs sway, the robin hops and looks around; the lantern swings and flickers. */
+.xmas-sign-board { animation: xmasSign 5s ease-in-out infinite alternate; }
+.xmas-sign-board.is-right { transform-origin: 0% 50%; }
+.xmas-sign-board.is-left { transform-origin: 100% 50%; }
+.xmas-robin { transform-origin: 50% 100%; animation: xmasRobinHop 4s ease-in-out infinite; }
+.xmas-robin-tail { transform-origin: 100% 50%; animation: xmasTailFlick 4s ease-in-out infinite; }
+.xmas-robin-head { transform-origin: 0% 100%; animation: xmasHeadTilt 5s ease-in-out infinite; }
+.xmas-lantern-swing { transform-origin: 50% 0%; animation: xmasPendulum 4s ease-in-out infinite alternate; }
+.xmas-lantern-glow { transform-origin: 50% 50%; animation: xmasHalo 3.2s ease-in-out infinite; }
+.xmas-flame { transform-origin: 50% 100%; animation: xmasFlame 3s ease-in-out infinite; }
+
+
+/* ── Inner pages: about, contact, map, menu ───────────────── */
+/* Christmas paper card for page content. These elements keep their neutral inline
+   styles outside Christmas, so the paper look is applied here instead of in markup. */
+.restaurant-appearance[data-seasonal-template="christmas"] .season-card {
+  border-color: var(--xmas-card-edge);
+  background:
+    radial-gradient(circle at 20% 30%, var(--xmas-speck) 0 1px, transparent 1.6px) 0 0 / 34px 34px,
+    radial-gradient(circle at 70% 75%, var(--xmas-speck) 0 1.2px, transparent 1.8px) 0 0 / 52px 52px,
+    linear-gradient(165deg, var(--xmas-card), var(--xmas-card-2));
+  box-shadow: var(--xmas-shadow);
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--xmas-gold) 18%, var(--xmas-gold) 82%, transparent);
+  opacity: .8;
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-step-row { position: relative; overflow: hidden; }
+.restaurant-appearance[data-seasonal-template="christmas"] .season-step-row > span:first-child { color: var(--xmas-berry); }
+
+/* Icon chips alternate berry / pine / gold by their card (about) or detail row (contact). */
+.restaurant-appearance[data-seasonal-template="christmas"] .season-chip { color: var(--xmas-berry); background: rgb(194 59 69 / 10%); box-shadow: inset 0 0 0 1px rgb(194 59 69 / 22%); }
+.restaurant-appearance[data-seasonal-template="christmas"] :is(article.season-card:nth-child(3n + 2) .season-chip, div:nth-child(3n + 2) > .season-chip) { color: var(--xmas-leaf); background: rgb(31 94 70 / 10%); box-shadow: inset 0 0 0 1px rgb(31 94 70 / 22%); }
+.restaurant-appearance[data-seasonal-template="christmas"] :is(article.season-card:nth-child(3n) .season-chip, div:nth-child(3n) > .season-chip) { color: var(--xmas-gold-ink); background: rgb(185 134 47 / 12%); box-shadow: inset 0 0 0 1px rgb(185 134 47 / 26%); }
+
+/* About quote: a snowy pine-night panel with gold quotation marks (its light text stays readable). */
+.restaurant-appearance[data-seasonal-template="christmas"] .season-quote {
+  border-color: rgb(242 201 122 / 30%) !important;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 55%) 0 1px, transparent 1.6px) 0 0 / 46px 46px,
+    radial-gradient(circle, rgb(242 201 122 / 45%) 0 1px, transparent 1.6px) 23px 23px / 70px 70px,
+    radial-gradient(ellipse at 50% 110%, rgb(242 201 122 / 20%), transparent 60%),
+    linear-gradient(160deg, #1b4a3a, #0f2a21 60%, #0a1c16) !important;
+  box-shadow: var(--xmas-shadow);
+}
+/* The panel's original warm glows are replaced by the night scene above. */
+.restaurant-appearance[data-seasonal-template="christmas"] .season-quote > [aria-hidden="true"] { display: none; }
+.restaurant-appearance[data-seasonal-template="christmas"] .season-quote::before,
+.restaurant-appearance[data-seasonal-template="christmas"] .season-quote::after {
+  position: absolute;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 7rem;
+  line-height: 1;
+  color: var(--xmas-gold);
+  opacity: .35;
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-quote::before { content: '\201C'; top: .4rem; left: 1.2rem; }
+.restaurant-appearance[data-seasonal-template="christmas"] .season-quote::after { content: '\201D'; bottom: -2.6rem; right: 1.4rem; }
+
+/* Menu category buttons: snowy cream pills; the selected one is berry red with a gold edge. */
+.restaurant-appearance[data-seasonal-template="christmas"] .season-category {
+  color: var(--text-secondary);
+  background: var(--xmas-card);
+  border: 1px solid var(--xmas-card-edge);
+  box-shadow: 0 1px 2px rgb(31 94 70 / 8%);
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-category:hover { color: var(--text-primary); border-color: var(--xmas-gold); }
+.restaurant-appearance[data-seasonal-template="christmas"] .season-category.is-active {
+  color: #fff;
+  background: linear-gradient(165deg, #c94650, #b8323d 55%, #8f2230);
+  border-color: transparent;
+  box-shadow: 0 6px 16px -6px rgb(143 34 48 / 60%), inset 0 0 0 1px rgb(242 201 122 / 50%);
+}
+
+/* ── Lower home sections & footer (SectionDecor.tsx) ──────── */
+.restaurant-appearance[data-seasonal-template="christmas"] {
+  --xmas-section-a: #fbf8f3;
+  --xmas-section-b: #f2f7f4;
+  --xmas-stripe: #ffffff;
+  --xmas-village-hill: #dbe9e2;
+  --xmas-village-far: #a9c8b9;
+  --xmas-village-near: #6f9f88;
+  --xmas-village-tree: #2c7a59;
+  --xmas-village-window: #f2b84b;
+  --xmas-village-snow: #fbf8f3;
+  --xmas-wire: #3a4a40;
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] {
+  --xmas-section-a: #0d1815;
+  --xmas-section-b: #11221c;
+  --xmas-stripe: #f4efe6;
+  --xmas-village-hill: #13261f;
+  --xmas-village-far: #1a362d;
+  --xmas-village-near: #22463a;
+  --xmas-village-tree: #1f5a43;
+  --xmas-village-window: #ffcf6b;
+  --xmas-village-snow: #b9c7c1;
+  --xmas-wire: #8a9a90;
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-steps {
+  background:
+    radial-gradient(ellipse 40% 60% at 0% 100%, rgb(31 94 70 / 8%), transparent 70%),
+    radial-gradient(ellipse 35% 50% at 100% 0%, rgb(194 59 69 / 7%), transparent 70%),
+    linear-gradient(180deg, var(--xmas-section-a), var(--xmas-section-b));
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-story {
+  background:
+    radial-gradient(ellipse 35% 55% at 25% 50%, rgb(242 201 122 / 16%), transparent 70%),
+    linear-gradient(180deg, var(--xmas-section-b), var(--xmas-section-a));
+}
+
+/* Section label with a holly sprig, and a candy-stripe rule under the heading. */
+.restaurant-appearance[data-seasonal-template="christmas"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
+.xmas-holly { display: block; width: 26px; height: auto; flex-shrink: 0; transform-origin: 50% 70%; animation: xmasHatNod 6s ease-in-out infinite; }
+.xmas-candy-rule { position: relative; display: block; width: 96px; height: 6px; overflow: hidden; border-radius: 999px; box-shadow: 0 1px 3px rgb(143 34 48 / 25%); }
+/* Stripes repeat every 17px horizontally (12px apart at 45°), so sliding by 17px loops seamlessly. */
+.xmas-candy-rule::before {
+  content: '';
+  position: absolute;
+  inset: 0 -17px 0 0;
+  background: repeating-linear-gradient(-45deg, var(--xmas-berry) 0 6px, var(--xmas-stripe) 6px 12px);
+  animation: xmasCandy 3s linear infinite;
+}
+
+/* Story photo: gold frame, frosted corners, fairy lights, a wreath on the corner, holly at the foot. */
+.restaurant-appearance[data-seasonal-template="christmas"] .season-photo {
+  box-shadow: 0 0 0 3px var(--xmas-gold), 0 0 0 7px var(--xmas-card), 0 0 0 8px var(--xmas-card-edge), 0 26px 50px -22px rgb(31 94 70 / 40%);
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 0 100%, rgb(255 255 255 / 55%), transparent 22%),
+    radial-gradient(circle at 100% 100%, rgb(255 255 255 / 40%), transparent 16%);
+  pointer-events: none;
+}
+.xmas-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.xmas-photo-lights { position: absolute; top: -14px; left: -2%; width: 104%; height: auto; overflow: visible; }
+.xmas-photo-wreath { position: absolute; top: -30px; right: -10px; width: clamp(76px, calc(9 * var(--vw)), 112px); filter: drop-shadow(0 8px 12px rgb(0 0 0 / 25%)); }
+.xmas-wreath { display: block; width: 100%; height: auto; overflow: visible; }
+.xmas-wreath-sway { transform-box: fill-box; transform-origin: 50% 0%; animation: xmasWreath 5s ease-in-out infinite alternate; }
+.xmas-photo-holly { position: absolute; bottom: -14px; left: -14px; width: clamp(62px, calc(7 * var(--vw)), 86px); height: auto; transform: rotate(-12deg); filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+@media (min-width: 768px) { .xmas-photo-wreath { right: -28px; top: -36px; } }
+
+/* Footer: the page flows straight into the village sky (no border or accent line); the
+   story section ends on --xmas-section-a, so the footer starts on the same colour. */
+.restaurant-appearance[data-seasonal-template="christmas"] .season-footer {
+  border-top: 0;
+  background: linear-gradient(180deg, var(--xmas-section-a) 0%, var(--xmas-section-b) 45%, var(--xmas-section-a) 100%);
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-footer .site-footer-accent { display: none; }
+/* Village (Village.tsx). SeasonalScrollEffects sets --p (0 → 1 while it rises into view) and
+   [data-lit] while it is on screen. Without script --p is 1 and everything is lit and still.
+   Height follows the width (viewBox 1800×160 ≈ calc(8.9 * var(--vw))) so the sky is never cropped. */
+.xmas-village-flake { fill: var(--xmas-flake); opacity: 0; animation: xmasVillageFlake var(--fall, 7s) linear var(--delay, 0s) infinite; }
+.xmas-village-shooting { opacity: 0; animation: xmasShootingStar 9s ease-in 3s infinite; }
+.xmas-village :is(.xmas-village-sky, .xmas-village-far, .xmas-village-mid, .xmas-village-near) { transition: transform .35s ease-out; }
+.xmas-village-sky { opacity: 0; transform: translateY(calc((1 - var(--p, 1)) * 44px)); }
+[data-theme="dark"] .xmas-village-sky { opacity: 1; }
+.xmas-village-far { transform: translateY(calc((1 - var(--p, 1)) * 34px)); }
+.xmas-village-mid { transform: translateY(calc((1 - var(--p, 1)) * 18px)); }
+.xmas-village-near { transform: translateY(calc((1 - var(--p, 1)) * 6px)); }
+.xmas-village-twinkle { animation: xmasTwinkle 3.6s ease-in-out infinite; }
+.xmas-village-star { transform-box: fill-box; transform-origin: 50% 50%; animation: xmasStarPulse 6s ease-in-out infinite; }
+
+/* Lights come on one by one (--d is each window's order) and switch off when the village leaves. */
+.xmas-village-window { transition: opacity .6s ease var(--d, 0s); }
+.xmas-village-glow { opacity: .35; transition: opacity .8s ease var(--d, 0s); }
+:is(.xmas-village[data-lit], :root:not([data-reveal-ready]) .xmas-village) .xmas-village-glow { animation: xmasGlow 3.4s ease-in-out calc(var(--d, 0s) + .8s) infinite; }
+[data-reveal-ready] .xmas-village:not([data-lit]) :is(.xmas-village-window, .xmas-village-glow) { opacity: 0; transition-delay: 0s; }
+
+/* Santa flies over as soon as the village lights up, then every 12s while it stays in view.
+   Three motions stack: the flight path, a bob-and-rock, and galloping reindeer legs. */
+.xmas-village-sleigh { transform-box: fill-box; transform-origin: 50% 50%; }
+.xmas-village[data-lit] .xmas-village-sleigh { animation: xmasVillageSleigh 12s linear .6s infinite both; }
+.xmas-village-sleigh-bob { transform-box: fill-box; transform-origin: 50% 50%; animation: xmasSleighBob 1.6s ease-in-out infinite alternate; }
+/* Leg swings are tiny and fast on purpose: a gallop at the usual 3s pace reads as slow motion. */
+.xmas-deer-legs { transform-box: fill-box; transform-origin: 50% 0%; animation: xmasLegs .7s ease-in-out infinite alternate; }
+.xmas-deer-legs.is-front { animation-delay: -.35s; }
+.restaurant-appearance[data-seasonal-template="christmas"] .season-footer .footer-qr-strip {
+  position: relative;
+  overflow: hidden;
+  padding-left: 1.6rem;
+  border-color: var(--xmas-card-edge);
+  background:
+    radial-gradient(circle at 20% 30%, var(--xmas-speck) 0 1px, transparent 1.6px) 0 0 / 34px 34px,
+    linear-gradient(165deg, var(--xmas-card), var(--xmas-card-2));
+  box-shadow: var(--xmas-shadow);
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-footer .footer-qr-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7px;
+  background: repeating-linear-gradient(-45deg, var(--xmas-berry) 0 6px, var(--xmas-stripe) 6px 12px);
+}
+.restaurant-appearance[data-seasonal-template="christmas"] .season-footer .footer-qr-mark { color: var(--xmas-berry); background: rgb(194 59 69 / 9%); border-color: rgb(194 59 69 / 28%); }
+.xmas-footer-wish { display: inline-flex; align-items: center; gap: .45rem; color: var(--xmas-ink); font-weight: 600; }
+.xmas-footer-wish .xmas-holly { width: 20px; }
+
+/* ── Keyframes ──────────────────────────────────────────── */
+@keyframes xmasCandy { to { transform: translateX(-17px); } }
+@keyframes xmasGlow { 0%, 100% { opacity: .28; } 50% { opacity: .5; } }
+@keyframes xmasVillageSleigh {
+  0% { transform: translate(0, 40px) rotate(-6deg); }
+  30% { transform: translate(800px, 12px) rotate(3deg); }
+  60% { transform: translate(1500px, 26px) rotate(-2deg); }
+  85%, 100% { transform: translate(2300px, 0) rotate(-5deg); }
+}
+@keyframes xmasLegs { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes xmasVillageFlake { 0% { opacity: 0; transform: translate(0, -6px); } 12% { opacity: .9; } 85% { opacity: .8; } 100% { opacity: 0; transform: translate(var(--dx, 0px), 128px); } }
+@keyframes xmasShootingStar { 0%, 88% { opacity: 0; transform: translate(0, 0); } 90% { opacity: 1; } 100% { opacity: 0; transform: translate(-180px, 56px); } }
+@keyframes xmasWreath { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes xmasBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes xmasWave { 0%, 55%, 100% { transform: rotate(0deg); } 12%, 34% { transform: rotate(-16deg); } 23%, 45% { transform: rotate(8deg); } }
+@keyframes xmasHatNod { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+@keyframes xmasScarf { from { transform: rotate(-4deg) skewX(-3deg); } to { transform: rotate(8deg) skewX(3deg); } }
+@keyframes xmasBlink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes xmasSleighFly {
+  0% { transform: translate(-110%, 22px); }
+  25% { transform: translate(calc(50cqw - 55%), 2px); }
+  50%, 100% { transform: translate(calc(100cqw + 10%), 14px); }
+}
+@keyframes xmasSleighBob { from { transform: translateY(-4px) rotate(-2.5deg); } to { transform: translateY(4px) rotate(1.5deg); } }
+@keyframes xmasGallop { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-3deg); } }
+@keyframes xmasHop {
+  0%, 40%, 84%, 100% { transform: translateY(0) scale(1); }
+  48% { transform: translateY(0) scale(1.05, .93); }
+  60% { transform: translateY(-9px) scale(.97, 1.04); }
+  72% { transform: translateY(0) scale(1.04, .95); }
+}
+@keyframes xmasSteam { 0% { opacity: 0; transform: translateY(6px) scaleX(.8); } 30% { opacity: .85; } 100% { opacity: 0; transform: translateY(-14px) scaleX(1.25); } }
+@keyframes xmasBobble { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(-1.5px) rotate(-7deg); } }
+@keyframes xmasBulb { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes xmasHalo { 0%, 100% { opacity: .2; transform: scale(.82); } 50% { opacity: .55; transform: scale(1.18); } }
+@keyframes xmasStarPulse { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(14deg) scale(1.12); } }
+@keyframes xmasSmoke { 0% { opacity: 0; transform: translate(0, 6px) scale(.4); } 20% { opacity: .8; } 100% { opacity: 0; transform: translate(10px, -30px) scale(1.8); } }
+@keyframes xmasFlicker { 0%, 35%, 100% { opacity: 1; } 20% { opacity: .78; } 60% { opacity: .9; } }
+@keyframes xmasMailHop { 0%, 22%, 40%, 100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-3px) rotate(-1.5deg); } }
+@keyframes xmasLetterPeek { 0%, 18%, 80%, 100% { transform: translateX(14px) rotate(0deg); } 32%, 62% { transform: translateX(0) rotate(-6deg); } }
+@keyframes xmasFlag { 0%, 20%, 78%, 100% { transform: rotate(90deg); } 32%, 66% { transform: rotate(0deg); } }
+@keyframes xmasLetterFly {
+  0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+  25% { transform: translate(6px, -6px) rotate(3deg); }
+  50% { transform: translate(0, -10px) rotate(-2deg); }
+  75% { transform: translate(-6px, -4px) rotate(4deg); }
+}
+@keyframes xmasWingLeft { 0%, 20%, 40%, 60%, 80%, 100% { transform: rotate(0deg); } 10%, 30%, 50%, 70%, 90% { transform: rotate(-24deg); } }
+@keyframes xmasWingRight { 0%, 20%, 40%, 60%, 80%, 100% { transform: rotate(0deg); } 10%, 30%, 50%, 70%, 90% { transform: rotate(24deg); } }
+@keyframes xmasFlap { 0%, 40%, 100% { transform: scaleY(1); } 50%, 60% { transform: scaleY(-.7); } }
+@keyframes xmasHeartRise { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(-26px) scale(1.1); } }
+@keyframes xmasSign { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes xmasRobinHop { 0%, 50%, 66%, 80%, 100% { transform: translateY(0); } 58% { transform: translateY(-7px); } 73% { transform: translateY(-4px); } }
+@keyframes xmasTailFlick { 0%, 55%, 100% { transform: rotate(0deg); } 62% { transform: rotate(-22deg); } 70% { transform: rotate(8deg); } }
+@keyframes xmasHeadTilt { 0%, 35%, 100% { transform: rotate(0deg); } 45%, 70% { transform: rotate(-14deg); } }
+@keyframes xmasFlame {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  15% { transform: scale(.92, 1.08) skewX(-4deg); }
+  30% { transform: scale(1.05, .94) skewX(3deg); }
+  50% { transform: scale(.96, 1.06) skewX(0deg); }
+  70% { transform: scale(1.03, .96) skewX(-2deg); }
+  85% { transform: scale(.98, 1.05) skewX(2deg); }
+}
+@keyframes xmasFall {
+  0% { transform: translate3d(0, -calc(4 * var(--vh)), 0); opacity: 0; }
+  10%, 85% { opacity: var(--o); }
+  100% { transform: translate3d(0, calc(104 * var(--vh)), 0); opacity: 0; }
+}
+@keyframes xmasSway { from { transform: translateX(calc(var(--dx) * -1)) rotate(-18deg); } to { transform: translateX(var(--dx)) rotate(18deg); } }
+@keyframes xmasDust { to { transform: translateY(1870px); } }
+@keyframes xmasPendulum { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes xmasBranch { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-1.2deg); } }
+@keyframes xmasBadge { 0%, 100% { transform: perspective(320px) rotateY(-14deg) rotateX(4deg); } 50% { transform: perspective(320px) rotateY(14deg) rotateX(-4deg); } }
+@keyframes xmasFloat { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-3px); } }
+@keyframes xmasSheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes xmasSpinSlow { to { transform: rotate(360deg); } }
+@keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* ── Reduced motion: a still, decorated scene ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .xmas-flake { animation: none; opacity: calc(var(--o) * .55); transform: translateY(var(--still-y)); }
+  .xmas-flake-sway, .xmas-snow-dust, .xmas-hero-branch,
+  .xmas-ribbon-flake, .xmas-step-badge, .xmas-step-badge-art, .xmas-twinkle, .xmas-twinkle-alt { animation: none; }
+  .xmas-step-badge::after { animation: none; opacity: 0; }
+  .xmas-snowman-body, .xmas-snowman-arm, .xmas-snowman-hat, .xmas-snowman-scarf,
+  .xmas-blink, .xmas-sleigh-bob, .xmas-banner-stars,
+  .xmas-reindeer, .xmas-sleigh-dust, .xmas-bough-bow, .xmas-holly, .xmas-candy-rule::before, .xmas-wreath-sway,
+  .xmas-photo-decor .xmas-bulb, .xmas-bough .xmas-bulb, .xmas-deer-legs { animation: none; }
+  .xmas-scene, .xmas-scene * { animation: none !important; }
+  /* Show the moments that tell each story: steam, smoke and hearts visible, letter out, flag up. */
+  .xmas-steam, .xmas-float-heart { opacity: .7; }
+  .xmas-smoke { opacity: .6; transform: translate(4px, -10px) scale(1.1); }
+  .xmas-sky { display: none; }
+  .restaurant-appearance[data-seasonal-template="christmas"] .xmas-ribbon::after { animation: none; opacity: 0; }
+}

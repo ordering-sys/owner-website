@@ -49,7 +49,7 @@ export function CartSheet({ cart, lang, table, cartTotal, cartCount, open, submi
 
   return <>
     {cartCount > 0 && !open && (
-      <button type="button" onClick={onOpen} className="cart-trigger fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:right-6 md:bottom-6 z-40 flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2" style={{ background: 'var(--primary)', boxShadow: 'var(--shadow-primary)', color: 'var(--text-invert)' }} aria-label={`${t('viewCart', lang)}: ${cartCount} ${t('items', lang)}, $${cartTotal.toFixed(2)}`}>
+      <button type="button" onClick={onOpen} className="cart-trigger fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:right-6 lg:bottom-6 z-40 flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2" style={{ background: 'var(--primary)', boxShadow: 'var(--shadow-primary)', color: 'var(--text-invert)' }} aria-label={`${t('viewCart', lang)}: ${cartCount} ${t('items', lang)}, $${cartTotal.toFixed(2)}`}>
         <span className="relative" aria-hidden="true">
           <ShoppingCart className="size-6" />
           <span className="absolute -top-3 -right-3 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold" style={{ background: 'var(--bg-base)', color: 'var(--primary)' }}>{cartCount}</span>
