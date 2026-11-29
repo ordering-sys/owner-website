@@ -1,6 +1,7 @@
 'use server'
 
 import { sendRestaurantTelegram } from '@/lib/telegram'
+import { allow, clientIp, limits, RATE_LIMITED_MESSAGE } from '@/lib/rate-limit'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { checkTableAccess, resolveTableAccess } from '@/lib/table-access'
 import type { LocationFix } from '@/lib/location'
@@ -10,6 +11,7 @@ import type { Order } from '@/lib/types'
 export async function getTrackedOrder(orderId: string, access: GuestAccess): Promise<{ data?: Order; error?: string }> {
   try {
     if (typeof orderId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId) || !access) throw new Error('Invalid access')
+    if (!allow([{ key: `track:ip:${await clientIp()}`, ...limits.trackingPerIp }])) return { error: RATE_LIMITED_MESSAGE }
     const table = await resolveTableAccess(access.table, access.token)
     const { data, error } = await createAdminClient().from('orders')
       .select('id, table_id, items, total, status, created_at, updated_at')
@@ -26,6 +28,10 @@ export async function sendWaiterAlert(orderId: string, access: { table: string; 
     throw new Error('Invalid order')
   }
   if (!access || typeof access.table !== 'string' || typeof access.token !== 'string') throw new Error('Table access required')
+  if (!allow([
+    { key: `waiter:order:${orderId}`, ...limits.waiterPerOrder },
+    { key: `waiter:ip:${await clientIp()}`, ...limits.waiterPerIp },
+  ])) throw new Error(RATE_LIMITED_MESSAGE)
   const tableAccess = await checkTableAccess(access.table, access.token, access.location)
   const supabase = createAdminClient()
   const { data: order, error } = await supabase.from('orders')

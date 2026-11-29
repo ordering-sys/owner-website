@@ -20,7 +20,7 @@ function action({ authorized = true, orderTable = 'T1', delivered = true } = {})
       select() { return this }, eq() { return this }, single: async () => ({ data: { id: '12345678-1234-1234-1234-123456789abc', table_id: orderTable, status: 'preparing' }, error: null }),
     }) }) },
   }
-  new Function('require', 'module', 'exports', code)(name => imports[name], loaded, loaded.exports)
+  new Function('require', 'module', 'exports', code)(name => name === '@/lib/rate-limit' ? { allow: () => true, clientIp: async () => 'test', limits: {}, RATE_LIMITED_MESSAGE: 'rate limited' } : imports[name], loaded, loaded.exports)
   return { sendWaiterAlert: loaded.exports.sendWaiterAlert, sent }
 }
 

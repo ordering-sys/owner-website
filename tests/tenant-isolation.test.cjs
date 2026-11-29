@@ -8,6 +8,7 @@ function load(file, mocks = {}, globals = {}) {
   const { outputText } = ts.transpileModule(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } })
   const module = { exports: {} }
   new Function('require', 'module', 'exports', ...Object.keys(globals), outputText)(name => {
+    if (name === '@/lib/rate-limit' && !(name in mocks)) return { allow: () => true, clientIp: async () => 'test', limits: {}, RATE_LIMITED_MESSAGE: 'rate limited' }
     if (!(name in mocks)) throw new Error(`Unexpected import: ${name}`)
     return mocks[name]
   }, module, module.exports, ...Object.values(globals))

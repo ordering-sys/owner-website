@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { checkTableAccess } from '@/lib/table-access'
 import type { LocationFix } from '@/lib/location'
 import { sendRestaurantTelegram } from '@/lib/telegram'
+import { allow, clientIp, limits, RATE_LIMITED_MESSAGE } from '@/lib/rate-limit'
 import type { CartItem } from '@/lib/types'
 import { isSugarSchemaUnavailable, prepareOrderItems } from '@/lib/sugar'
 
@@ -61,6 +62,13 @@ export async function submitOrder(data: {
         (item.sugar_level !== undefined && item.sugar_level !== null && !Number.isInteger(item.sugar_level))) ||
         requested.reduce((sum, item) => sum + item.quantity, 0) > 100) {
       return { success: false, error: 'Invalid order items' }
+    }
+    const ip = await clientIp()
+    if (!allow([
+      { key: `order:table:${data.tableId}`, ...limits.orderPerTable },
+      { key: `order:ip:${ip}`, ...limits.orderPerIp },
+    ])) {
+      return { success: false, error: RATE_LIMITED_MESSAGE }
     }
 
     let table: Awaited<ReturnType<typeof checkTableAccess>>
