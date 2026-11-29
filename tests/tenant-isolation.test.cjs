@@ -8,6 +8,8 @@ function load(file, mocks = {}, globals = {}) {
   const { outputText } = ts.transpileModule(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } })
   const module = { exports: {} }
   new Function('require', 'module', 'exports', ...Object.keys(globals), outputText)(name => {
+    // Pure helper with no imports: tests use the real one unless they mock it.
+    if (name === '@/lib/category' && !(name in mocks)) return load('lib/category.ts')
     if (!(name in mocks)) throw new Error(`Unexpected import: ${name}`)
     return mocks[name]
   }, module, module.exports, ...Object.values(globals))
@@ -55,6 +57,8 @@ function fixture() {
     function execute() {
       if (table === 'platform_restaurants' && columns.includes('guest_wifi_password')) wifiReads.push(true)
       if (missingSugar && columns.includes('sugar_levels')) return { data: null, error: { code: '42703', message: 'sugar_levels missing' } }
+      // Tables a test does not set up behave like a database before their SQL is run.
+      if (!rows[table]) return { data: null, error: { code: '42P01', message: `${table} missing` } }
       let data = rows[table].filter(row => filters.every(filter => filter(row)))
       if (inserted) {
         if (rows[table].some(row => row.id === inserted.id)) return { data: null, error: { code: '23505' } }

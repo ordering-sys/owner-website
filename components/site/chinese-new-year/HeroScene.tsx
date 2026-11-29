@@ -4,6 +4,7 @@ import { useRef, type CSSProperties } from 'react'
 import { FuCharm, Firecrackers, Lantern, LionHead, PlumBranch } from '@/components/site/chinese-new-year/LunarArt'
 import { useHeroSceneMotion } from '@/components/site/seasonal/useHeroSceneMotion'
 import { ZodiacSeal } from '@/components/site/chinese-new-year/Zodiac'
+import { HeroRooftops } from '@/components/site/chinese-new-year/HeroRooftops'
 
 /*
  * "Spring Lanterns" hero for Chinese New Year:
@@ -12,7 +13,9 @@ import { ZodiacSeal } from '@/components/site/chinese-new-year/Zodiac'
  * - a plum branch in blossom reaching in from the top-left corner;
  * - a string of firecrackers on the right, sparks crackling at its tip and bursts of red and
  *   gold paper popping from it;
- * - a lion-dance head peeking up from the bottom, bobbing and nodding to the drum;
+ * - along the bottom, misty karst hills, a five-tier pagoda and a row of curved tiled roofs
+ *   with glowing moon-gate windows and strings of small lanterns (static);
+ * - a lion-dance head peeking up from the street, bobbing and nodding to the drum;
  * - gold glints twinkling in the air.
  * Every moving part is an HTML layer animated with transform/opacity (composited), so the
  * scene stays smooth on phones; layers drift with the mouse on desktop. Everything pauses
@@ -65,6 +68,7 @@ export function LunarHeroScene() {
       </span>
     </div>
     <div className="cny-hero-ground" />
+    <HeroRooftops className="cny-hero-rooftops" />
     <span className="cny-lion-peek"><span className="cny-lion-bob"><LionHead className="size-full" /></span></span>
   </div>
 }

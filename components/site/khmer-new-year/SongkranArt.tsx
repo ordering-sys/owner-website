@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from 'react'
-import { r1 } from '@/components/site/seasonal/khmer-shapes'
+import { palm, r1 } from '@/components/site/seasonal/khmer-shapes'
 
 /*
  * Khmer New Year artwork — "Angkor Sunrise" (Choul Chnam Thmey, mid-April): saffron, gold,
@@ -227,14 +227,47 @@ const angkor = (() => {
   body += budTower(84, 82, 8, 36) + budTower(216, 82, 8, 36)
   body += budTower(114, 71, 9, 46) + budTower(186, 71, 9, 46)
   body += budTower(150, 66, 12, 64)
-  return { body, base: 100 }
+
+  // Carved detail, drawn darker over the stone: tier bands on every tower, the colonnade
+  // windows along each gallery, the gateway and the central stairs.
+  let shade = ''
+  for (const [cx, base, w, h] of [[84, 82, 8, 36], [216, 82, 8, 36], [114, 71, 9, 46], [186, 71, 9, 46], [150, 66, 12, 64]]) {
+    for (const [at, width] of [[0.18, 1], [0.32, 1.02], [0.46, 0.98], [0.6, 0.84], [0.72, 0.64], [0.82, 0.44]]) shade += `M${r1(cx - w * width)} ${r1(base - h * at)}h${r1(w * width * 2)}v1h${r1(-w * width * 2)}Z`
+    shade += `M${r1(cx - 1.6)} ${base}v${r1(-h * 0.14)}a1.6 1.6 0 0 1 3.2 0v${r1(h * 0.14)}Z`
+  }
+  for (const [left, right, top, height] of [[26, 274, 88, 5], [66, 234, 77, 4.5], [98, 202, 67, 3.5]]) {
+    for (let x = left + 3; x < right - 3; x += 5) if (Math.abs(x - 150) > 9) shade += `M${x} ${top}h1.6v${height}h-1.6Z`
+  }
+  shade += 'M143 94V87A7 7 0 0 1 157 87V94Z' // the western gateway
+  let stairs = 'M145 71L143 82H157L155 71Z'
+  for (let y = 72.5; y < 82; y += 2) stairs += `M${r1(144.8 - (y - 71) * 0.18)} ${y}H${r1(155.2 + (y - 71) * 0.18)}`
+
+  // Light catching the roof ridges and the platform edges.
+  const light = 'M18 87H282M58 76H242M90 66H210M0 94H300'
+
+  // The causeway with its naga balustrades, running out towards the viewer.
+  const causeway = 'M138 100L134 106H166L162 100Z'
+  const naga = 'M118 99.5H138M162 99.5H182M118 99.5q-4 -1 -6 -5M182 99.5q4 -1 6 -5'
+
+  // Sugar palms on both banks of the moat (palm() draws small trees: built at 1/1.4 and scaled up).
+  const palms = [[10, 70, 3], [26, 54, -2], [276, 62, -3], [292, 74, 2]].map(([x, h, lean]) => palm(x / 1.4, 100 / 1.4, h / 1.4, lean / 1.4))
+  return { body, shade, stairs, light, causeway, naga, palms, base: 100 }
 })()
 
-/** Angkor Wat at sunrise, mirrored in its pool. sun: draw the sun behind the central tower. */
-export function AngkorSunrise({ className = '', sun = true }: ArtProps & { sun?: boolean }) {
+/** Angkor Wat at sunrise, mirrored in its pool. sun: draw the sun behind the central tower.
+ *  soft: fade the pool out at its sides and bottom, so it sits on a page without a hard box. */
+export function AngkorSunrise({ className = '', sun = true, soft = false }: ArtProps & { sun?: boolean; soft?: boolean }) {
   const id = safeId(useId())
   return <svg viewBox="0 0 300 150" className={`kny-angkor ${className}`} focusable="false">
     <defs>
+      {soft && <>
+        <radialGradient id={`${id}-fade-pool`} cx=".5" cy="0" r=".9">
+          <stop offset=".45" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <mask id={`${id}-fade`} maskContentUnits="userSpaceOnUse">
+          <rect y="100" width="300" height="50" fill={`url(#${id}-fade-pool)`} />
+        </mask>
+      </>}
       <radialGradient id={`${id}-sun`}>
         <stop offset=".55" stopColor={kn.goldLight} /><stop offset=".72" stopColor={kn.gold} stopOpacity=".5" /><stop offset="1" stopColor={kn.gold} stopOpacity="0" />
       </radialGradient>
@@ -243,12 +276,26 @@ export function AngkorSunrise({ className = '', sun = true }: ArtProps & { sun?:
       </linearGradient>
     </defs>
     {sun && <circle className="kny-sun-disc" cx="150" cy="30" r="30" fill={`url(#${id}-sun)`} />}
+    <g transform="scale(1.4)">
+      <path d={angkor.palms.map(p => p.trunk).join('')} fill="none" stroke="var(--kny-stone, #4a3324)" strokeWidth=".9" strokeLinecap="round" opacity=".75" />
+      <path d={angkor.palms.map(p => p.leaves).join('')} fill="var(--kny-stone, #4a3324)" opacity=".75" />
+    </g>
     <path d={angkor.body} fill={`url(#${id}-stone)`} />
-    {/* The reflecting pool. */}
+    <path d={angkor.light} stroke="var(--kny-stone-light, #e2c39a)" strokeWidth=".8" opacity=".55" />
+    <path d={angkor.shade} fill="var(--kny-stone-deep, #2e1e14)" opacity=".5" />
+    <path d={angkor.stairs} fill="none" stroke="var(--kny-stone-deep, #2e1e14)" strokeWidth=".7" opacity=".55" />
+    <path d={angkor.causeway} fill={`url(#${id}-stone)`} />
+    <path d={angkor.naga} fill="none" stroke="var(--kny-stone-deep, #2e1e14)" strokeWidth="1.2" strokeLinecap="round" opacity=".6" />
+    {/* The reflecting pool: a clean mirror image of the temple, broken by ripple lines. */}
+    <g mask={soft ? `url(#${id}-fade)` : undefined}>
     <rect x="0" y="100" width="300" height="50" fill="var(--kny-pool, #6fb7d6)" opacity=".55" />
-    <path d={angkor.body} fill={`url(#${id}-stone)`} opacity=".28" transform="translate(0 200) scale(1 -1)" />
+    <g transform="translate(0 200) scale(1 -1)" opacity=".3">
+      <path d={angkor.body} fill={`url(#${id}-stone)`} />
+      <path d={angkor.shade} fill="var(--kny-stone-deep, #2e1e14)" opacity=".5" />
+    </g>
     {sun && <ellipse className="kny-sun-disc" cx="150" cy="130" rx="20" ry="4" fill={kn.goldLight} opacity=".55" />}
     <path d="M20 112H100M160 118H260M60 128H140M190 138H280" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity=".45" />
+    </g>
   </svg>
 }
 
@@ -367,20 +414,51 @@ export function RumduolLogoMark() {
   return <span className="kny-logo-rumduol" aria-hidden="true"><Rumduol className="size-full" /></span>
 }
 
-/** Little Buddhist-flag pennants under a heading (styled in CSS). */
-export function FlagRule() {
-  return <span className="kny-flag-rule" aria-hidden="true" />
+/* The story-photo garland: a swag of jasmine buds strung in pairs, a marigold every few buds and
+   three tassels (a rose bud on a short jasmine string) hanging at the ends and the middle. */
+const garlandAt = (t: number) => ({ x: r1(6 + t * 388), y: r1(5 + Math.sin(t * Math.PI) * 22) })
+const garlandBuds = Array.from({ length: 40 }, (_, i) => {
+  const t = i / 39
+  const { x, y } = garlandAt(t)
+  const angle = r1(Math.cos(t * Math.PI) * -28)
+  return { x, y, angle, marigold: i % 7 === 3 }
+})
+const garlandTassels = [0.02, 0.5, 0.98].map(t => garlandAt(t))
+
+/** A sprig of rumduol for the photo corners (120 × 90): a twig, glossy leaves and three flowers. */
+export function RumduolSprig({ className = '' }: ArtProps) {
+  return <svg viewBox="0 0 120 90" className={className} aria-hidden="true" focusable="false">
+    <path d="M4 86Q40 70 70 52Q90 40 112 34M50 64Q52 46 62 32" fill="none" stroke="#6b4a2a" strokeWidth="2.2" strokeLinecap="round" />
+    {[[30, 75, -60], [58, 58, -20], [86, 44, -70], [100, 38, 10], [56, 46, 40]].map(([x, y, a]) => <g key={x} transform={`translate(${x} ${y}) rotate(${a})`}>
+      <path d="M0 0C-9 -8 -9 -24 0 -32C9 -24 9 -8 0 0Z" fill={kn.leaf} />
+      <path d="M0 -2V-29" stroke="#7bbf63" strokeWidth=".9" />
+    </g>)}
+    {rumduolAt(64, 28, 14, 'a')}
+    {rumduolAt(38, 64, 12, 'b')}
+    {rumduolAt(100, 30, 11, 'c')}
+  </svg>
 }
 
-/** Photo frame decoration: a jasmine garland swag along the top, rumduol at the corners. */
+/** Photo frame decoration: a jasmine garland swag along the top, rumduol sprigs at the corners. */
 export function SongkranPhotoDecor() {
-  const beads = Array.from({ length: 23 }, (_, i) => ({ x: 10 + i * 17, y: 6 + Math.sin((i / 22) * Math.PI) * 22 }))
   return <div className="kny-photo-decor" aria-hidden="true">
-    <svg viewBox="0 0 400 44" className="kny-photo-garland" focusable="false">
-      {beads.map(({ x, y }, i) => <ellipse key={x} cx={x} cy={r1(y)} rx="5" ry="3.8" fill={i % 6 === 3 ? kn.krama : kn.jasmine} stroke="#e6dcc4" strokeWidth=".6" />)}
+    <svg viewBox="0 0 400 56" className="kny-photo-garland" focusable="false">
+      <path d={`M${garlandAt(0).x} ${garlandAt(0).y}` + Array.from({ length: 20 }, (_, i) => { const p = garlandAt((i + 1) / 20); return `L${p.x} ${p.y}` }).join('')} fill="none" stroke="#c9b78e" strokeWidth=".8" />
+      {garlandTassels.map(({ x, y }) => <g key={x}>
+        <path d={`M${x} ${y}V${y + 20}`} stroke="#fffaf0" strokeWidth="3.4" strokeDasharray=".1 3.6" strokeLinecap="round" />
+        <path d={`M${x} ${y + 21}c-3 0 -4 4 0 7c4 -3 3 -7 0 -7Z`} fill={kn.krama} />
+        <path d={`M${x} ${y + 28}V${y + 31}`} stroke={kn.leaf} strokeWidth="1.2" />
+      </g>)}
+      {garlandBuds.map(({ x, y, angle, marigold }) => marigold
+        ? <g key={x} transform={`translate(${x} ${y})`}><circle r="5" fill="#f08a1c" /><circle r="3" fill="#f6b32a" /><circle r="1.2" fill="#c66a10" /></g>
+        : <g key={x} transform={`translate(${x} ${y}) rotate(${angle})`}>
+          <path d="M-2.6 0C-4 -2 -3 -5.6 -1.2 -6.4C-.4 -4.6 -.6 -1.6 -2.6 0Z" fill={kn.jasmine} stroke="#d9ceb2" strokeWidth=".5" />
+          <path d="M2.6 0C4 -2 3 -5.6 1.2 -6.4C.4 -4.6 .6 -1.6 2.6 0Z" fill={kn.jasmine} stroke="#d9ceb2" strokeWidth=".5" />
+          <path d="M-2.6 .6C-1 3 1 3 2.6 .6" fill="none" stroke="#9fbf7a" strokeWidth="1" />
+        </g>)}
     </svg>
-    <span className="kny-photo-rumduol is-left"><Rumduol className="size-full" /></span>
-    <span className="kny-photo-rumduol is-right"><Rumduol className="size-full" /></span>
+    <span className="kny-photo-rumduol is-left"><RumduolSprig className="size-full" /></span>
+    <span className="kny-photo-rumduol is-right"><RumduolSprig className="size-full" /></span>
   </div>
 }
 
@@ -406,5 +484,68 @@ export function StupaIcon({ className = '' }: ArtProps) {
   return <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
     <path d="M3 29C5 25 7 24 9 24H23C25 24 27 25 29 29ZM8 24C9 21 11 20 13 20H19C21 20 23 21 24 24ZM12 20C13 16 15 12 16 8C17 12 19 16 20 20Z" fill="currentColor" />
     <path d="M16 8V2L21 3.5L16 5" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
+  </svg>
+}
+
+/* Ox-cart wheel: rim, twelve spokes and the hub, built once. */
+const cartWheel = (() => {
+  const cx = 50
+  const cy = 82
+  let spokes = ''
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2
+    spokes += `M${r1(cx + Math.cos(a) * 4)} ${r1(cy + Math.sin(a) * 4)}L${r1(cx + Math.cos(a) * 15)} ${r1(cy + Math.sin(a) * 15)}`
+  }
+  return { cx, cy, spokes }
+})()
+
+/** A Khmer ox cart (រទេះគោ) on its way to the pagoda for the New Year: a white ox, a cart with a
+ *  curved thatch hood and a big spoked wheel, a Buddhist flag and a jasmine garland. */
+export function OxCart({ className = '' }: ArtProps) {
+  const thatch = '#c9a06a'
+  const wood = '#8a5a2e'
+  const woodDark = '#5e3a1a'
+  const hide = '#f2ebdd'
+  const hideShade = '#d9cdb6'
+  const hideLine = '#a88a6a'
+  return <svg viewBox="0 0 150 110" className={`kny-oxcart ${className}`} focusable="false">
+    <ellipse cx="78" cy="100" rx="70" ry="5" fill={kn.ink} opacity=".12" />
+    {/* Shaft from the cart to the yoke on the ox's neck. */}
+    <path d="M80 70L124 50" stroke={wood} strokeWidth="3" strokeLinecap="round" />
+    {/* Far legs of the ox, a shade darker. */}
+    <path d="M100 72V96M122 72V96" stroke={hideShade} strokeWidth="4.2" strokeLinecap="round" />
+    {/* The ox: humped back, dewlap, long face, small horns. */}
+    <path d="M92 58C92 53 99 51 108 51C111 45 117 43 120 48L124 52L132 54L136 54C140 56 143 62 142 68C141 71 137 71 135 68L129 64C127 69 125 72 121 73L118 76H102C97 76 92 72 92 66Z" fill={hide} stroke={hideLine} strokeWidth="1" strokeLinejoin="round" />
+    <path d="M100 74C110 77 116 76 120 72C116 72 108 72 100 70Z" fill={hideShade} />
+    <path d="M133 54Q134 48 139 46M130 54Q129 49 125 47" fill="none" stroke={hideLine} strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M131 57L138 59L131 60.5Z" fill={hideShade} stroke={hideLine} strokeWidth=".6" />
+    <circle cx="137" cy="60" r="1" fill={kn.ink} />
+    <path d="M140 66.5h1.5" stroke={kn.ink} strokeWidth="1" strokeLinecap="round" />
+    <path d="M92 58Q87 68 90 80" fill="none" stroke={hideLine} strokeWidth="1.2" strokeLinecap="round" />
+    <path d="M88 79l2 3l2 -3" fill={hideLine} />
+    {/* Near legs and hooves. */}
+    <path d="M96 72V96M118 72V96" stroke={hide} strokeWidth="4.4" strokeLinecap="round" />
+    <path d="M96 72V96M118 72V96" stroke={hideLine} strokeWidth=".6" opacity=".6" />
+    <path d="M93.5 96h5M115.5 96h5M97.5 96h5M119.5 96h5" stroke={kn.ink} strokeWidth="2" strokeLinecap="round" />
+    {/* Yoke, and a red tassel at the ox's throat. */}
+    <path d="M119 47L127 53" stroke={woodDark} strokeWidth="3.4" strokeLinecap="round" />
+    <path d="M128 64V70" stroke={kn.krama} strokeWidth="1.4" />
+    <circle cx="128" cy="71" r="2" fill={kn.krama} />
+    {/* The cart: plank bed, curved thatch hood with bamboo ribs, jasmine along the edge. */}
+    <path d="M14 66H86L84 72H16Z" fill={wood} />
+    <path d="M20 66C20 44 32 36 50 36C68 36 80 44 80 66Z" fill={thatch} />
+    <path d="M26 66C26 48 36 42 50 42C64 42 74 48 74 66" fill="none" stroke="#a87e48" strokeWidth="1" />
+    <path d="M32 66V48M41 66V40M50 66V37M59 66V40M68 66V48" stroke="#a87e48" strokeWidth="1" />
+    <path d="M20 64C22 44 34 38 50 38C66 38 78 44 80 64" fill="none" stroke={kn.jasmine} strokeWidth="3" strokeDasharray=".1 4.4" strokeLinecap="round" />
+    <path d="M16 72L10 76" stroke={woodDark} strokeWidth="2.4" strokeLinecap="round" />
+    {/* Buddhist flag flown from the top of the hood. */}
+    <path d="M50 36V14" stroke={woodDark} strokeWidth="1.4" />
+    {[0, 1, 2, 3, 4].map(i => <path key={i} d={`M51 ${15 + i * 2.6}h${15 - i}v2.6h${-(15 - i)}Z`} fill={flagColours[i]} />)}
+    {/* The big spoked wheel. */}
+    <circle cx={cartWheel.cx} cy={cartWheel.cy} r="16" fill="none" stroke={woodDark} strokeWidth="3.4" />
+    <circle cx={cartWheel.cx} cy={cartWheel.cy} r="13.4" fill="none" stroke={wood} strokeWidth="1" />
+    <path d={cartWheel.spokes} stroke={wood} strokeWidth="1.6" />
+    <circle cx={cartWheel.cx} cy={cartWheel.cy} r="4" fill={woodDark} />
+    <circle cx={cartWheel.cx} cy={cartWheel.cy} r="1.6" fill={kn.gold} />
   </svg>
 }

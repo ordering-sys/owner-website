@@ -17,6 +17,7 @@ type ArtProps = { className?: string }
 
 const delay = (seconds: number) => ({ animationDelay: `${seconds}s` }) as CSSProperties
 const safeId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '')
+const r1 = (value: number) => Math.round(value * 10) / 10
 
 function Scene({ viewBox, name, className = '', children }: { viewBox: string; name: string; className?: string; children: ReactNode }) {
   return <svg viewBox={viewBox} className={`ny-scene ny-scene-${name} ${className}`} focusable="false">{children}</svg>
@@ -123,17 +124,30 @@ export function ChampagneBottle({ className }: ArtProps) {
 
 /* ── Contact ─────────────────────────────────────────────── */
 
+/* Foil fringe bursting from the horn's bell: strips fanned around the rim. */
+const hornFringe = Array.from({ length: 11 }, (_, k) => {
+  const t = k / 5 - 1
+  const y = 78 + t * 20
+  const length = 15 + (k % 3) * 5
+  return { d: `M80 ${r1(y)}L${r1(80 + length)} ${r1(y + t * 13)}`, colour: [ny.gold, ny.violet, ny.teal, ny.rose][k % 4] }
+})
+
+/** Party horn: a striped paper cone with a gold mouthpiece and a burst of foil fringe. */
 export function PartyHorn({ className }: ArtProps) {
+  const id = safeId(useId())
   return <Scene viewBox="0 0 130 110" name="horn" className={className}>
-    <path d="M10 70L54 56L54 84Z" fill={ny.rose} />
-    <path d="M22 66L22 74M34 62L34 78M46 59L46 81" stroke={ny.gold} strokeWidth="2.4" />
-    <g transform="translate(54 70)">
-      <g className="ny-horn-curl">
-        <path d="M0 -6C24 -10 44 -2 46 12C47 22 36 26 30 20C25 15 30 8 36 11" fill="none" stroke={ny.violet} strokeWidth="9" strokeLinecap="round" />
-        <path d="M0 -6C24 -10 44 -2 46 12C47 22 36 26 30 20C25 15 30 8 36 11" fill="none" stroke={ny.goldLight} strokeWidth="1.6" strokeDasharray="4 6" />
+    <defs><clipPath id={`${id}-cone`}><path d="M18 74L78 56V100L18 82Z" /></clipPath></defs>
+    <g transform="rotate(-18 14 80)">
+      {hornFringe.map(({ d, colour }) => <path key={d} d={d} stroke={colour} strokeWidth="2.6" strokeLinecap="round" />)}
+      <path d="M18 74L78 56V100L18 82Z" fill={ny.rose} />
+      <g clipPath={`url(#${id}-cone)`}>
+        {[22, 36, 50, 64, 78].map(x => <path key={x} d={`M${x} 50l10 56`} stroke={ny.gold} strokeWidth="5" />)}
+        <path d="M18 82L78 100V92L18 79Z" fill="#000" opacity=".12" />
       </g>
+      <ellipse cx="78" cy="78" rx="4" ry="22" fill={ny.goldLight} stroke={ny.gold} strokeWidth="1.2" />
+      <rect x="7" y="74" width="12" height="8" rx="2.5" fill="#fff6dc" stroke={ny.gold} strokeWidth="1.2" />
     </g>
-    {[[96, 24, ny.gold], [110, 44, ny.teal], [84, 12, ny.rose], [118, 18, ny.violet], [104, 62, ny.gold]].map(([x, y, fill], i) => <g key={i} transform={`translate(${x} ${y})`}>
+    {[[88, 12, ny.gold], [112, 22, ny.teal], [72, 22, ny.rose], [122, 50, ny.violet], [104, 6, ny.rose], [118, 80, ny.gold]].map(([x, y, fill], i) => <g key={i} transform={`translate(${x} ${y})`}>
       <rect className="ny-float-bit" style={delay(-i * 0.6)} x="-3" y="-1.5" width="6" height="3" rx="1" fill={fill as string} />
     </g>)}
   </Scene>
@@ -181,14 +195,32 @@ export function HotAirBalloon({ className }: ArtProps) {
   </Scene>
 }
 
+/* Sparkler head: rays of uneven length that fork near the tip, with loose sparks beyond. */
+const sparklerRays = Array.from({ length: 18 }, (_, i) => {
+  const a = (i / 18) * Math.PI * 2 + (i % 2) * 0.08
+  const length = 12 + ((i * 7) % 5) * 2.5
+  const at = (d: number, turn = 0) => `${r1(Math.cos(a + turn) * d)} ${r1(Math.sin(a + turn) * d)}`
+  return { d: `M${at(5)}L${at(length)}L${at(length + 6, 0.22)}M${at(length)}L${at(length + 6, -0.22)}`, colour: i % 3 ? ny.goldLight : '#ffffff' }
+})
+const sparklerDots = Array.from({ length: 10 }, (_, i) => {
+  const a = (i / 10) * Math.PI * 2 + 0.3
+  const d = 27 + (i % 3) * 3
+  return { x: r1(Math.cos(a) * d), y: r1(Math.sin(a) * d) }
+})
+
 export function Sparkler({ className }: ArtProps) {
   return <Scene viewBox="0 0 90 150" name="sparkler" className={className}>
     <path d="M30 140L56 50" stroke="#8a8f98" strokeWidth="3" strokeLinecap="round" />
+    {/* The burnt part of the wire just below the flame. */}
+    <path d="M56 50L52 64" stroke="#4a4038" strokeWidth="3.4" strokeLinecap="round" />
     <path d="M26 142L34 116" stroke="#6b3b1a" strokeWidth="6" strokeLinecap="round" />
     <g transform="translate(57 46)">
-      <circle className="ny-sparkler-glow" r="22" fill={ny.goldLight} opacity=".3" />
+      <circle className="ny-sparkler-glow" r="26" fill={ny.goldLight} opacity=".3" />
+      <circle r="12" fill="#fff6dc" opacity=".55" />
       <g className="ny-sparkler">
-        {Array.from({ length: 16 }, (_, i) => <path key={i} d={`M0 0L0 -${i % 2 ? 16 : 24}`} transform={`rotate(${i * 22.5})`} stroke={i % 3 ? ny.goldLight : '#ffffff'} strokeWidth="1.6" strokeLinecap="round" />)}
+        {/* Sparks fly out and split in two at the end, like a real sparkler. */}
+        {sparklerRays.map(({ d, colour }) => <path key={d} d={d} fill="none" stroke={colour} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />)}
+        {sparklerDots.map(({ x, y }) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" fill="#fff6dc" />)}
         <circle r="4.5" fill="#fff6dc" />
       </g>
     </g>

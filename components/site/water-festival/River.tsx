@@ -4,7 +4,7 @@ import { type Point, chedi, dot, jitter, palm, prang, r1, rect, roofTier, symmet
 
 /*
  * Footer scene: Phnom Penh's riverfront on a festival night. A static SVG skyline: the Royal
- * Palace Throne Hall with its central spire, Chanchhaya Pavilion, a chedi, Independence
+ * Palace Throne Hall in its own colours (yellow walls, orange tiered roofs, a gold spire), Chanchhaya Pavilion, a chedi, Independence
  * Monument, sugar palms and far pagoda roofs, strings of festival lights along the promenade,
  * a small full moon, and golden reflections on the water.
  * HTML layers on top for what moves: fireworks over the palace, illuminated floats that light
@@ -36,7 +36,13 @@ function monument(cx: number, base: number) {
 /* ── The skyline, built once ─────────────────────────────── */
 
 const skyline = (() => {
-  let landmarks = ''
+  // Landmarks in their real colours: yellow walls, orange tiered roofs, gold spires, white
+  // chedis and the sandstone Independence Monument.
+  let walls = ''
+  let roofs = ''
+  let spires = ''
+  let stone = ''
+  let sandstone = ''
   let edges = ''
   let windows = ''
   let glow = ''
@@ -44,15 +50,18 @@ const skyline = (() => {
   // Royal Palace Throne Hall (centre): platform, walls with arched windows, tiered roof, wings and spires.
   const palace = 900
   const palaceBase = SHORE - 6
-  landmarks += rect(palace - 155, palaceBase - 10, 310, 10) + rect(palace - 120, palaceBase - 36, 240, 26)
+  stone += rect(palace - 155, palaceBase - 10, 310, 10)
+  walls += rect(palace - 120, palaceBase - 36, 240, 26)
   const hallRoof = tieredRoof(palace, palaceBase - 36, 140, 3, 22)
-  landmarks += hallRoof.body + prang(palace, hallRoof.top + 4, 15, 58)
+  roofs += hallRoof.body
+  spires += prang(palace, hallRoof.top + 4, 15, 58)
   edges += hallRoof.edge
   for (const side of [-1, 1]) {
     const wing = palace + side * 150
-    landmarks += rect(wing - 32, palaceBase - 28, 64, 18)
+    walls += rect(wing - 32, palaceBase - 28, 64, 18)
     const wingRoof = tieredRoof(wing, palaceBase - 28, 42, 2, 14)
-    landmarks += wingRoof.body + prang(wing, wingRoof.top + 2, 6, 26)
+    roofs += wingRoof.body
+    spires += prang(wing, wingRoof.top + 2, 6, 26)
     edges += wingRoof.edge
   }
   for (let i = -5; i <= 5; i++) windows += `M${palace + i * 20 - 3} ${palaceBase - 14}v-10a3 3 0 0 1 6 0v10Z`
@@ -60,15 +69,17 @@ const skyline = (() => {
   // Chanchhaya Pavilion on the riverbank: open columns with a warm glow, two roof tiers, small spire.
   const pavilion = 660
   const pavilionBase = SHORE - 4
-  landmarks += rect(pavilion - 62, pavilionBase - 8, 124, 8)
-  for (let i = 0; i < 7; i++) landmarks += rect(pavilion - 50 + i * 16.3, pavilionBase - 32, 3, 24)
+  stone += rect(pavilion - 62, pavilionBase - 8, 124, 8)
+  for (let i = 0; i < 7; i++) walls += rect(pavilion - 50 + i * 16.3, pavilionBase - 32, 3, 24)
   const pavilionRoof = tieredRoof(pavilion, pavilionBase - 32, 66, 2, 16)
-  landmarks += pavilionRoof.body + prang(pavilion, pavilionRoof.top + 2, 6, 22)
+  roofs += pavilionRoof.body
+  spires += prang(pavilion, pavilionRoof.top + 2, 6, 22)
   edges += pavilionRoof.edge
   glow += rect(pavilion - 47, pavilionBase - 30, 94, 21)
 
   // Chedis and Independence Monument.
-  landmarks += chedi(360, SHORE - 2, 1.15) + chedi(1575, SHORE - 2, 0.8) + monument(1262, SHORE - 2)
+  stone += chedi(360, SHORE - 2, 1.15) + chedi(1575, SHORE - 2, 0.8)
+  sandstone += monument(1262, SHORE - 2)
   windows += [1255, 1262, 1269].map(x => dot(x, SHORE - 20, 1.4)).join('')
 
   // Sugar palms.
@@ -89,7 +100,7 @@ const skyline = (() => {
     x += w + 6 + Math.round(jitter(i + 5) * 24)
   }
 
-  return { landmarks, edges, windows, glow, trunks, leaves, far }
+  return { walls, roofs, spires, stone, sandstone, edges, windows, glow, trunks, leaves, far }
 })()
 
 /* Strings of festival lights along the promenade: catenaries between posts, four colours,
@@ -156,9 +167,13 @@ export function RiverFront({ className = '' }: { className?: string }) {
         <path d={skyline.trunks} fill="none" stroke="var(--wf-shore)" strokeWidth="2.6" strokeLinecap="round" />
         <path d={skyline.leaves} fill="var(--wf-shore)" />
         <path d={skyline.glow} fill={wf.goldLight} opacity=".4" />
-        <path d={skyline.landmarks} fill="var(--wf-shore)" />
-        <path d={skyline.windows} fill={wf.goldLight} opacity=".75" />
-        <path d={skyline.edges} fill="none" stroke="var(--wf-edge)" strokeWidth="1.2" opacity=".85" />
+        <path d={skyline.stone} fill="var(--wf-stone)" stroke="var(--wf-stone-line)" strokeWidth=".8" />
+        <path d={skyline.sandstone} fill="var(--wf-sandstone)" stroke="var(--wf-stone-line)" strokeWidth=".8" />
+        <path d={skyline.walls} fill="var(--wf-wall)" />
+        <path d={skyline.windows} fill="var(--wf-lit-window)" />
+        <path d={skyline.roofs} fill="var(--wf-roof)" />
+        <path d={skyline.edges} fill="none" stroke={wf.gold} strokeWidth="1.4" />
+        <path d={skyline.spires} fill={wf.gold} stroke="#a8761f" strokeWidth=".6" />
       </g>
       {/* Embankment, promenade posts and light strings. */}
       <rect x="0" y={SHORE - 3} width={W} height="4" fill="var(--wf-shore)" />

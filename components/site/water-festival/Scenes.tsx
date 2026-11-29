@@ -32,7 +32,12 @@ export function AkAmbokBowl({ className = '' }: ArtProps) {
   </svg>
 }
 
-/** Banana-leaf candle boat with a lotus, a flickering candle and incense. */
+const krathongBackPleats = [30, 42, 54, 66, 78, 90]
+const krathongFrontPleats = [22, 37, 52, 68, 83, 98]
+const krathongFlowers = [26, 36, 46, 74, 84, 94].map((x, i) => ({ x, y: 86 - (i % 2) * 2, fill: i % 3 === 1 ? '#fff6e6' : i % 2 ? '#f6b32a' : '#f08a1c' }))
+
+/** Krathong (ក្រទង): a slice of banana trunk dressed in folded banana-leaf points, with
+ *  marigolds, a lotus, a flickering candle and incense. */
 export function LotusKrathong({ className = '' }: ArtProps) {
   return <svg viewBox="0 0 120 130" className={`wf-scene ${className}`} focusable="false">
     {[[50, 46], [70, 44]].map(([x, y], i) => <g key={x} transform={`translate(${x} ${y})`}>
@@ -47,11 +52,23 @@ export function LotusKrathong({ className = '' }: ArtProps) {
         <path d="M0 -9Q3 -4 0 -1Q-3 -4 0 -9Z" fill="#fff1c2" />
       </g>
     </g>
+    {/* Back row of folded banana-leaf points, standing up behind the flowers. */}
+    {krathongBackPleats.map(x => <g key={x}>
+      <path d={`M${x - 6} 88L${x} 70L${x + 6} 88Z`} fill="#4aa564" />
+      <path d={`M${x} 72V87`} stroke="#2c7a46" strokeWidth=".9" />
+    </g>)}
     {/* Lotus petals around the candle. */}
     {[-60, -30, 0, 30, 60].map((a, i) => <path key={a} d="M60 82C52 72 54 62 60 58C66 62 68 72 60 82Z" fill={i % 2 ? wf.lotusLight : wf.lotus} transform={`rotate(${a} 60 82)`} />)}
-    {/* Banana-leaf boat. */}
-    <path d="M14 84H106C104 100 86 110 60 110C34 110 16 100 14 84Z" fill={wf.leaf} />
-    <path d="M18 88L28 104M34 88L40 108M50 88L52 110M70 88L68 110M86 88L80 108M102 88L92 104" stroke="#2c7a46" strokeWidth="1.6" />
+    {/* Marigolds and white jasmine tucked round the rim. */}
+    {krathongFlowers.map(({ x, y, fill }) => <circle key={x} cx={x} cy={y} r="3.2" fill={fill} />)}
+    {/* The base: a slice of banana trunk, pale and fibrous, ringed by a front row of leaf points. */}
+    <path d="M16 92H104C103 103 86 110 60 110C34 110 17 103 16 92Z" fill="#cfe3a6" />
+    <path d="M24 100Q60 108 96 100M30 96V104M44 96V108M60 96V110M76 96V108M90 96V104" fill="none" stroke="#a9c77e" strokeWidth=".9" />
+    {krathongFrontPleats.map(x => <g key={x}>
+      <path d={`M${x - 7} 96L${x} 80L${x + 7} 96Z`} fill={wf.leaf} />
+      <path d={`M${x} 82L${x + 3.5} 96`} stroke="#2c7a46" strokeWidth="1" />
+      <path d={`M${x} 82L${x - 3} 92`} stroke="#7cc98f" strokeWidth=".8" opacity=".8" />
+    </g>)}
     <g className="wf-ripple-group">
       <path d="M8 118H112M24 124H96" stroke={wf.teal} strokeWidth="2" strokeLinecap="round" opacity=".55" />
     </g>

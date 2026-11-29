@@ -7,6 +7,7 @@ import { validCoordinates } from '@/lib/location'
 import { safeImageUrl } from '@/lib/shop-images'
 import type { RestaurantVisit } from '@/lib/restaurant-types'
 import type { MenuItem } from '@/lib/types'
+import { unifyCategories } from '@/lib/category'
 
 export async function getRestaurantVisit(number: string, token: string): Promise<{ data?: RestaurantVisit; error?: string }> {
   try {
@@ -22,9 +23,22 @@ export async function getRestaurantVisit(number: string, token: string): Promise
     // Separate query: if PUBLIC-SHOP-IMAGES-SETUP.sql is not applied yet, the site keeps its default images.
     const { data: images } = await createAdminClient().from('platform_restaurants')
       .select('public_hero_image_url, public_hero_second_image_url, public_story_image_url').eq('id', table.restaurant_id).maybeSingle()
+    // What the shop's plan unlocks. Before PLAN-PERKS-SETUP.sql (query error) everything stays allowed.
+    // perks is one list of names: 'custom_colors', 'template:<key>' (see admin-dashboard lib/perks.ts).
+    const { data: plan, error: perksError } = await createAdminClient().from('platform_plans')
+      .select('perks').eq('id', table.planId).maybeSingle()
+    const perks: unknown[] = Array.isArray(plan?.perks) ? plan.perks : []
+    const templateKey = seasonal?.public_template_key ?? null
+    // Platform-wide switch (admin "Themes & features"): anything not 'available' is off for every shop.
+    // Before FEATURE-STATUS-SETUP.sql (query error) everything counts as available.
+    const { data: statusRows } = await createAdminClient().from('platform_feature_status')
+      .select('key, status').in('key', ['custom_colors', ...(templateKey ? [`template:${templateKey}`] : [])])
+    const isOff = (key: string) => (statusRows ?? []).some(row => row.key === key && row.status !== 'available')
+    const colorsAllowed = (Boolean(perksError) || perks.includes('custom_colors')) && !isOff('custom_colors')
+    const templateAllowed = (Boolean(perksError) || (templateKey !== null && perks.includes(`template:${templateKey}`))) && !(templateKey && isOff(`template:${templateKey}`))
     const hasCoordinates = validCoordinates(table.latitude, table.longitude)
     return { data: {
-      restaurant: { ...table.restaurant, description: profile?.public_description ?? null, aboutQuote: profile?.public_about_quote ?? null, address: profile?.public_address ?? null, phone: profile?.public_phone ?? null, email: profile?.public_email ?? null, hours: profile?.public_hours ?? null, accentColor: appearance?.public_accent_color ?? null, glassColor: appearance?.public_glass_color ?? null, templateKey: seasonal?.public_template_key ?? null, templateStartsAt: seasonal?.public_template_starts_at ?? null, templateEndsAt: seasonal?.public_template_ends_at ?? null, heroImageUrl: safeImageUrl(images?.public_hero_image_url), heroSecondImageUrl: safeImageUrl(images?.public_hero_second_image_url), storyImageUrl: safeImageUrl(images?.public_story_image_url) },
+      restaurant: { ...table.restaurant, description: profile?.public_description ?? null, aboutQuote: profile?.public_about_quote ?? null, address: profile?.public_address ?? null, phone: profile?.public_phone ?? null, email: profile?.public_email ?? null, hours: profile?.public_hours ?? null, accentColor: colorsAllowed ? appearance?.public_accent_color ?? null : null, glassColor: colorsAllowed ? appearance?.public_glass_color ?? null : null, templateKey: templateAllowed ? templateKey : null, templateStartsAt: seasonal?.public_template_starts_at ?? null, templateEndsAt: seasonal?.public_template_ends_at ?? null, heroImageUrl: safeImageUrl(images?.public_hero_image_url), heroSecondImageUrl: safeImageUrl(images?.public_hero_second_image_url), storyImageUrl: safeImageUrl(images?.public_story_image_url) },
       table: { number: table.number, latitude: hasCoordinates ? table.latitude : null, longitude: hasCoordinates ? table.longitude : null },
     } }
   } catch {
@@ -47,7 +61,13 @@ export async function getGuestMenu(number: string, token: string): Promise<{ dat
       error = legacy.error
     }
     if (error) throw error
-    return { data: (data ?? []) as MenuItem[] }
+    // One tab per category even if older items differ in case ("drink" / "Drink").
+    // Khmer category names are read separately: before MENU-CATEGORY-KHMER-SETUP.sql the column is
+    // missing and guests simply see the English category.
+    const khmerNames = await db.from('menu_items').select('id, category_km').eq('restaurant_id', table.restaurant_id).eq('available', true).limit(1000)
+    const categoryKm = new Map((khmerNames.error ? [] : khmerNames.data ?? []).map(row => [row.id, row.category_km as string | null]))
+    const items = ((data ?? []) as MenuItem[]).map(item => ({ ...item, category_km: categoryKm.get(item.id) ?? null }))
+    return { data: unifyCategories(items) }
   } catch {
     return { error: 'Unable to load this restaurant’s menu. Please scan your table QR again. / មិនអាចបើកម៉ឺនុយបានទេ។ សូមស្កេន QR ម្តងទៀត។' }
   }

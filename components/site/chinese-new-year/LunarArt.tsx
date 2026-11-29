@@ -104,20 +104,28 @@ export function PlumBranch({ className = '' }: ArtProps) {
   </svg>
 }
 
-/** String of firecrackers (鞭炮) braided on a cord. */
+/* Firecrackers braided in pairs down the cord, each pair splayed out a little further. */
+const crackerPairs = Array.from({ length: 6 }, (_, i) => ({ y: 36 + i * 16, splay: 34 + (i % 2) * 6 }))
+
+/** String of firecrackers (鞭炮): a red cord with a Chinese knot at the top, pairs of crackers
+ *  braided down it, each with gold bands and a fuse, and a red tassel at the bottom. */
 export function Firecrackers({ className = '' }: ArtProps) {
-  return <svg viewBox="0 0 40 132" className={`cny-crackers ${className}`} focusable="false">
-    <path d="M20 0V124" stroke={cn.goldDeep} strokeWidth="1.2" />
-    <path d="M14 4H26L20 12Z" fill={cn.gold} />
-    {Array.from({ length: 8 }, (_, i) => {
-      const y = 12 + i * 13.5
-      const x = i % 2 ? 21 : 7
-      const tilt = i % 2 ? 12 : -12
-      return <g key={i} transform={`rotate(${tilt} ${x + 6} ${y + 6})`}>
-        <rect x={x} y={y} width="12" height="13" rx="2.4" fill={cn.red} />
-        <path d={`M${x} ${y + 2.4}H${x + 12}M${x} ${y + 10.6}H${x + 12}`} stroke={cn.gold} strokeWidth="1.3" />
-      </g>
-    })}
+  return <svg viewBox="0 0 64 140" className={`cny-crackers ${className}`} focusable="false">
+    <path d="M32 0V128" stroke={cn.redDeep} strokeWidth="1.6" />
+    {/* Chinese knot: a loop, a woven diamond, and two short tails. */}
+    <path d="M32 2C26 2 26 10 32 10C38 10 38 2 32 2Z" fill="none" stroke={cn.red} strokeWidth="1.6" />
+    <path d="M32 10L41 19L32 28L23 19Z" fill={cn.red} stroke={cn.goldDeep} strokeWidth=".8" />
+    <path d="M27.5 14.5L36.5 23.5M36.5 14.5L27.5 23.5M30 12L39 21M34 12L25 21" stroke={cn.gold} strokeWidth=".8" opacity=".8" />
+    {crackerPairs.map(({ y, splay }) => [-1, 1].map(side => <g key={`${y}${side}`} transform={`rotate(${side * splay} 32 ${y})`}>
+      <path d={`M32 ${y}V${y - 4}`} stroke={cn.goldDeep} strokeWidth="1" />
+      <rect x="27" y={y - 23} width="10" height="19" rx="2.2" fill={cn.red} />
+      <rect x="33.4" y={y - 23} width="3.6" height="19" rx="1.6" fill={cn.redDeep} opacity=".55" />
+      <path d={`M27 ${y - 19.6}H37M27 ${y - 7.4}H37`} stroke={cn.gold} strokeWidth="1.4" />
+      <path d={`M32 ${y - 23}V${y - 27}`} stroke={cn.ink} strokeWidth="1" strokeLinecap="round" />
+    </g>))}
+    {/* Tassel. */}
+    <path d="M28 124H36L35 128H29Z" fill={cn.gold} />
+    <path d="M29 128L28 140M31 128L30.5 140M33 128L33.5 140M35 128L36 140" stroke={cn.red} strokeWidth="1.6" strokeLinecap="round" />
   </svg>
 }
 
@@ -135,7 +143,13 @@ export function RedEnvelope({ className = '' }: ArtProps) {
     <path d="M7 12Q35 40 63 12" fill="none" stroke={cn.gold} strokeWidth="1.4" />
     <circle cx="35" cy="34" r="10" fill={cn.gold} stroke={cn.goldDeep} strokeWidth="1" />
     <rect x="31.5" y="30.5" width="7" height="7" fill={cn.redDeep} />
-    <path d="M15 76H55M15 81H55" stroke={cn.gold} strokeWidth="1" opacity=".6" />
+    {/* A paper-cut band of auspicious clouds along the bottom, and a gold plum blossom. */}
+    <path d="M13 82C13 77 18 75 21 78C22 73 29 73 30 78C32 74 38 74 40 78C41 73 48 73 49 78C52 75 57 77 57 82Z" fill={cn.gold} opacity=".9" />
+    <path d="M21 78Q24 80 22 82M30 78Q33 80 31 82M40 78Q43 80 41 82M49 78Q52 80 50 82" fill="none" stroke={cn.redDeep} strokeWidth=".8" />
+    <g transform="translate(35 60)">
+      {[0, 72, 144, 216, 288].map(angle => <circle key={angle} cx={r1(Math.cos(((angle - 90) * Math.PI) / 180) * 4)} cy={r1(Math.sin(((angle - 90) * Math.PI) / 180) * 4)} r="2.8" fill={cn.gold} opacity=".85" />)}
+      <circle r="1.8" fill={cn.redDeep} />
+    </g>
     <rect x="9.5" y="8.5" width="51" height="77" rx="4" fill="none" stroke={cn.goldLight} strokeWidth=".7" opacity=".5" />
   </svg>
 }
@@ -297,11 +311,6 @@ export function LanternCharm({ length = '12px', delaySeconds = 0 }: { length?: s
 /** Plum blossom on the logo's corner. */
 export function BlossomLogoMark() {
   return <span className="cny-logo-blossom" aria-hidden="true"><PlumBlossom className="size-full" /></span>
-}
-
-/** Cloud-scroll rule under a heading (styled in CSS). */
-export function CloudRule() {
-  return <span className="cny-cloud-rule" aria-hidden="true" />
 }
 
 /** Photo frame decoration: two lanterns hanging from the top corners and a blossom sprig. */

@@ -30,10 +30,13 @@
   --ny-shadow-hover: 0 2px 4px rgb(79 68 192 / 10%), 0 16px 32px rgb(79 68 192 / 14%), 0 28px 48px -22px rgb(224 176 79 / 40%);
   --ny-city-far: #cfcbf0;
   --ny-city-near: #9a95d6;
+  --ny-city-pier: rgb(255 255 255 / 28%);
   --ny-wheel: #6a5fd0;
   --ny-river: #ece7fd;
-  --ny-hero-skyline: rgb(79 68 192 / 8%);
-  --ny-hero-skyline-front: rgb(79 68 192 / 14%);
+  --ny-hero-skyline: rgb(79 68 192 / 12%);
+  --ny-hero-skyline-front: #d6d0f2;
+  --ny-hero-pier: rgb(255 255 255 / 45%);
+  --ny-hero-window: #a99be0;
   --seasonal-glare: rgb(255 255 255 / 40%);
   --seasonal-shadow-hover: var(--ny-shadow-hover);
   --orn-gold: var(--ny-gold);
@@ -55,10 +58,13 @@
   --ny-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(244 213 141 / 22%);
   --ny-city-far: #1d2452;
   --ny-city-near: #283170;
+  --ny-city-pier: rgb(179 172 245 / 16%);
   --ny-wheel: #f4d58d;
   --ny-river: #0c1131;
-  --ny-hero-skyline: rgb(179 172 245 / 9%);
-  --ny-hero-skyline-front: rgb(10 14 40 / 55%);
+  --ny-hero-skyline: rgb(179 172 245 / 11%);
+  --ny-hero-skyline-front: #141938;
+  --ny-hero-pier: rgb(179 172 245 / 14%);
+  --ny-hero-window: #ffd98a;
   --seasonal-glare: rgb(255 255 255 / 10%);
 }
 
@@ -265,9 +271,8 @@
   right: 0;
   bottom: 0;
   width: 100%;
-  height: clamp(56px, calc(7 * var(--vw)), 96px);
-  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
-  mask-image: linear-gradient(to top, #000 55%, transparent);
+  /* The skyline is 1800 x 140: its height follows the width, so the buildings keep their shape. */
+  height: clamp(84px, calc(9.5 * var(--vw)), 150px);
 }
 .ny-hero-window { animation: nyTwinkleSoft 4s ease-in-out infinite; }
 @media (max-width: 767px) {
@@ -332,28 +337,7 @@
 .ny-section-divider { position: absolute; top: 6px; left: 0; right: 0; z-index: 2; width: 100%; height: 28px; pointer-events: none; }
 .ny-header-beads { position: absolute; left: 0; right: 0; bottom: -10px; width: 100%; height: 14px; pointer-events: none; }
 .ny-bead { animation: nyTwinkleSoft 3.2s ease-in-out infinite; }
-.ny-label-mark { width: 14px; height: 14px; flex-shrink: 0; color: var(--ny-gold); animation: nySpin 12s linear infinite; }
 .restaurant-appearance[data-seasonal-template="new_year"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
-/* Deco heading rule: a gold line with a diamond at its centre, and a light sweep. */
-.ny-gold-rule { position: relative; display: block; width: 120px; height: 12px; overflow: hidden; }
-.ny-gold-rule::before {
-  content: '';
-  position: absolute;
-  inset: 5px 0 auto;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #b8862b 15%, #f7dc93 50%, #b8862b 85%, transparent);
-}
-.ny-gold-rule::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: calc(50% - 4px);
-  width: 8px;
-  height: 8px;
-  background: var(--ny-gold);
-  transform: rotate(45deg);
-  box-shadow: 0 0 0 2px var(--ny-card);
-}
 /* Logo party hat. */
 .ny-logo-hat { position: absolute; top: -13px; right: -7px; width: 18px; pointer-events: none; transform: rotate(16deg); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); }
 .ny-logo-hat svg { display: block; width: 100%; height: auto; transform-origin: 50% 100%; animation: nyHatBob 4s ease-in-out infinite; }
@@ -443,9 +427,9 @@
 .ny-streamer { animation: nyStreamer 4s ease-in-out infinite alternate; }
 .ny-streamer.is-b { animation-delay: -1.4s; }
 .ny-streamer.is-c { animation-delay: -2.6s; }
-.ny-photo-confetti { position: absolute; top: -10px; left: 0; width: 100%; height: auto; overflow: visible; }
+.ny-photo-confetti { position: absolute; top: -30px; right: -30px; width: clamp(110px, calc(12 * var(--vw)), 170px); height: auto; overflow: visible; }
 .ny-photo-bit { transform-box: fill-box; transform-origin: 50% 50%; animation: nyBitFloat 4.2s ease-in-out infinite; }
-.ny-photo-popper { position: absolute; bottom: -18px; left: -18px; width: clamp(56px, calc(6.5 * var(--vw)), 80px); height: auto; overflow: visible; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+.ny-photo-popper { position: absolute; bottom: -22px; left: -22px; width: clamp(76px, calc(8.5 * var(--vw)), 116px); height: auto; overflow: visible; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
 .ny-popper-bit { transform-box: fill-box; transform-origin: 50% 50%; animation: nyPop 3.2s ease-out infinite; }
 @media (min-width: 768px) { .ny-photo-streamers { top: -24px; } }
 
@@ -462,17 +446,10 @@
 }
 .ny-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .ny-banner-divider { position: absolute; top: 0; left: 0; right: 0; width: 100%; height: 28px; }
-.ny-banner-stars {
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle, rgb(255 255 255 / 75%) 0 1px, transparent 1.6px),
-    radial-gradient(circle, rgb(244 213 141 / 75%) 0 1px, transparent 1.6px);
-  background-size: 120px 90px, 190px 130px;
-  background-position: 10px 30px, 70px 60px;
-  opacity: .6;
-  animation: nyTwinkleSoft 6s ease-in-out infinite;
-}
+.ny-banner-stars { opacity: .75; animation: nyTwinkleSoft 6s ease-in-out infinite; }
+/* The hero skyline, retinted for the midnight banner. */
+.ny-banner-skyline { position: absolute; left: 0; bottom: 0; width: 100%; height: 58px; opacity: .6; --ny-hero-skyline: #1a2058; --ny-hero-skyline-front: #0c1132; --ny-hero-pier: #1d2560; --ny-hero-window: #ffe2a3; }
+@media (max-width: 639px) { .ny-banner-skyline { height: 40px; opacity: .8; } }
 
 /* Page scenes (PageScenes.tsx): each moving part pivots on its own box. */
 .ny-scene { display: block; overflow: visible; }
@@ -580,7 +557,7 @@
 
 /* ── Reduced motion: a still, festive scene ─────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .ny-ribbon-sparkle, .ny-hero-sparkle, .ny-balloon, .ny-firework-inner svg, .ny-bead, .ny-label-mark, .ny-logo-hat svg,
+  .ny-ribbon-sparkle, .ny-hero-sparkle, .ny-balloon, .ny-firework-inner svg, .ny-bead, .ny-logo-hat svg,
   .ny-discoball, .ny-discoball-facets, .ny-step-badge, .ny-step-badge-art, .ny-streamer, .ny-photo-bit, .ny-popper-bit, .ny-banner-stars,
   .ny-sunburst, .ny-pendant, .ny-tile-value, .ny-tower-bubble, .ny-tower-pour,
   .ny-city-star, .ny-hero-window, .ny-wheel, .ny-wheel-light, .ny-city-beacon, .ny-river-glint, .ny-scene * { animation: none !important; }
@@ -593,3 +570,13 @@
   .ny-bubble-rise { animation: none; opacity: .5; transform: translateY(calc(var(--still-y) * -1)); }
   .ny-scene .ny-clink, .ny-scene .ny-bubble, .ny-scene .ny-spark, .ny-scene .ny-twinkle { opacity: .8; }
 }
+
+/* ── Step cards: round badge with a gold ring, and a hand-drawn corner ornament
+   (components/site/seasonal/CornerOrnaments.tsx) instead of a faded copy of the icon. ── */
+.ny-step-badge { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 3px var(--ny-card), 0 0 0 4px var(--ny-gold), var(--ny-shadow, 0 8px 20px rgb(0 0 0 / 8%)); }
+.restaurant-appearance[data-seasonal-template="new_year"] .season-step-card:nth-child(n) .ny-step-watermark { right: 0; bottom: 0; width: 112px; height: 112px; color: var(--ny-gold); opacity: .44; transform: none;  }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="new_year"] .season-step-card:nth-child(n) .ny-step-watermark { opacity: calc(.44 * .75); }
+
+/* Light theme: a soft white halo keeps the gold year balloons and champagne tower readable
+   in front of the skyline. */
+:root:not([data-theme="dark"]) .ny-hero-ground { filter: drop-shadow(0 0 5px rgb(255 255 255 / 95%)) drop-shadow(0 0 2px rgb(255 255 255 / 95%)); }

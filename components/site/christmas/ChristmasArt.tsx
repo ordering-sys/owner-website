@@ -207,3 +207,61 @@ export function ChristmasCornerBranch({ className, withBaubles = true }: ArtProp
     </>}
   </Svg>
 }
+
+/* ── Hero ground: a small winter landscape ───────────────────
+   A far tree line, two rolling snowy hills with snow-capped pines and a cottage with a lit
+   window, and a front snow drift for the snowman and gifts to stand on (1800 × 150, drawn
+   upright, anchored to the bottom). Static; colours come from CSS variables. */
+
+const round1 = (value: number) => Math.round(value * 10) / 10
+
+/** A pine: three stacked tiers, each with a scalloped snow cap, on a short trunk. */
+function pine(x: number, base: number, h: number) {
+  let tiers = ''
+  let snow = ''
+  for (const [k, width, top, bottom] of [[0, 0.5, 0.42, 1], [1, 0.38, 0.22, 0.66], [2, 0.26, 0, 0.4]] as const) {
+    const w = h * width
+    const yTop = round1(base - h * 0.12 - (h * 0.88) * (1 - top))
+    const yBottom = round1(base - h * 0.12 - (h * 0.88) * (1 - bottom))
+    tiers += `M${x} ${yTop}L${round1(x + w)} ${yBottom}H${round1(x - w)}Z`
+    // Snow resting on the tier: a band near its top with a wavy lower edge.
+    const capY = round1(yTop + (yBottom - yTop) * (k === 2 ? 0.45 : 0.32))
+    const capW = round1(w * ((capY - yTop) / (yBottom - yTop)))
+    snow += `M${x} ${yTop}L${round1(x + capW)} ${capY}Q${round1(x + capW * 0.5)} ${round1(capY + 3)} ${x} ${capY}Q${round1(x - capW * 0.5)} ${round1(capY + 3)} ${round1(x - capW)} ${capY}Z`
+  }
+  const trunk = `M${round1(x - h * 0.05)} ${base}V${round1(base - h * 0.14)}H${round1(x + h * 0.05)}V${base}Z`
+  return { tiers, snow, trunk }
+}
+
+const winter = (() => {
+  const farLine = Array.from({ length: 60 }, (_, i) => {
+    const x = i * 31 + ((i * 17) % 9)
+    const h = 16 + ((i * 7) % 11)
+    return `M${x} 104L${x + 7} ${104 - h}L${x + 14} 104Z`
+  }).join('')
+  const hillBack = 'M0 150V96C160 78 300 70 460 84C600 96 700 104 840 92C1000 78 1160 72 1320 86C1480 100 1640 96 1800 84V150Z'
+  const hillFront = 'M0 150V122C200 108 380 104 560 114C760 126 940 128 1120 118C1320 106 1540 108 1800 120V150Z'
+  const pines = [[90, 104, 58], [130, 108, 44], [330, 98, 50], [372, 100, 38], [690, 108, 46], [1210, 92, 54], [1258, 96, 40], [1560, 106, 48], [1610, 110, 36]].map(([x, base, h]) => pine(x, base, h))
+  return { farLine, hillBack, hillFront, pines }
+})()
+
+export function ChristmasWinterGround({ className }: ArtProps) {
+  return <svg viewBox="0 0 1800 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" className={`xmas-art ${className ?? ''}`}>
+    <path d={winter.farLine} style={{ fill: 'var(--xmas-far-pines, #cfe0e2)' }} />
+    <path d={winter.hillBack} style={{ fill: 'var(--xmas-hill-back, #e8f1f2)' }} />
+    {/* A cottage on the far hill, its window lit. */}
+    <g transform="translate(470 58)">
+      <path d="M0 30V12H34V30Z" style={{ fill: 'var(--xmas-cottage, #b5553f)' }} />
+      <path d="M-4 13L17 -2L38 13Z" style={{ fill: 'var(--xmas-cottage-roof, #5d3a2c)' }} />
+      <path d="M-5 13Q2 8 8 9Q14 4 17 -2Q22 6 28 8Q34 8 39 13Q30 11 17 3Q6 11 -5 13Z" fill="#ffffff" />
+      <path d="M24 2V-6H29V6Z" style={{ fill: 'var(--xmas-cottage-roof, #5d3a2c)' }} />
+      <rect x="6" y="17" width="8" height="7" rx="1" fill="#ffd98a" />
+      <rect x="21" y="18" width="7" height="12" rx="1" style={{ fill: 'var(--xmas-cottage-roof, #5d3a2c)' }} />
+    </g>
+    <path d={winter.pines.map(p => p.trunk).join('')} style={{ fill: 'var(--xmas-cottage-roof, #5d3a2c)' }} />
+    <path d={winter.pines.map(p => p.tiers).join('')} style={{ fill: 'var(--xmas-pine, #2f6e55)' }} />
+    <path d={winter.pines.map(p => p.snow).join('')} fill="#ffffff" opacity=".95" />
+    <path d={winter.hillFront} style={{ fill: 'var(--xmas-drift, #fbf8f3)' }} />
+    <path d="M0 122C200 108 380 104 560 114C760 126 940 128 1120 118C1320 106 1540 108 1800 120" fill="none" stroke="#ffffff" strokeWidth="2" opacity=".8" />
+  </svg>
+}

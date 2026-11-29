@@ -1,10 +1,14 @@
 import { t, type Lang } from '@/lib/i18n'
+import { newYearCorners } from '@/components/site/seasonal/CornerOrnaments'
 import type { PageScene, SeasonalDecor } from '@/components/site/seasonal/registry'
 import { NewYearHeroScene } from '@/components/site/new-year/NewYearHeroScene'
 import { NewYearGreeting } from '@/components/site/new-year/Greeting'
-import { CitySkyline } from '@/components/site/new-year/City'
+import { CitySkyline, HeroSkyline } from '@/components/site/new-year/City'
+import { DecoRule } from '@/components/site/seasonal/HeadingRules'
+import { MidnightClockMark } from '@/components/site/seasonal/LabelMarks'
+import { BannerStars } from '@/components/site/seasonal/BannerScenes'
 import { ChampagneBubbles, DecoDivider } from '@/components/site/new-year/Deco'
-import { DiscoBall, NewYearBeads, NewYearGiftIcon, NewYearGlassIcon, NewYearGoldRule, NewYearPartyHat, NewYearPhotoDecor, NewYearSparkle, NewYearStarIcon } from '@/components/site/new-year/NewYearArt'
+import { DiscoBall, NewYearBeads, NewYearGiftIcon, NewYearGlassIcon, NewYearPartyHat, NewYearPhotoDecor, NewYearSparkle, NewYearStarIcon } from '@/components/site/new-year/NewYearArt'
 import { BalloonBunch, ChampagneBottle, ChampagneToast, HotAirBalloon, MidnightClock, PartyHorn, Sparkler, SparklerCupcake } from '@/components/site/new-year/PageScenes'
 
 /* Page-level New Year decorations ("Midnight Gala", Art Deco), registered in components/site/seasonal/registry.ts. */
@@ -16,20 +20,18 @@ function NewYearSectionTopper() {
 const stepIcons = [NewYearStarIcon, NewYearGlassIcon, NewYearGiftIcon]
 
 function NewYearStepArt({ index }: { index: number }) {
+  // A different hand-drawn corner on each card.
+  const Corner = newYearCorners[index % newYearCorners.length]
   const Icon = stepIcons[index % stepIcons.length]
   return <>
-    <span className="ny-step-badge" aria-hidden="true"><span className="ny-step-badge-art"><Icon className="size-7" /></span></span>
-    <span className="ny-step-watermark" aria-hidden="true"><Icon className="size-full" /></span>
+    <span className="ny-step-badge" aria-hidden="true"><span className="ny-step-badge-art"><Icon className="size-10" /></span></span>
+    <span className="ny-step-watermark" aria-hidden="true"><Corner className="size-full" /></span>
   </>
 }
 
 /** Mirror ball hanging into the top-right corner of a featured menu card. */
 function NewYearMenuTag({ index = 0 }: { index?: number }) {
   return <span className="ny-menu-tag" aria-hidden="true"><DiscoBall size="24px" length={`${10 + (index % 3) * 4}px`} delaySeconds={-index * 1.1} /></span>
-}
-
-function NewYearLabelMark() {
-  return <NewYearSparkle className="ny-label-mark" />
 }
 
 const pageScenes = {
@@ -47,11 +49,13 @@ function NewYearPageArt({ scene }: { scene: PageScene }) {
   </div>
 }
 
-/** Midnight menu banner: a deco divider, starlight, a champagne toast and a sparkler cupcake. */
+/** Midnight menu banner: a deco divider, starlight, an Art Deco skyline, a champagne toast and a
+ *  sparkler cupcake. */
 function NewYearBannerArt() {
   return <div className="ny-banner-art" aria-hidden="true">
     <DecoDivider className="ny-banner-divider" />
-    <span className="ny-banner-stars" />
+    <BannerStars className="ny-banner-stars" warm="#f4d58d" />
+    <HeroSkyline className="ny-banner-skyline" />
     <span className="season-banner-figure is-left" style={{ aspectRatio: '120 / 120' }}><ChampagneToast className="size-full" /></span>
     <span className="season-banner-figure is-right" style={{ aspectRatio: '110 / 130' }}><SparklerCupcake className="size-full" /></span>
   </div>
@@ -72,8 +76,8 @@ export const newYearDecor: SeasonalDecor = {
   SectionTopper: NewYearSectionTopper,
   StepArt: NewYearStepArt,
   MenuTag: NewYearMenuTag,
-  LabelMark: NewYearLabelMark,
-  HeadingRule: NewYearGoldRule,
+  LabelMark: MidnightClockMark,
+  HeadingRule: DecoRule,
   PhotoDecor: NewYearPhotoDecor,
   PageArt: NewYearPageArt,
   BannerArt: NewYearBannerArt,

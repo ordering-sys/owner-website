@@ -2,7 +2,8 @@ import { useId, type CSSProperties } from 'react'
 import { ChristmasSleigh } from '@/components/site/christmas/Characters'
 
 /*
- * Storybook winter village for the top of the footer.
+ * Storybook winter village for the top of the footer: houses of different colours, the town
+ * tree, a church with a bell tower and lit rose window, picket fences and strings of lights.
  *
  * Four depth layers (sky, far forest, houses, foreground) are separate groups so
  * SeasonalScrollEffects can move them at different speeds while the page scrolls
@@ -20,6 +21,7 @@ const W = 1800
 const H = 160
 const GROUND = 140
 const CENTRE = W / 2
+const CHURCH = CENTRE + 170
 
 const r1 = (value: number) => Math.round(value * 10) / 10
 const jitter = (seed: number) => {
@@ -46,6 +48,8 @@ const houses: HouseSpec[] = (() => {
     const w = 58 + Math.round(jitter(i + 1) * 30)
     // Leave room in the middle of the street for the big tree.
     if (x + w > CENTRE - 60 && x < CENTRE + 60) { x = CENTRE + 64; continue }
+    // ... and beside it for the village church.
+    if (x + w > CHURCH - 70 && x < CHURCH + 70) { x = CHURCH + 74; continue }
     list.push({ x, w, h: 34 + Math.round(jitter(i + 2) * 18), roof: 20 + Math.round(jitter(i + 3) * 12), tone: i % palette.length, chimney: jitter(i + 4) > 0.4, lights: i % 2 === 0 })
     x += w + 34 + Math.round(jitter(i + 5) * 40)
     i++
@@ -95,6 +99,60 @@ function House({ spec, index }: { spec: HouseSpec; index: number }) {
     <circle cx={r1(mid)} cy={r1(GROUND - 8.4)} r=".9" fill="#c8414b" />
   </g>
 }
+
+/** The village church: stone nave with a snowy gable roof, a bell tower and spire, a lit rose
+ *  window and tall arched windows, and an arched door with a wreath. */
+function Church() {
+  const x = CHURCH
+  const naveTop = GROUND - 46
+  return <g>
+    {/* Bell tower and spire behind the nave's front. */}
+    <rect x={x - 46} y={GROUND - 74} width="24" height="74" fill="#e9e3d6" />
+    <rect x={x - 36} y={GROUND - 66} width="4" height="8" rx="2" fill="#33414a" />
+    <path d={`M${x - 49} ${GROUND - 74}L${x - 34} ${GROUND - 112}L${x - 19} ${GROUND - 74}Z`} fill="#33475b" />
+    <path d={`M${x - 49} ${GROUND - 74}L${x - 34} ${GROUND - 112}`} stroke="#fbf8f3" strokeWidth="3" strokeLinecap="round" />
+    <path d={`M${x - 34} ${GROUND - 112}V${GROUND - 124}M${x - 38} ${GROUND - 119}H${x - 30}`} stroke="#e0b45a" strokeWidth="2" strokeLinecap="round" />
+    {/* Nave. */}
+    <rect x={x - 26} y={naveTop} width="70" height="46" fill="#f3ede1" />
+    <rect x={x + 26} y={naveTop} width="18" height="46" fill="#d9d1c2" />
+    <path d={`M${x - 32} ${naveTop + 2}L${x + 9} ${naveTop - 30}L${x + 50} ${naveTop + 2}Z`} fill="#8f2731" />
+    <path d={`M${x - 33} ${naveTop + 1}L${x + 9} ${naveTop - 32}L${x + 51} ${naveTop + 1}`} fill="none" stroke="#fbf8f3" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" />
+    {/* Rose window, lit when the village lights up. */}
+    <circle className="xmas-village-glow" style={lit(5)} cx={x + 9} cy={naveTop - 8} r="11" fill="#ffd98a" />
+    <circle cx={x + 9} cy={naveTop - 8} r="6.5" fill="#33414a" />
+    <circle className="xmas-village-window" style={lit(5)} cx={x + 9} cy={naveTop - 8} r="6.5" fill="var(--xmas-village-window, #f2b84b)" />
+    <path d={`M${x + 2.5} ${naveTop - 8}H${x + 15.5}M${x + 9} ${naveTop - 14.5}V${naveTop - 1.5}`} stroke="#8f2731" strokeWidth="1.2" />
+    {[x - 16, x + 28].map((wx, pane) => <g key={wx}>
+      <path d={`M${wx} ${naveTop + 30}V${naveTop + 14}A4 4 0 0 1 ${wx + 8} ${naveTop + 14}V${naveTop + 30}Z`} fill="#33414a" />
+      <path className="xmas-village-window" style={lit(6 + pane)} d={`M${wx} ${naveTop + 30}V${naveTop + 14}A4 4 0 0 1 ${wx + 8} ${naveTop + 14}V${naveTop + 30}Z`} fill="var(--xmas-village-window, #f2b84b)" />
+    </g>)}
+    {/* Arched door with a wreath. */}
+    <path d={`M${x + 1} ${GROUND}V${GROUND - 16}A8 8 0 0 1 ${x + 17} ${GROUND - 16}V${GROUND}Z`} fill="#6b3b1a" />
+    <circle cx={x + 9} cy={GROUND - 15} r="4" fill="none" stroke="#2c7a59" strokeWidth="2" />
+    <circle cx={x + 9} cy={GROUND - 11.5} r="1.1" fill="#c8414b" />
+  </g>
+}
+
+/** A white picket fence with snow along its top rail. */
+function fence(from: number, to: number) {
+  let pickets = ''
+  for (let x = from; x <= to; x += 7) pickets += `M${x} ${GROUND + 2}V${GROUND - 11}L${x + 2} ${GROUND - 14}L${x + 4} ${GROUND - 11}V${GROUND + 2}Z`
+  const rails = `M${from} ${GROUND - 8}H${to + 4}V${GROUND - 6}H${from}ZM${from} ${GROUND - 3}H${to + 4}V${GROUND - 1}H${from}Z`
+  const snow = `M${from - 1} ${GROUND - 13}` + 'q3.5 -3 7 0q3.5 2 7 0'.repeat(Math.ceil((to - from) / 14)) + `v2.4H${from - 1}Z`
+  return pickets + rails + '|' + snow
+}
+const fences = [[30, 150], [560, 690], [1460, 1590]].map(([from, to]) => fence(from, to).split('|'))
+
+/* Strings of coloured lights hung between pairs of street lamps. */
+const lightStrings = ([[200, 470], [1110, 1380]] as const).map(([a, b]) => {
+  const y = GROUND - 40
+  const sag = 16
+  const bulbs = Array.from({ length: 13 }, (_, i) => {
+    const t = (i + 1) / 14
+    return { x: r1(a + (b - a) * t), y: r1(y + sag * 4 * t * (1 - t)) }
+  })
+  return { d: `M${a} ${y}Q${(a + b) / 2} ${y + sag * 2} ${b} ${y}`, bulbs }
+})
 
 function Pine({ x, h, colour, snow = true }: { x: number; h: number; colour: string; snow?: boolean }) {
   const w = h * 0.6
@@ -173,6 +231,7 @@ export function ChristmasVillage({ className = '' }: { className?: string }) {
 
     <g className="xmas-village-mid">
       {houses.map((spec, index) => <House key={spec.x} spec={spec} index={index} />)}
+      <Church />
       {/* Town tree with a star and twinkling lights. */}
       <g>
         <rect x={CENTRE - 5} y={GROUND - 12} width="10" height="12" fill="#5b3a22" />
@@ -188,6 +247,16 @@ export function ChristmasVillage({ className = '' }: { className?: string }) {
     </g>
 
     <g className="xmas-village-near">
+      {lightStrings.map(({ d, bulbs }, s) => <g key={d}>
+        <path d={d} fill="none" stroke="#2b2f36" strokeWidth="1" opacity=".7" />
+        {bulbs.map(({ x, y }, i) => <g key={x} transform={`translate(${x} ${y + 2})`}>
+          <circle className="xmas-bulb" style={{ animationDelay: `${(i % 4) * 0.5 + s * 0.3}s` }} r="2" fill={['#ffcf6b', '#e0646c', '#7cc79e', '#7cc3e0'][i % 4]} />
+        </g>)}
+      </g>)}
+      {fences.map(([pickets, snow]) => <g key={pickets.slice(0, 12)}>
+        <path d={pickets} fill="var(--xmas-fence, #f3ede1)" stroke="var(--xmas-fence-line, #c9bfae)" strokeWidth=".6" />
+        <path d={snow} fill="#fbf8f3" />
+      </g>)}
       {lamps.map((x, i) => <g key={x}>
         <circle className="xmas-village-glow" style={lit(i * 3 + 2)} cx={x} cy={GROUND - 36} r="12" fill="#ffd98a" />
         <rect x={x - 1.2} y={GROUND - 34} width="2.4" height="34" fill="#2b2f36" />

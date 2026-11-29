@@ -39,6 +39,9 @@
   --kny-ground: #f1dfbd;
   /* The village footer in daylight. */
   --kny-hill: #cfe3b4;
+  --kny-far-hill: #dbe8e2;
+  --kny-terrace: rgb(98 150 70 / 40%);
+  --kny-roof-tile: rgb(122 46 8 / 35%);
   --kny-grass: #8cc56b;
   --kny-wall: #fbf3e3;
   --kny-roof: #e8742a;
@@ -82,6 +85,9 @@
   --kny-ground: #3a2c1c;
   /* The village at dusk: muted colours, lit doors and windows. */
   --kny-hill: #1d2a22;
+  --kny-far-hill: #172420;
+  --kny-terrace: rgb(140 197 107 / 18%);
+  --kny-roof-tile: rgb(0 0 0 / 30%);
   --kny-grass: #20331f;
   --kny-wall: #6b5640;
   --kny-roof: #8a3f17;
@@ -332,14 +338,7 @@
 /* ── Small decorations ──────────────────────────────────── */
 .kny-section-divider { position: absolute; top: 4px; left: 0; right: 0; z-index: 2; width: 100%; height: 30px; pointer-events: none; }
 .kny-header-bunting { position: absolute; left: 0; right: 0; bottom: -16px; width: 100%; height: 22px; pointer-events: none; }
-.kny-label-mark { width: 16px; height: 16px; flex-shrink: 0; }
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
-.kny-flag-rule {
-  display: block;
-  width: 120px;
-  height: 10px;
-  background: linear-gradient(var(--kny-edge), var(--kny-edge)) 0 0 / 100% 1px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='9'%3E%3Cpath d='M0 0h12L6 9z' fill='%232a6fdb'/%3E%3Cpath d='M12 0h12l-6 9z' fill='%23f5c400'/%3E%3Cpath d='M24 0h12l-6 9z' fill='%23d22b2b'/%3E%3Cpath d='M36 0h12l-6 9z' fill='%23ffffff' stroke='%23d8cfc0' stroke-width='.6'/%3E%3Cpath d='M48 0h12l-6 9z' fill='%23f08a24'/%3E%3C/svg%3E") 0 1px / 60px 9px repeat-x;
-}
 .kny-logo-rumduol { position: absolute; top: -11px; right: -9px; width: 20px; height: 20px; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); animation: knyBreath 4s ease-in-out infinite; }
 
 /* Small jasmine garland hanging on menu cards. */
@@ -387,9 +386,9 @@
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-photo { box-shadow: 0 0 0 3px var(--kny-gold), 0 0 0 7px var(--kny-card), 0 0 0 9px var(--kny-krama), 0 26px 50px -22px rgb(143 58 15 / 40%); }
 .kny-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .kny-photo-garland { position: absolute; top: -8px; left: -2%; width: 104%; height: auto; overflow: visible; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 18%)); }
-.kny-photo-rumduol { position: absolute; bottom: -16px; width: clamp(38px, calc(4.6 * var(--vw)), 56px); aspect-ratio: 1; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
-.kny-photo-rumduol.is-left { left: -14px; }
-.kny-photo-rumduol.is-right { right: -14px; }
+.kny-photo-rumduol { position: absolute; bottom: -18px; width: clamp(110px, calc(12 * var(--vw)), 170px); aspect-ratio: 120 / 90; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+.kny-photo-rumduol.is-left { left: -18px; }
+.kny-photo-rumduol.is-right { right: -18px; transform: scaleX(-1); }
 
 /* ── Inner pages ────────────────────────────────────────── */
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-page-figure { filter: drop-shadow(0 6px 10px rgb(143 58 15 / 16%)); }
@@ -404,6 +403,7 @@
 .kny-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .kny-banner-sun { position: absolute; left: 50%; bottom: -60px; width: 220px; aspect-ratio: 1; margin-left: -110px; border-radius: 50%; background: radial-gradient(circle, rgb(255 231 166 / 55%) 0 30%, rgb(255 190 100 / 20%) 50%, transparent 70%); }
 .kny-banner-art .season-banner-figure { z-index: 1; }
+.kny-banner-scene { color: #3e1607; }
 
 /* ── Footer: the pagoda fair ────────────────────────────── */
 .restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-footer {
@@ -488,3 +488,9 @@
   .kny-fair-toss .kny-arc { transform: translateY(-20%); }
   .kny-petal { animation: none; opacity: .55; transform: translateY(var(--still-y)) rotate(var(--spin)); }
 }
+
+/* ── Step cards: round badge with a gold ring, and a hand-drawn corner ornament
+   (components/site/seasonal/CornerOrnaments.tsx) instead of a faded copy of the icon. ── */
+.kny-step-badge { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 3px var(--kny-card), 0 0 0 4px var(--kny-gold), var(--kny-shadow, 0 8px 20px rgb(0 0 0 / 8%)); }
+.restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-step-card:nth-child(n) .kny-step-watermark { right: 0; bottom: 0; width: 112px; height: 112px; color: var(--kny-gold); opacity: .5; transform: none;  }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="khmer_new_year"] .season-step-card:nth-child(n) .kny-step-watermark { opacity: calc(.5 * .75); }

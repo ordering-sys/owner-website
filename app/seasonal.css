@@ -59,6 +59,12 @@
   .season-page-figure { height: 128px; }
 }
 
+/* ── Label marks (seasonal/LabelMarks.tsx): the small picture before a section label ── */
+.season-label-mark { display: block; width: 20px; height: 20px; flex-shrink: 0; }
+
+/* ── Heading rules (seasonal/HeadingRules.tsx): a short drawn line under a section heading ── */
+.season-heading-rule { display: block; width: 168px; height: auto; overflow: visible; }
+
 /* ── Menu banner figures (decor.BannerArt); the banner's colours are per template ── */
 .restaurant-appearance[data-seasonal-template] .season-banner { padding-bottom: 5.4rem; border-bottom: 0; }
 .season-banner-figure {
@@ -68,6 +74,12 @@
   filter: drop-shadow(0 6px 10px rgb(0 0 0 / 40%));
   animation: seasonPopIn .8s cubic-bezier(.2, .8, .3, 1.25) .1s both;
 }
+/* Banner backdrops (seasonal/BannerScenes.tsx): the star field fills the banner; the festival
+   silhouette stands along the bottom edge, tinted per template through color. */
+.season-banner :is(.xmas-banner-stars, .ny-banner-stars, .wf-banner-stars, .pb-banner-stars) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Height follows the width, so the drawing's tall parts (spires, palm crowns) stay in view. */
+.season-banner-scene { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(40px, calc(7.5 * var(--vw)), 96px); }
+@media (max-width: 639px) { .season-banner-scene { opacity: .8; } }
 .season-banner-figure.is-left { left: max(4%, calc((100% - 1100px) / 2)); }
 .season-banner-figure.is-right { right: max(4%, calc((100% - 1100px) / 2)); animation-delay: .25s; }
 @media (min-width: 768px) {
@@ -290,3 +302,6 @@
 /* Water Festival: fewer drifting lights on phones; no lamp/lotus drop-shadows on moving layers. */
 :root[data-motion="lite"] .wf-glow:nth-child(n+9) { display: none; }
 :root[data-motion="lite"] :is(.wf-lamp, .wf-logo-lotus) { filter: none; }
+/* Pchum Ben: candle flames stay (composited, slow); fewer floating lights and no rising lights in the hero. */
+:root[data-motion="lite"] .pb-floating-light:nth-child(n+6) { display: none; }
+:root[data-motion="lite"] .pb-rising-light { display: none; }

@@ -1,0 +1,337 @@
+/* ═══════════════════════════════════════════════════════════
+   PCHUM BEN seasonal template — "Lotus & Candlelight"
+   Lotus flowers, small candles and a pagoda at dusk, in soft gold and deep maroon.
+   Markup: components/site/pchum-ben/*. Only active under
+   .restaurant-appearance[data-seasonal-template="pchum_ben"].
+   Shared motion and layout: app/seasonal.css.
+
+   Mood: calm and respectful, not a party. No bursts, no racing, nothing fast: every loop
+   is 6s or slower and moves only a few pixels.
+
+   Contrast (WCAG AA): maroon ink #6e1f2b 11.6:1 on cream #fbf5ea; white on the maroon
+   button 10:1+; gold ink #f3dfae 12:1 on the dark maroon cards. --pb-gold is decoration
+   only, never text.
+
+   Motion: candle flames and floating lights are HTML layers animated with transform/opacity
+   (composited), so they keep their gentle glow on phones. The SVG drawings never animate.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Tokens ─────────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] {
+  --pb-gold: #d9b46a;
+  --pb-gold-deep: #a8823a;
+  --pb-ink: #6e1f2b;
+  --pb-maroon: #6e1f2b;
+  --pb-card: #fbf5ea;
+  --pb-card-2: #f6ece0;
+  --pb-card-edge: rgb(168 130 58 / 34%);
+  --pb-section-a: #fbf5ea;
+  --pb-section-b: #f5eadc;
+  /* Pagoda and grounds at dusk. */
+  --pb-wall: #f4e6cc;
+  --pb-column: #e3cfa6;
+  --pb-roof: #7a2432;
+  --pb-window: #f3c264;
+  --pb-stone: #e9dcc4;
+  --pb-stone-line: #c7b18a;
+  --pb-palm: #5a3a34;
+  --pb-far: rgb(110 31 43 / 12%);
+  --pb-bodhi: #6f8a55;
+  --pb-bodhi-light: #87a26a;
+  --pb-bank: #e4d2bb;
+  --pb-pond: #d9c0b4;
+  --pb-shadow: 0 1px 2px rgb(74 18 28 / 7%), 0 8px 20px rgb(74 18 28 / 8%), 0 18px 36px -20px rgb(217 180 106 / 35%);
+  --pb-shadow-hover: 0 2px 4px rgb(74 18 28 / 10%), 0 16px 32px rgb(74 18 28 / 12%), 0 28px 48px -22px rgb(217 180 106 / 45%);
+  --seasonal-glare: rgb(255 255 255 / 35%);
+  --seasonal-shadow-hover: var(--pb-shadow-hover);
+  --orn-gold: var(--pb-gold);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="pchum_ben"] {
+  --pb-gold: #e2c27e;
+  --pb-ink: #f3dfae;
+  --pb-card: #2c1218;
+  --pb-card-2: #230d13;
+  --pb-card-edge: rgb(226 194 126 / 24%);
+  --pb-section-a: #1a090e;
+  --pb-section-b: #220c12;
+  --pb-wall: #5a3a32;
+  --pb-column: #4a2c27;
+  --pb-roof: #5a1522;
+  --pb-window: #ffcf72;
+  --pb-stone: #4b3530;
+  --pb-stone-line: #6d5248;
+  --pb-palm: #120609;
+  --pb-far: rgb(0 0 0 / 35%);
+  --pb-bodhi: #1b2417;
+  --pb-bodhi-light: #222d1d;
+  --pb-bank: #241013;
+  --pb-pond: #160a0d;
+  --pb-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px rgb(0 0 0 / 35%);
+  --pb-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(226 194 126 / 22%);
+  --seasonal-glare: rgb(255 255 255 / 8%);
+}
+
+/* ── Hero background, buttons, nav ──────────────────────── */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .hero-bg {
+  background-color: #fbf5ea;
+  background-image:
+    radial-gradient(ellipse 45% 50% at 78% 70%, rgb(243 200 110 / 45%), transparent 70%),
+    linear-gradient(180deg, #f3e3d6 0%, #f8ecdc 45%, #fbf5ea 100%);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="pchum_ben"] .hero-bg {
+  background-color: #1a090e;
+  background-image:
+    radial-gradient(ellipse 45% 50% at 78% 72%, rgb(226 160 80 / 30%), transparent 70%),
+    linear-gradient(180deg, #2a0f18 0%, #3a1520 45%, #1a090e 100%);
+}
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .hero-bg::before { background-image: radial-gradient(circle at 1px 1px, rgb(217 180 106 / 45%) 1px, transparent 0); }
+
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .btn-primary:not(:disabled) {
+  background: linear-gradient(165deg, #8c3a45 0%, #6e1f2b 55%, #4a121c 100%);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(74 18 28 / 60%), inset 0 0 0 1px rgb(243 223 174 / 45%), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .btn-primary:not(:disabled):hover { box-shadow: 0 10px 26px -8px rgb(74 18 28 / 70%), inset 0 0 0 1px rgb(243 223 174 / 75%), inset 0 1px 0 rgb(255 255 255 / 24%); }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .btn-outline { background: rgb(255 255 255 / 70%); color: #6e1f2b; border-color: rgb(110 31 43 / 50%); }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .btn-outline:hover { background: #f8ecdc; border-color: #6e1f2b; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="pchum_ben"] .btn-outline { background: rgb(44 18 24 / 60%); color: #f6ecd8; border-color: rgb(226 194 126 / 55%); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="pchum_ben"] .btn-outline:hover { background: rgb(226 194 126 / 12%); border-color: var(--pb-gold); }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .nav-link.is-active { background: rgb(110 31 43 / 8%); box-shadow: inset 0 -2px 0 var(--pb-gold); }
+
+/* ── Cards: warm paper with a fine gold rule at the top ─── */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] :is(.season-step-card, .season-menu-card, .season-card) {
+  border-color: var(--pb-card-edge);
+  background: linear-gradient(165deg, var(--pb-card), var(--pb-card-2));
+  box-shadow: var(--pb-shadow);
+  isolation: isolate;
+}
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-step-card { z-index: 2; }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] :is(.season-step-card, .season-menu-card, .season-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 12% auto;
+  z-index: 3;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--pb-gold), transparent);
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-step-row { position: relative; overflow: hidden; }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-step-row > span:first-child { color: var(--pb-ink); }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-chip { color: var(--pb-ink); background: rgb(217 180 106 / 16%); box-shadow: inset 0 0 0 1px rgb(168 130 58 / 30%); }
+
+/* About quote: the temple at dusk. */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-quote {
+  border-color: rgb(243 223 174 / 30%) !important;
+  background:
+    radial-gradient(ellipse 60% 70% at 85% 100%, rgb(243 200 110 / 30%), transparent 70%),
+    linear-gradient(170deg, #4a121c, #3a0f17 60%, #240910) !important;
+  box-shadow: var(--pb-shadow);
+}
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-quote > [aria-hidden="true"] { display: none; }
+
+/* Menu categories: paper pills; the selected one is maroon with a gold edge. */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-category { color: var(--text-secondary); background: var(--pb-card); border: 1px solid var(--pb-card-edge); box-shadow: 0 1px 2px rgb(74 18 28 / 8%); }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-category:hover { color: var(--text-primary); border-color: var(--pb-gold); }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-category.is-active {
+  color: #fff;
+  background: linear-gradient(165deg, #8c3a45, #6e1f2b 55%, #4a121c);
+  border-color: transparent;
+  box-shadow: 0 6px 16px -6px rgb(74 18 28 / 55%), inset 0 0 0 1px rgb(243 223 174 / 55%);
+}
+
+/* ── Greeting ribbon ────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .pb-ribbon {
+  color: var(--pb-ink);
+  border-color: var(--pb-card-edge);
+  background: linear-gradient(90deg, rgb(217 180 106 / 18%), rgb(110 31 43 / 8%));
+  box-shadow: var(--pb-shadow);
+}
+
+/* ── Shared art ─────────────────────────────────────────── */
+.pb-art { display: block; overflow: visible; }
+
+/* Candle flame: a teardrop core and a soft halo, flickering slowly (transform/opacity only). */
+.pb-flame { position: absolute; left: 50%; bottom: 100%; width: 0; height: 0; pointer-events: none; }
+.pb-flame-halo { position: absolute; left: -14px; top: -22px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, rgb(255 214 140 / 75%), rgb(255 190 100 / 25%) 45%, transparent 70%); animation: pbHalo 6s ease-in-out var(--flame-delay, 0s) infinite; }
+.pb-flame-core { position: absolute; left: -3px; top: -13px; width: 6px; height: 11px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: radial-gradient(ellipse at 50% 75%, #fff8e1 0 25%, #ffd27a 50%, #f29a3a 100%); transform-origin: 50% 100%; animation: pbFlicker 6.5s ease-in-out var(--flame-delay, 0s) infinite; }
+
+/* A lit candle: the drawing, with the flame sitting on its wick (wick top is 13% from the top). */
+.pb-candle { position: relative; display: inline-block; width: 22px; aspect-ratio: 40 / 60; }
+.pb-candle > .pb-candle-body { width: 100%; height: 100%; }
+.pb-candle > .pb-flame { bottom: 87%; }
+.pb-lotus-lamp { position: relative; display: block; width: 100%; aspect-ratio: 100 / 90; }
+.pb-lotus-lamp > .pb-lotus-lamp-art { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; }
+.pb-lotus-lamp > .pb-flame.is-lamp { bottom: 72%; }
+.pb-candle-trio { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 6%; width: 100%; height: 100%; padding: 10% 0 9%; }
+/* The brass tray the three candles stand on. */
+.pb-candle-trio > .pb-candle-tray { position: absolute; left: 0; bottom: 0; width: 100%; height: 15%; }
+.pb-candle-trio > .pb-candle { width: 24%; }
+.pb-candle-trio > .pb-candle.is-b { width: 30%; }
+
+/* ── Hero: pagoda at dusk, lotus pond ───────────────────── */
+.pb-hero { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.pb-hero[data-paused] * { animation-play-state: paused !important; }
+.pb-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -1px), 0);
+  transition: transform 1.2s cubic-bezier(.2, .7, .2, 1);
+}
+/* The low sun behind the pagoda breathes very slowly. */
+.pb-dusk-glow { position: absolute; right: 6%; bottom: 14%; width: clamp(220px, calc(34 * var(--vw)), calc(480 * var(--scene-u))); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 222 150 / 70%) 0 18%, rgb(243 190 110 / 28%) 40%, transparent 68%); animation: pbBreathe 12s ease-in-out infinite; }
+[data-theme="dark"] .pb-dusk-glow { background: radial-gradient(circle, rgb(255 200 120 / 45%) 0 14%, rgb(226 150 80 / 18%) 40%, transparent 68%); }
+/* The pagoda stands on the far bank, just above the pond line. */
+.pb-hero-pagoda { position: absolute; right: 2%; bottom: calc(clamp(70px, calc(12 * var(--vh)), calc(120 * var(--scene-u))) - 6px); width: clamp(260px, calc(34 * var(--vw)), calc(500 * var(--scene-u))); aspect-ratio: 560 / 270; filter: drop-shadow(0 10px 18px rgb(74 18 28 / 16%)); }
+.pb-hero-lights { position: absolute; inset: 0; }
+.pb-rising-light { position: absolute; bottom: 10%; width: 7px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff6dc 0 25%, #f3c86e 50%, transparent 72%); opacity: 0; animation: pbRise var(--rise) linear var(--delay) infinite; }
+.pb-pond { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(70px, calc(12 * var(--vh)), calc(120 * var(--scene-u))); background: linear-gradient(180deg, rgb(110 31 43 / 0%), rgb(110 31 43 / 12%) 40%, rgb(110 31 43 / 20%)); }
+[data-theme="dark"] .pb-pond { background: linear-gradient(180deg, transparent, rgb(10 3 6 / 55%) 40%, rgb(10 3 6 / 80%)); }
+.pb-pond-shine { position: absolute; left: 0; right: 0; top: 30%; height: 2px; background: linear-gradient(90deg, transparent, rgb(243 223 174 / 60%), transparent); }
+/* Lit doorways shimmering on the water under the pagoda. */
+.pb-temple-reflection { position: absolute; top: 4%; right: calc(2% + clamp(260px, calc(34 * var(--vw)), calc(500 * var(--scene-u))) * .5 - 40px); width: 80px; height: 70%; background: repeating-linear-gradient(180deg, rgb(243 194 100 / 70%) 0 2px, transparent 2px 8px); -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 15%, transparent 80%); mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 15%, transparent 80%); opacity: .5; animation: pbShimmer 7s ease-in-out infinite alternate; }
+/* Lotus pads resting on the water (flat ellipses with a notch of light). */
+.pb-pond-pad { position: absolute; width: clamp(26px, calc(2.8 * var(--vw)), calc(40 * var(--scene-u))); aspect-ratio: 4 / 1; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #7a9c62, #5d7f4c 60%, #47653a); opacity: .9; }
+.pb-pond-lamp { position: absolute; bottom: 14%; width: clamp(56px, calc(6 * var(--vw)), calc(88 * var(--scene-u))); animation: pbDrift 11s ease-in-out infinite alternate; }
+.pb-pond-lamp.is-a { left: 46%; }
+.pb-pond-lamp.is-b { left: 62%; bottom: 30%; width: clamp(40px, calc(4.4 * var(--vw)), calc(64 * var(--scene-u))); animation-delay: -4s; }
+.pb-pond-lamp.is-c { left: 86%; animation-delay: -7s; }
+@media (max-width: 767px) {
+  .pb-hero-pagoda { width: 210px; right: -4%; opacity: .7; }
+  .pb-temple-reflection, .pb-pond-pad:nth-child(n+5) { display: none; }
+  .pb-dusk-glow { width: 220px; right: -6%; }
+  .pb-pond-lamp.is-b, .pb-rising-light:nth-child(n+4) { display: none; }
+  .pb-pond-lamp.is-a { left: 58%; }
+}
+
+/* ── Small decorations ──────────────────────────────────── */
+.pb-section-divider { position: absolute; top: 6px; left: 50%; z-index: 2; display: flex; align-items: center; gap: 10px; width: min(360px, 70%); transform: translateX(-50%); pointer-events: none; }
+.pb-divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--pb-gold)); }
+.pb-divider-line:last-child { background: linear-gradient(90deg, var(--pb-gold), transparent); }
+.pb-divider-bud { width: 18px; height: 18px; }
+.pb-header-accent { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, var(--pb-gold) 20%, var(--pb-gold) 80%, transparent); opacity: .8; pointer-events: none; }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
+.pb-logo-lotus { position: absolute; top: -12px; right: -8px; width: 20px; height: 20px; pointer-events: none; }
+
+/* A small lit candle on featured menu cards. */
+.pb-menu-tag { position: absolute; top: 10px; right: 16px; z-index: 4; pointer-events: none; }
+.pb-menu-tag .pb-candle { width: 14px; }
+.pb-menu-tag .pb-flame-halo { transform: scale(.75); }
+
+/* Steps: badge + watermark (still; the step cards are not a place for motion here). */
+.pb-step-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--pb-card-edge);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #fffaf0, #f6ead4 70%);
+  box-shadow: 0 0 0 3px var(--pb-card), 0 0 0 4px var(--pb-gold), var(--pb-shadow);
+}
+[data-theme="dark"] .pb-step-badge { background: radial-gradient(circle at 50% 40%, #4a1e26, #2c1218 70%); }
+.pb-step-lotus { width: 54px; margin-top: 8px; }
+.pb-step-bowl { width: 48px; margin-top: 4px; }
+.pb-step-badge .pb-candle.pb-step-candle { width: 26px; margin-top: 14px; }
+/* A gold kbach scroll curling out of the card's lower-right corner. */
+.pb-step-watermark { position: absolute; right: 0; bottom: 0; z-index: 0; width: 110px; height: 110px; color: var(--pb-gold); opacity: .48; pointer-events: none; }
+[data-theme="dark"] .pb-step-watermark { opacity: .34; }
+
+/* Sections. */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-steps {
+  background:
+    radial-gradient(ellipse 40% 60% at 100% 100%, rgb(217 180 106 / 14%), transparent 70%),
+    linear-gradient(180deg, var(--pb-section-a), var(--pb-section-b));
+}
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-story {
+  background:
+    radial-gradient(ellipse 35% 55% at 25% 50%, rgb(243 200 110 / 12%), transparent 70%),
+    linear-gradient(180deg, var(--pb-section-b), var(--pb-section-a));
+}
+
+/* Story photo: a gold frame, gold kbach scrolls at the top corners, and a corner of lotus pond
+   at each lower corner (open lotus and a lit candle on the left, buds on the right). */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-photo { box-shadow: 0 0 0 2px var(--pb-gold), 0 0 0 7px var(--pb-card), 0 0 0 8px var(--pb-card-edge), 0 26px 50px -22px rgb(74 18 28 / 40%); }
+.pb-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.pb-photo-scroll { position: absolute; top: -14px; width: clamp(56px, calc(6 * var(--vw)), 86px); aspect-ratio: 1; color: var(--pb-gold); filter: drop-shadow(0 2px 3px rgb(74 18 28 / 25%)); }
+.pb-photo-scroll.is-left { left: -14px; transform: rotate(180deg); }
+.pb-photo-scroll.is-right { right: -14px; transform: scaleY(-1); }
+.pb-photo-scroll path[stroke] { stroke-width: 3.6; }
+.pb-photo-pond { position: absolute; bottom: -24px; width: clamp(140px, calc(16 * var(--vw)), 230px); aspect-ratio: 200 / 100; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 20%)); }
+.pb-photo-pond.is-left { left: -22px; }
+.pb-photo-pond.is-right { right: -22px; transform: scaleX(-1); }
+.pb-photo-pond > .pb-photo-candle { position: absolute; left: 63%; bottom: 12%; width: 7%; }
+
+/* ── Inner pages ────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-page-figure { filter: drop-shadow(0 6px 10px rgb(74 18 28 / 14%)); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="pchum_ben"] .season-page-figure { filter: none; }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-page-figure .pb-candle-trio .pb-candle { width: 24%; }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-page-figure .pb-candle-trio .pb-candle.is-b { width: 29%; }
+
+/* Menu banner: deep maroon dusk (its heading stays light in both themes). */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-banner {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgb(243 200 110 / 26%), transparent 60%),
+    linear-gradient(170deg, #4a121c 0%, #3a0f17 55%, #240910 100%);
+}
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-banner .pb-pagoda { --pb-wall: #5a3a32; --pb-column: #4a2c27; --pb-roof: #2a0a10; --pb-window: #ffcf72; --pb-stone: #4b3530; --pb-stone-line: #6d5248; }
+.pb-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.pb-banner-glow { position: absolute; left: 50%; bottom: -60px; width: 60%; height: 120px; border-radius: 50%; background: radial-gradient(ellipse, rgb(243 200 110 / 25%), transparent 70%); transform: translateX(-50%); }
+.pb-banner-stars { opacity: .45; }
+.pb-banner-scene { color: #1c060b; }
+.pb-banner-candles { position: absolute; inset: 0; }
+.pb-banner-candle { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle, #fff6dc 0 30%, #f3c86e 55%, transparent 75%); box-shadow: 0 0 10px 3px rgb(243 200 110 / 35%); animation: pbHalo 7s ease-in-out var(--delay, 0s) infinite; }
+
+/* ── Footer: the pagoda grounds at dusk ─────────────────── */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-footer {
+  border-top: 0;
+  background: linear-gradient(180deg, var(--pb-section-a) 0%, var(--pb-section-b) 45%, var(--pb-section-a) 100%);
+}
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-footer .site-footer-accent { display: none; }
+.pb-grounds { position: relative; overflow: hidden; }
+/* The scene is 1800 × 200: its height follows the width at every screen size. */
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-footer-scene { height: max(120px, calc(11.1 * var(--vw))); }
+.pb-grounds-art { display: block; width: 100%; height: 100%; }
+.pb-grounds-far { fill: rgb(110 31 43 / 14%); }
+[data-theme="dark"] .pb-grounds-far { fill: rgb(0 0 0 / 30%); }
+.pb-grounds-pond { fill: rgb(110 31 43 / 18%); }
+[data-theme="dark"] .pb-grounds-pond { fill: rgb(0 0 0 / 40%); }
+.pb-grounds-candles { position: absolute; inset: 0; pointer-events: none; }
+.pb-grounds-candle { position: absolute; bottom: 4%; }
+.pb-grounds-candle .pb-candle { width: max(14px, calc(1.3 * var(--vw))); }
+@media (max-width: 639px) { .pb-grounds-candle:nth-child(n+4) { display: none; } }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-footer .footer-qr-strip { border-color: var(--pb-card-edge); background: linear-gradient(165deg, var(--pb-card), var(--pb-card-2)); box-shadow: var(--pb-shadow), inset 3px 0 var(--pb-gold); }
+.restaurant-appearance[data-seasonal-template="pchum_ben"] .season-footer .footer-qr-mark { color: var(--pb-ink); background: rgb(217 180 106 / 16%); border-color: rgb(168 130 58 / 30%); }
+.pb-footer-wish { display: inline-flex; align-items: center; gap: .45rem; color: var(--pb-ink); font-weight: 600; }
+
+/* ── Atmosphere: candle lights floating up very slowly ──── */
+.pb-floating { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.pb-floating-light {
+  position: absolute;
+  bottom: -20px;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0 22%, #f3c86e 48%, transparent 72%);
+  opacity: 0;
+  animation: pbFloat var(--rise) linear var(--delay) infinite;
+}
+@media (max-width: 639px) { .pb-floating-light:nth-child(n+7) { display: none; } }
+
+/* ── Keyframes (slow and small on purpose) ──────────────── */
+@keyframes pbFlicker { 0%, 100% { transform: scale(1, 1); opacity: 1; } 30% { transform: scale(.94, 1.06); opacity: .92; } 60% { transform: scale(1.04, .96); opacity: 1; } 80% { transform: scale(.97, 1.03); opacity: .95; } }
+@keyframes pbHalo { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.12); opacity: .6; } }
+@keyframes pbBreathe { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.04); opacity: 1; } }
+@keyframes pbShimmer { from { opacity: .35; transform: scaleX(.85); } to { opacity: .6; transform: scaleX(1.1); } }
+@keyframes pbDrift { from { transform: translate(-5px, 0) rotate(-1deg); } to { transform: translate(5px, -2px) rotate(1deg); } }
+@keyframes pbRise { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 15% { opacity: .85; } 85% { opacity: .4; } 100% { opacity: 0; transform: translate3d(8px, calc(-40 * var(--vh)), 0); } }
+@keyframes pbFloat { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 12% { opacity: .75; } 50% { transform: translate3d(var(--sway, 0px), calc(-55 * var(--vh)), 0); } 88% { opacity: .4; } 100% { opacity: 0; transform: translate3d(0, calc(-110 * var(--vh)), 0); } }
+
+/* ── Reduced motion: still candlelight ──────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .pb-flame-halo, .pb-flame-core, .pb-dusk-glow, .pb-pond-lamp, .pb-banner-candle, .pb-temple-reflection { animation: none !important; }
+  .pb-rising-light { display: none; }
+  .pb-floating-light { animation: none; opacity: .45; transform: translateY(calc(var(--still-y) * -1)); }
+}

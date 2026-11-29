@@ -6,6 +6,7 @@ import { Check, ShoppingCart, Plus, Minus, X, FileText, Coffee } from 'lucide-re
 import type { CartItem, MenuItem } from '@/lib/types'
 import { remainingQuantity } from '@/lib/cart-limits'
 import { t } from '@/lib/i18n'
+import { categoryLabel } from '@/lib/category'
 
 interface DetailModalProps {
   item: MenuItem
@@ -82,7 +83,7 @@ export function ProductDetailModal({ item, lang, cartQty, cart, canOrder, onClos
           <MenuImage src={item.image_url} alt={primaryName} className="size-full object-cover">
             <div className="flex size-full flex-col items-center justify-center gap-2" style={{ color: 'var(--text-dim)' }}>
               <Coffee className="size-12 opacity-40" aria-hidden="true" />
-              <span className="text-xs">{item.category}</span>
+              <span className="text-xs">{categoryLabel(item, lang)}</span>
             </div>
           </MenuImage>
         </div>
@@ -91,7 +92,7 @@ export function ProductDetailModal({ item, lang, cartQty, cart, canOrder, onClos
           {/* ── Details (scrolls if needed) ── */}
           <div className="product-modal-body">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="tag-fresh">{item.category}</span>
+              <span className="tag-fresh">{categoryLabel(item, lang)}</span>
               {cartQty > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: 'var(--primary-glow)', color: 'var(--primary)' }}>
                   <ShoppingCart className="size-3" aria-hidden="true" />{cartQty} {t('inCartBadge', lang)}

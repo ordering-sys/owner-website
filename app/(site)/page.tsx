@@ -19,6 +19,7 @@ import { HOME_MENU_GRID, MenuCardBones, SkeletonRegion } from '@/components/site
 import { useSplashHold } from '@/components/site/SiteSplash'
 import { TemplatePreviewContent } from '@/components/site/TemplatePreviewContent'
 import { seasonalDecorFor } from '@/components/site/seasonal/registry'
+import { categoryLabel } from '@/lib/category'
 
 export default function OwnerHome() {
   const { visit, table, token, template, preview } = useRestaurant()
@@ -83,7 +84,7 @@ export default function OwnerHome() {
             {decor && <decor.MenuTag index={index} />}
             <div className="flex items-start justify-between gap-3 p-4">
               <div>
-                <p className="mb-1 text-xs" style={{ color: 'var(--text-secondary)' }}>{item.category}</p>
+                <p className="mb-1 text-xs" style={{ color: 'var(--text-secondary)' }}>{categoryLabel(item, lang)}</p>
                 <h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>{lang === 'km' ? item.name_km : item.name_en}</h3>
               </div>
               <span className="shrink-0 font-bold" style={{ color: 'var(--primary)' }}>${item.price.toFixed(2)}</span>

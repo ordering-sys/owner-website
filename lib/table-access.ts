@@ -21,7 +21,8 @@ export async function resolveTableAccess(number: string, token: string) {
   const { data: plan, error: planError } = await db
     .rpc('platform_restaurant_plan', { p_restaurant_id: restaurant.id }).maybeSingle()
   if (planError || !plan) throw new Error(closedMessage)
-  return { ...table, restaurant: { id: restaurant.id, name: restaurant.name } }
+  // planId lets callers apply what the plan unlocks (custom colours, seasonal templates).
+  return { ...table, restaurant: { id: restaurant.id, name: restaurant.name }, planId: String((plan as { plan_id?: unknown }).plan_id ?? '') }
 }
 
 export async function checkTableAccess(number: string, token: string, location?: LocationFix) {

@@ -31,6 +31,11 @@
   --xmas-badge: rgb(255 255 255 / 62%);
   --xmas-drift: #f6fafb;
   --xmas-drift-back: #dbe8ec;
+  --xmas-hill-back: #dbe8ec;
+  --xmas-far-pines: #c9dcdf;
+  --xmas-pine: #2f6e55;
+  --xmas-cottage: #b5553f;
+  --xmas-cottage-roof: #5d3a2c;
   --xmas-glare: rgb(255 255 255 / 38%);
   --xmas-shadow: 0 1px 2px rgb(31 94 70 / 6%), 0 6px 16px rgb(31 94 70 / 7%), 0 18px 36px -20px rgb(194 59 69 / 18%);
   --xmas-shadow-hover: 0 2px 4px rgb(31 94 70 / 8%), 0 14px 30px rgb(31 94 70 / 12%), 0 28px 48px -22px rgb(194 59 69 / 28%);
@@ -56,6 +61,11 @@
   --xmas-badge: rgb(244 239 230 / 7%);
   --xmas-drift: rgb(244 239 230 / 92%);
   --xmas-drift-back: rgb(207 227 232 / 35%);
+  --xmas-hill-back: #1d3a3d;
+  --xmas-far-pines: #15302f;
+  --xmas-pine: #1c4a3b;
+  --xmas-cottage: #7a3528;
+  --xmas-cottage-roof: #2e1d17;
   --xmas-glare: rgb(255 255 255 / 10%);
   --xmas-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 32%);
   --xmas-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(242 201 122 / 18%);
@@ -144,9 +154,8 @@
   left: 0;
   right: 0;
   bottom: -1px;
-  height: 44px;
-  transform: scaleY(-1);
-  filter: drop-shadow(0 2px 4px rgb(31 94 70 / 10%));
+  /* The winter ground is 1800 × 150: its height follows the width. */
+  height: clamp(70px, calc(8.4 * var(--vw)), 140px);
 }
 .xmas-hero-gifts { position: absolute; right: clamp(16px, calc(5 * var(--vw)), 72px); bottom: 18px; display: none; align-items: flex-end; gap: 14px; }
 .xmas-hero[data-paused] * { animation-play-state: paused !important; }
@@ -322,17 +331,8 @@
 }
 .xmas-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .xmas-banner-lights { position: absolute; top: 0; left: 0; right: 0; height: 20px; color: #7cc79e; }
-.xmas-banner-stars {
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle, rgb(255 255 255 / 75%) 0 1px, transparent 1.6px),
-    radial-gradient(circle, rgb(242 201 122 / 70%) 0 1px, transparent 1.6px);
-  background-size: 120px 90px, 190px 130px;
-  background-position: 10px 30px, 70px 60px;
-  opacity: .55;
-  animation: xmasTwinkle 6s ease-in-out infinite;
-}
+.xmas-banner-stars { opacity: .7; animation: xmasTwinkle 6s ease-in-out infinite; }
+.xmas-banner-scene { color: #06150f; bottom: 12px; }
 .xmas-banner-drift { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 34px; transform: scaleY(-1); }
 
 /* ── Page scenes (PageScenes.tsx) ───────────────────────────
@@ -474,6 +474,8 @@
   --xmas-village-far: #1a362d;
   --xmas-village-near: #22463a;
   --xmas-village-tree: #1f5a43;
+  --xmas-fence: #b9b2a3;
+  --xmas-fence-line: #7d7668;
   --xmas-village-window: #ffcf6b;
   --xmas-village-snow: #b9c7c1;
   --xmas-wire: #8a9a90;
@@ -493,15 +495,6 @@
 /* Section label with a holly sprig, and a candy-stripe rule under the heading. */
 .restaurant-appearance[data-seasonal-template="christmas"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
 .xmas-holly { display: block; width: 26px; height: auto; flex-shrink: 0; transform-origin: 50% 70%; animation: xmasHatNod 6s ease-in-out infinite; }
-.xmas-candy-rule { position: relative; display: block; width: 96px; height: 6px; overflow: hidden; border-radius: 999px; box-shadow: 0 1px 3px rgb(143 34 48 / 25%); }
-/* Stripes repeat every 17px horizontally (12px apart at 45°), so sliding by 17px loops seamlessly. */
-.xmas-candy-rule::before {
-  content: '';
-  position: absolute;
-  inset: 0 -17px 0 0;
-  background: repeating-linear-gradient(-45deg, var(--xmas-berry) 0 6px, var(--xmas-stripe) 6px 12px);
-  animation: xmasCandy 3s linear infinite;
-}
 
 /* Story photo: gold frame, frosted corners, fairy lights, a wreath on the corner, holly at the foot. */
 .restaurant-appearance[data-seasonal-template="christmas"] .season-photo {
@@ -522,7 +515,7 @@
 .xmas-photo-wreath { position: absolute; top: -30px; right: -10px; width: clamp(76px, calc(9 * var(--vw)), 112px); filter: drop-shadow(0 8px 12px rgb(0 0 0 / 25%)); }
 .xmas-wreath { display: block; width: 100%; height: auto; overflow: visible; }
 .xmas-wreath-sway { transform-box: fill-box; transform-origin: 50% 0%; animation: xmasWreath 5s ease-in-out infinite alternate; }
-.xmas-photo-holly { position: absolute; bottom: -14px; left: -14px; width: clamp(62px, calc(7 * var(--vw)), 86px); height: auto; transform: rotate(-12deg); filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+.xmas-photo-sprig { position: absolute; bottom: -22px; left: -24px; width: clamp(96px, calc(11 * var(--vw)), 150px); height: auto; overflow: visible; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
 @media (min-width: 768px) { .xmas-photo-wreath { right: -28px; top: -36px; } }
 
 /* Footer: the page flows straight into the village sky (no border or accent line); the
@@ -667,7 +660,7 @@
   .xmas-step-badge::after { animation: none; opacity: 0; }
   .xmas-snowman-body, .xmas-snowman-arm, .xmas-snowman-hat, .xmas-snowman-scarf,
   .xmas-blink, .xmas-sleigh-bob, .xmas-banner-stars,
-  .xmas-reindeer, .xmas-sleigh-dust, .xmas-bough-bow, .xmas-holly, .xmas-candy-rule::before, .xmas-wreath-sway,
+  .xmas-reindeer, .xmas-sleigh-dust, .xmas-bough-bow, .xmas-holly, .xmas-wreath-sway,
   .xmas-photo-decor .xmas-bulb, .xmas-bough .xmas-bulb, .xmas-deer-legs { animation: none; }
   .xmas-scene, .xmas-scene * { animation: none !important; }
   /* Show the moments that tell each story: steam, smoke and hearts visible, letter out, flag up. */
@@ -676,3 +669,9 @@
   .xmas-sky { display: none; }
   .restaurant-appearance[data-seasonal-template="christmas"] .xmas-ribbon::after { animation: none; opacity: 0; }
 }
+
+/* ── Step cards: round badge with a gold ring, and a hand-drawn corner ornament
+   (components/site/seasonal/CornerOrnaments.tsx) instead of a faded copy of the icon. ── */
+.xmas-step-badge { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 3px var(--xmas-card), 0 0 0 4px var(--xmas-gold), var(--xmas-shadow, 0 8px 20px rgb(0 0 0 / 8%)); }
+.restaurant-appearance[data-seasonal-template="christmas"] .season-step-card:nth-child(n) .xmas-step-watermark { right: 0; bottom: 0; width: 112px; height: 112px; color: var(--xmas-leaf); opacity: .46; transform: none; --orn-berry: var(--xmas-berry); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="christmas"] .season-step-card:nth-child(n) .xmas-step-watermark { opacity: calc(.46 * .75); }

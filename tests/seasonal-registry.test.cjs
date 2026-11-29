@@ -30,7 +30,7 @@ function load(file) {
 
 const { seasonalDecorFor } = load(path.join(root, 'components/site/seasonal/registry.ts'))
 const PIECES = ['Hero', 'Greeting', 'SectionTopper', 'StepArt', 'MenuTag', 'LabelMark', 'HeadingRule', 'PhotoDecor', 'PageArt', 'BannerArt', 'FooterScene', 'FooterWish', 'HeaderAccent', 'LogoMark', 'Atmosphere']
-const DESIGNED = ['christmas', 'new_year', 'water_festival', 'chinese_new_year', 'khmer_new_year']
+const DESIGNED = ['christmas', 'new_year', 'water_festival', 'chinese_new_year', 'khmer_new_year', 'pchum_ben']
 // The eager decor objects behind each template's lazy entry.
 const DECOR = {
   christmas: () => load(path.join(root, 'components/site/christmas/ChristmasDecor.tsx')).christmasDecor,
@@ -38,6 +38,7 @@ const DECOR = {
   water_festival: () => load(path.join(root, 'components/site/water-festival/WaterDecor.tsx')).waterFestivalDecor,
   chinese_new_year: () => load(path.join(root, 'components/site/chinese-new-year/LunarDecor.tsx')).chineseNewYearDecor,
   khmer_new_year: () => load(path.join(root, 'components/site/khmer-new-year/SongkranDecor.tsx')).khmerNewYearDecor,
+  pchum_ben: () => load(path.join(root, 'components/site/pchum-ben/PchumDecor.tsx')).pchumBenDecor,
 }
 
 test('designed templates are registered lazily, one chunk per template', () => {
@@ -51,7 +52,7 @@ test('designed templates are registered lazily, one chunk per template', () => {
       assert.equal(entry[piece]({}).type, React.Suspense, `${key}.${piece} suspends locally`)
     }
   }
-  for (const [file, module] of [['christmas/lazy.ts', 'christmas/ChristmasDecor'], ['new-year/lazy.ts', 'new-year/NewYearDecor'], ['water-festival/lazy.ts', 'water-festival/WaterDecor'], ['chinese-new-year/lazy.ts', 'chinese-new-year/LunarDecor'], ['khmer-new-year/lazy.ts', 'khmer-new-year/SongkranDecor']]) {
+  for (const [file, module] of [['christmas/lazy.ts', 'christmas/ChristmasDecor'], ['new-year/lazy.ts', 'new-year/NewYearDecor'], ['water-festival/lazy.ts', 'water-festival/WaterDecor'], ['chinese-new-year/lazy.ts', 'chinese-new-year/LunarDecor'], ['khmer-new-year/lazy.ts', 'khmer-new-year/SongkranDecor'], ['pchum-ben/lazy.ts', 'pchum-ben/PchumDecor']]) {
     const source = fs.readFileSync(path.join(root, 'components/site', file), 'utf8')
     assert.equal(source.match(new RegExp(`import\\('@/components/site/${module}'\\)`, 'g')).length, PIECES.length, `${file} names its chunk literally for every piece`)
   }
