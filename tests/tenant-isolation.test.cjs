@@ -70,14 +70,16 @@ function fixture() {
   } }
   const database = { createAdminClient: () => db }
   const location = load('lib/location.ts')
-  const access = load('lib/table-access.ts', { 'server-only': {}, '@/lib/supabase/admin': database, './location': location })
+  const site = { restaurant: null }
+  const siteHost = { hostRestaurantId: async () => { if (site.restaurant === 'unknown') throw new Error('Unknown site'); return site.restaurant } }
+  const access = load('lib/table-access.ts', { 'server-only': {}, '@/lib/supabase/admin': database, './location': location, './site-host': siteHost })
   const sugar = load('lib/sugar.ts')
   const notify = { sendRestaurantTelegram: async (tenant, message) => { sent.push({ tenant, message }); return true } }
   const visit = load('types/restaurant-actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/sugar': sugar, '@/lib/location': location, '@/lib/shop-images': load('lib/shop-images.ts') })
   const orders = load('types/order/actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/sugar': sugar, '@/lib/telegram': notify })
   const tracking = load('app/(site)/tracking/[id]/actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/telegram': notify })
   const wifi = load('types/table-access-actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database })
-  return { rows, plans, sent, wifiReads, visit, orders, tracking, wifi, access, database, setMissingSugar(value) { missingSugar = value }, setPlanError(value) { planError = value } }
+  return { site, rows, plans, sent, wifiReads, visit, orders, tracking, wifi, access, database, setMissingSugar(value) { missingSugar = value }, setPlanError(value) { planError = value } }
 }
 
 test('same table names in different restaurants resolve by verified QR; public profiles omit private settings', async () => {
@@ -217,4 +219,14 @@ test('Telegram uses the bot a restaurant admin connected in the admin dashboard'
   secrets.NEXTAUTH_SECRET = 'different-secret'
   assert.equal(await telegram.sendRestaurantTelegram('a', 'Wrong key'), false)
   assert.equal(deliveries.length, 1, 'paused alerts and wrong keys never fall back to another chat')
+})
+
+test("a shop's custom domain serves only that shop's table QR codes", async () => {
+  const f = fixture()
+  f.site.restaurant = 'b'
+  assert.equal((await f.tracking.getTrackedOrder(idB, { table: 'T1', token: 'token-b' })).data.id, idB)
+  assert((await f.visit.getGuestMenu('T1', 'token-a')).error, "shop A's QR is refused on shop B's domain")
+  assert.equal((await f.orders.submitOrder({ tableId: 'T1', token: 'token-a', requestId: '44444444-4444-4444-8444-444444444444', location: fix, items: [{ id: 'item-a', quantity: 1 }] })).success, false)
+  f.site.restaurant = 'unknown'
+  assert((await f.visit.getGuestMenu('T1', 'token-b')).error, 'unknown or unverified domains serve no shop')
 })

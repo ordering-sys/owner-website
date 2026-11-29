@@ -1,5 +1,6 @@
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { hostRestaurantId } from './site-host'
 import { distanceMeters, validCoordinates, type LocationFix } from './location'
 
 const closedMessage = 'This restaurant is not accepting orders right now. Please ask a staff member. / ហាងមិនទាន់អាចទទួលការកុម្ម៉ង់បានទេ។ សូមទាក់ទងបុគ្គលិក។'
@@ -11,6 +12,12 @@ export async function resolveTableAccess(number: string, token: string) {
     .select('id, number, restaurant_id, active, latitude, longitude, radius_meters')
     .eq('number', number).eq('token', token).eq('active', true).maybeSingle()
   if (error || !table || !table.restaurant_id) throw new Error('This QR code is unavailable. Please ask a staff member. / សូមទាក់ទងបុគ្គលិក។')
+  // On a shop's custom domain, only that shop's table QR codes work.
+  let siteRestaurant: string | null
+  try { siteRestaurant = await hostRestaurantId() } catch { siteRestaurant = '' }
+  if (siteRestaurant !== null && siteRestaurant !== table.restaurant_id) {
+    throw new Error('This QR code belongs to a different shop. Please scan the code on your table. / QR កូដនេះជារបស់ហាងផ្សេង។ សូមស្កេន QR កូដនៅលើតុរបស់អ្នក។')
+  }
   const { data: restaurant, error: restaurantError } = await db.from('platform_restaurants')
     .select('id, name, status, operations_enabled').eq('id', table.restaurant_id).maybeSingle()
   if (restaurantError || !restaurant || restaurant.status !== 'active' || restaurant.operations_enabled !== true) {

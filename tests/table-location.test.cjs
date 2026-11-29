@@ -30,7 +30,7 @@ function access(row = table, databaseError = null) {
     maybeSingle: async () => ({ data: row, error: databaseError }),
   }
   const { checkTableAccess } = load('lib/table-access.ts', {
-    'server-only': {}, './location': location,
+    'server-only': {}, './location': location, './site-host': { hostRestaurantId: async () => null },
     '@/lib/supabase/admin': { createAdminClient: () => ({ rpc: () => ({ maybeSingle: async () => ({ data: { plan_name: 'Standard' }, error: null }) }), from: name => name === 'tables' ? query : {
       select() { return this }, eq() { return this }, maybeSingle: async () => ({ data: { id: 'restaurant-a', name: 'A', status: 'active', operations_enabled: true }, error: null }),
     } }) },
