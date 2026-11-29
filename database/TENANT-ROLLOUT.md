@@ -85,3 +85,12 @@ real mobile GPS, restaurant switching, tracking reloads with blocked browser
 storage, notifications, and suspended/rotated QR behavior on staging before release.
 Browser/device QA and execution of the SQL against the live database were not
 performed in the local implementation environment.
+
+## Shared rate limits
+
+Apply `RATE-LIMIT-SETUP.sql` from this directory in the shared Supabase project before
+deploying to Vercel or any host with several instances. It creates the service-role-only
+`guest_rate_limits` table and `guest_rate_limit_allow` function, so order, tracking,
+menu, waiter, and Wi-Fi limits hold across all instances. Keys are SHA-256 hashes; no
+client IPs or table tokens are stored. Until it is applied, the site logs one warning
+and falls back to per-instance memory limits.

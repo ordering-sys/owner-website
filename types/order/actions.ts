@@ -64,7 +64,7 @@ export async function submitOrder(data: {
       return { success: false, error: 'Invalid order items' }
     }
     const ip = await clientIp()
-    if (!allow([
+    if (!await allow([
       { key: `order:table:${data.tableId}`, ...limits.orderPerTable },
       { key: `order:ip:${ip}`, ...limits.orderPerIp },
     ])) {

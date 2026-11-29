@@ -17,6 +17,7 @@ function load(file, mocks = {}, globals = {}) {
 
 const idA = '11111111-1111-4111-8111-111111111111'
 const idB = '22222222-2222-4222-8222-222222222222'
+const idOld = '33333333-3333-4333-8333-333333333333'
 const fix = { latitude: 11.5, longitude: 104.9, accuracy: 10 }
 
 function fixture() {
@@ -30,7 +31,8 @@ function fixture() {
     tables: ['a', 'b'].map(restaurant_id => ({ id: `table-${restaurant_id}`, restaurant_id, number: 'T1', token: `token-${restaurant_id}`, active: true, latitude: fix.latitude, longitude: fix.longitude, radius_meters: 100 })),
     menu_items: ['a', 'b'].map(restaurant_id => ({ id: `item-${restaurant_id}`, restaurant_id, name_en: `${restaurant_id} tea`, name_km: 'តែ', category: 'Tea', price: restaurant_id === 'a' ? 2 : 9, available: true, sugar_levels: [], default_sugar_level: null })),
     restaurant_telegram_settings: [],
-    orders: [{ id: idB, restaurant_id: 'b', table_id: 'T1', status: 'preparing', total: 9, items: [], created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z' }],
+    orders: [{ id: idB, restaurant_id: 'b', table_id: 'T1', status: 'preparing', total: 9, items: [], created_at: new Date(Date.now() - 60 * 60 * 1000).toISOString(), updated_at: new Date().toISOString() },
+      { id: idOld, restaurant_id: 'b', table_id: 'T1', status: 'served', total: 9, items: [], created_at: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(), updated_at: new Date().toISOString() }],
   }
   const sent = [], wifiReads = []
   let missingSugar = false
@@ -46,6 +48,7 @@ function fixture() {
     const query = {
       select(value = '*') { columns = value; return this },
       eq(key, value) { filters.push(row => row[key] === value); return this },
+      gte(key, value) { filters.push(row => row[key] >= value); return this },
       in(key, values) { filters.push(row => values.includes(row[key])); return this },
       order() { return this }, limit() { return this },
       insert(value) { inserted = value; return this },
@@ -155,6 +158,7 @@ test('tracking and waiter calls require the matching restaurant AND table', asyn
   assert((await f.tracking.getTrackedOrder(idB, { table: 'T1', token: 'token-a' })).error)
   assert.equal((await f.tracking.getTrackedOrder(idB, { table: 'T1', token: 'token-b' })).data.id, idB)
   assert((await f.tracking.getTrackedOrder(idB, null)).error)
+  assert((await f.tracking.getTrackedOrder(idOld, { table: 'T1', token: 'token-b' })).error, 'orders older than 24 hours are no longer tracked')
   await assert.rejects(() => f.tracking.sendWaiterAlert(idB, { table: 'T1', token: 'token-a', location: fix }))
   assert.equal(f.sent.length, 0)
   await f.tracking.sendWaiterAlert(idB, { table: 'T1', token: 'token-b', location: fix })
