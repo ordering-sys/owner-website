@@ -6,6 +6,7 @@ import { ChevronRight, FileText, Minus, Plus } from 'lucide-react'
 import { t } from '@/lib/i18n'
 import type { Lang } from '@/lib/i18n'
 import type { CartItem, MenuItem } from '@/lib/types'
+import { categoryLabel } from '@/lib/category'
 
 type MenuCardProps = {
   item: MenuItem
@@ -44,7 +45,7 @@ export function MenuCard({ item, lang, cartItem, onOpenDetail, onAdd, onUpdateQt
         </MenuImage>
 
         <span className="tag-fresh absolute top-2 left-2" style={{ backdropFilter: 'blur(6px)' }}>
-          {item.category}
+          {categoryLabel(item, lang)}
         </span>
 
         {inQty > 0 && (

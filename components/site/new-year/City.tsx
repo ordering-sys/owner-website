@@ -38,7 +38,6 @@ function towers(seed: number, count: number, minH: number, maxH: number, minW: n
 }
 
 const farTowers = towers(11, 80, 40, 92, 26)
-const nearTowers = towers(97, 70, 30, 76, 34).filter(t => t.x < 1180 || t.x > 1420) // room for the Ferris wheel
 const stars = Array.from({ length: 36 }, (_, i) => ({ x: r1(20 + i * 50 + jitter(i + 300) * 30), y: r1(6 + jitter(i + 310) * 50), r: r1(0.7 + jitter(i + 320) * 1.1) }))
 // Burst centres sit low enough that the full sphere (radius ≈ 75 × size) stays inside the scene.
 const bursts: { x: number; y: number; colour: number; size: number; kind: FireworkKind; delay: number }[] = [
@@ -48,27 +47,6 @@ const bursts: { x: number; y: number; colour: number; size: number; kind: Firewo
   { x: 1520, y: 58, colour: 3, size: 0.72, kind: 'peony', delay: 0.9 },
   { x: 1700, y: 70, colour: 4, size: 0.6, kind: 'willow', delay: 3.4 },
 ]
-
-function Windows({ tower, index }: { tower: Tower; index: number }) {
-  const cols = Math.max(2, Math.floor((tower.w - 8) / 9))
-  const rows = Math.max(2, Math.floor((tower.h - 12) / 12))
-  const cells = []
-  for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-    const seed = index * 31 + row * 7 + col
-    if (jitter(seed) < 0.42) continue
-    cells.push(<rect
-      key={`${row}-${col}`}
-      className="ny-city-window"
-      style={{ '--d': `${r1((index * 0.07 + row * 0.05) % 2.4)}s` } as CSSProperties}
-      x={tower.x + 5 + col * 9}
-      y={GROUND - tower.h + 8 + row * 12}
-      width="4.5"
-      height="6"
-      fill={jitter(seed + 1) > 0.8 ? '#ffd1e0' : '#ffe2a3'}
-    />)
-  }
-  return <>{cells}</>
-}
 
 function FerrisWheel({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   const spokes = Array.from({ length: 12 }, (_, i) => {
@@ -96,17 +74,16 @@ export function CitySkyline({ className = '' }: { className?: string }) {
     </g>
 
     <g className="ny-city-far">
-      {farTowers.map(t => <rect key={t.x} x={t.x} y={GROUND - t.h} width={t.w} height={t.h} fill="var(--ny-city-far)" />)}
+      <path d={farTowers.map((t, i) => towerPath(t, GROUND, i + 800)).join('')} fill="var(--ny-city-far)" />
     </g>
 
     <g className="ny-city-near">
       <FerrisWheel cx={1300} cy={GROUND - 64} r={52} />
-      {nearTowers.map((t, i) => <g key={t.x}>
-        <rect x={t.x} y={GROUND - t.h} width={t.w} height={t.h} fill="var(--ny-city-near)" />
-        {t.spire && <path d={`M${t.x + t.w / 2 - 4} ${GROUND - t.h}L${t.x + t.w / 2} ${GROUND - t.h - 22}L${t.x + t.w / 2 + 4} ${GROUND - t.h}Z`} fill="var(--ny-city-near)" />}
-        {t.spire && <circle className="ny-city-beacon" style={{ animationDelay: `${-i * 0.6}s` }} cx={t.x + t.w / 2} cy={GROUND - t.h - 22} r="2.2" fill={ny.rose} />}
-        <Windows tower={t} index={i} />
-      </g>)}
+      <path d={footBuildings.map(building => building.body).join('')} fill="var(--ny-city-near)" />
+      <path d={footBuildings.map(building => building.piers).join('')} stroke="var(--ny-city-pier)" strokeWidth=".8" />
+      <path d={footBuildings.map(building => building.trim).join('')} fill="none" stroke={ny.gold} strokeWidth="1.3" opacity=".85" />
+      {footBuildings.map(({ tip }, i) => tip && <circle key={`b${i}`} className="ny-city-beacon" style={{ animationDelay: `${-i * 0.6}s` }} cx={tip.x} cy={tip.y} r="2.2" fill={ny.rose} />)}
+      {footWindows.map(({ x, y, delay, pink }) => <rect key={`${x}-${y}`} className="ny-city-window" style={{ '--d': `${delay}s` } as CSSProperties} x={x - 2} y={y} width="4" height="5.5" fill={pink ? '#ffd1e0' : '#ffe2a3'} />)}
     </g>
 
     <g className="ny-city-river">
@@ -122,8 +99,6 @@ export function CitySkyline({ className = '' }: { className?: string }) {
   </div>
 }
 
-const heroBack = towers(211, 90, 26, 70, 18)
-const heroFront = towers(353, 80, 16, 52, 22)
 
 /** One building outline: a stepped top, sometimes a spire or an antenna. */
 function towerPath({ x, w, h, spire }: Tower, base: number, seed: number) {
@@ -135,15 +110,139 @@ function towerPath({ x, w, h, spire }: Tower, base: number, seed: number) {
   return d
 }
 
-/** Soft two-layer skyline for the bottom of the home hero, with a few warm windows. Static. */
+/* ── Hero skyline ────────────────────────────────────────────
+   An Art Deco city at the bottom of the home hero: a soft far row of plain towers, and in
+   front a designed row of deco buildings — wedding-cake setbacks with needle spires, towers
+   with sunburst crowns, stepped ziggurats and plain blocks — with columns of warm windows and
+   gold trim on the crowns. Deterministic and static (a few windows twinkle on desktop). */
+
+const HERO_BASE = 140
+const heroBack = towers(211, 90, 40, 104, 18)
+
+type DecoKind = 'setback' | 'crown' | 'ziggurat' | 'block'
+type Deco = { x: number; w: number; h: number; kind: DecoKind }
+
+const decoKinds: DecoKind[] = ['block', 'setback', 'block', 'ziggurat', 'crown', 'block', 'setback', 'block', 'crown', 'ziggurat']
+/** A row of deco buildings across the scene; skip: an [from, to] range left open (e.g. for the Ferris wheel). */
+function decoRow(seed: number, tallH: [number, number], lowH: [number, number], skip?: [number, number]): Deco[] {
+  const list: Deco[] = []
+  let x = -6
+  for (let i = 0; x < W; i++) {
+    const kind = decoKinds[i % decoKinds.length]
+    const tall = kind === 'setback' || kind === 'crown'
+    const w = (tall ? 46 : 34) + Math.round(jitter(seed + i) * 22)
+    const [min, max] = tall ? tallH : lowH
+    const h = min + Math.round(jitter(seed + i + 10) * (max - min))
+    if (skip && x + w > skip[0] && x < skip[1]) { x = skip[1]; continue }
+    list.push({ x, w, h, kind })
+    x += w + 3 + Math.round(jitter(seed + i + 30) * 8)
+  }
+  return list
+}
+
+const heroFront = decoRow(400, [92, 126], [46, 76])
+
+/** Outline, gold trim and the band where windows may go, for one deco building. */
+function decoBuilding({ x, w, h, kind }: Deco, b = HERO_BASE) {
+  const top = b - h
+  let body = ''
+  let trim = ''
+  let windowTop = top + 8
+  let tip: { x: number; y: number } | null = null
+  if (kind === 'setback') {
+    body += `M${x} ${b}V${r1(b - h * 0.68)}H${r1(x + w * 0.12)}V${r1(b - h * 0.84)}H${r1(x + w * 0.26)}V${top}H${r1(x + w * 0.74)}V${r1(b - h * 0.84)}H${r1(x + w * 0.88)}V${r1(b - h * 0.68)}H${x + w}V${b}Z`
+    body += `M${r1(x + w / 2 - 2)} ${top}L${r1(x + w / 2)} ${top - 24}L${r1(x + w / 2 + 2)} ${top}Z`
+    trim += `M${r1(x + w * 0.26)} ${top + 1.5}H${r1(x + w * 0.74)}M${r1(x + w * 0.12)} ${r1(b - h * 0.84 + 1.5)}H${r1(x + w * 0.88)}`
+    windowTop = r1(b - h * 0.66)
+    tip = { x: r1(x + w / 2), y: top - 24 }
+  } else if (kind === 'crown') {
+    const bodyTop = r1(b - h * 0.8)
+    const cx = r1(x + w / 2)
+    body += `M${x} ${b}V${bodyTop}H${x + w}V${b}Z`
+    // Stepped crown of nested arches, each narrower, ending in a needle.
+    for (const [k, inset] of [[0, 0.06], [1, 0.18], [2, 0.3]]) {
+      const left = r1(x + w * inset)
+      const right = r1(x + w * (1 - inset))
+      const radius = r1((right - left) / 2)
+      const baseY = r1(bodyTop - k * radius * 0.42)
+      body += `M${left} ${baseY}A${radius} ${radius} 0 0 1 ${right} ${baseY}Z`
+      trim += `M${left} ${baseY}A${radius} ${radius} 0 0 1 ${right} ${baseY}`
+    }
+    body += `M${cx - 1.6} ${r1(bodyTop - w * 0.42)}L${cx} ${r1(bodyTop - w * 0.42 - 26)}L${cx + 1.6} ${r1(bodyTop - w * 0.42)}Z`
+    // Sunburst rays inside the lowest arch.
+    for (const angle of [-60, -30, 0, 30, 60]) {
+      const a = ((angle - 90) * Math.PI) / 180
+      trim += `M${cx} ${bodyTop}L${r1(cx + Math.cos(a) * w * 0.34)} ${r1(bodyTop + Math.sin(a) * w * 0.34)}`
+    }
+    windowTop = bodyTop + 6
+    tip = { x: cx, y: r1(bodyTop - w * 0.42 - 26) }
+  } else if (kind === 'ziggurat') {
+    const steps = 4
+    let d = `M${x} ${b}`
+    for (let k = 0; k < steps; k++) {
+      const y = r1(b - h * (0.55 + (k * 0.45) / steps))
+      d += `V${y}H${r1(x + w * ((k + 1) * 0.09))}`
+    }
+    d += `V${top}H${r1(x + w * (1 - steps * 0.09))}`
+    for (let k = steps - 1; k >= 0; k--) {
+      const y = r1(b - h * (0.55 + (k * 0.45) / steps))
+      d += `V${y}H${r1(x + w * (1 - k * 0.09))}`
+    }
+    body += d + `V${b}Z`
+    trim += `M${r1(x + w * 0.36)} ${top + 1.5}H${r1(x + w * 0.64)}`
+    windowTop = r1(b - h * 0.52)
+  } else {
+    body += `M${x} ${b}V${top}H${x + w}V${b}Z`
+    if (w > 40) body += `M${r1(x + w * 0.7)} ${top}V${top - 12}h1.4V${top}Z`
+    windowTop = top + 6
+  }
+  // Deco piers: thin vertical lines down the main face.
+  let piers = ''
+  for (let px = x + 6; px < x + w - 4; px += 8) piers += `M${px} ${r1(windowTop - 2)}V${b}`
+  return { body, trim, piers, windowTop, tip }
+}
+
+const heroBuildings = heroFront.map(building => decoBuilding(building))
+
+/* Footer city: the same deco buildings, taller, leaving room for the Ferris wheel. Windows are
+   separate rects so they can switch on one by one while the scene is on screen. */
+const footFront = decoRow(900, [96, 132], [52, 86], [1225, 1380])
+const footBuildings = footFront.map(building => decoBuilding(building, GROUND))
+const footWindows = footFront.flatMap((building, i) => {
+  const { windowTop } = footBuildings[i]
+  const cells: { x: number; y: number; delay: number; pink: boolean }[] = []
+  for (let px = building.x + 8; px < building.x + building.w - 5; px += 8) {
+    for (let y = windowTop + 2; y < GROUND - 6; y += 9) {
+      const seed = i * 131 + px * 3 + y
+      if (jitter(seed) < 0.5) continue
+      cells.push({ x: px, y: r1(y), delay: r1((i * 0.07 + (y - windowTop) * 0.004) % 2.4), pink: jitter(seed + 1) > 0.85 })
+    }
+  }
+  return cells
+})
+const heroWindows = heroFront.flatMap((building, i) => {
+  const { windowTop } = heroBuildings[i]
+  const cells: { x: number; y: number; twinkle: boolean }[] = []
+  for (let px = building.x + 8; px < building.x + building.w - 5; px += 8) {
+    for (let y = windowTop + 2; y < HERO_BASE - 6; y += 8) {
+      const seed = i * 97 + px * 3 + y
+      if (jitter(seed) < 0.62) continue
+      cells.push({ x: px, y: r1(y), twinkle: jitter(seed + 5) > 0.9 })
+    }
+  }
+  return cells
+})
+
+/** Art Deco skyline for the bottom of the home hero. */
 export function HeroSkyline({ className = '' }: { className?: string }) {
-  const base = 110
-  const windows = heroFront.flatMap((t, i) => jitter(i + 500) > 0.55
-    ? [{ x: t.x + 4 + Math.round(jitter(i + 510) * Math.max(0, t.w - 12)), y: base - t.h + 6 + Math.round(jitter(i + 520) * Math.max(0, t.h - 16)) }]
-    : [])
-  return <svg viewBox={`0 0 ${W} ${base}`} preserveAspectRatio="xMidYMax slice" className={`ny-hero-skyline ${className}`} aria-hidden="true" focusable="false">
-    <path d={heroBack.map((t, i) => towerPath(t, base, i + 600)).join('')} fill="var(--ny-hero-skyline)" />
-    <path d={heroFront.map((t, i) => towerPath(t, base, i + 700)).join('')} fill="var(--ny-hero-skyline-front)" />
-    {windows.map(({ x, y }, i) => <rect key={i} className="ny-hero-window" style={{ animationDelay: `${-i * 0.43}s` }} x={x} y={y} width="3.5" height="4.5" fill="#ffe2a3" />)}
+  return <svg viewBox={`0 0 ${W} ${HERO_BASE}`} preserveAspectRatio="xMidYMax slice" className={`ny-hero-skyline ${className}`} aria-hidden="true" focusable="false">
+    <path d={heroBack.map((t, i) => towerPath(t, HERO_BASE, i + 600)).join('')} fill="var(--ny-hero-skyline)" />
+    <path d={heroBuildings.map(building => building.body).join('')} fill="var(--ny-hero-skyline-front)" />
+    <path d={heroBuildings.map(building => building.piers).join('')} stroke="var(--ny-hero-pier)" strokeWidth=".8" />
+    <path d={heroBuildings.map(building => building.trim).join('')} fill="none" stroke={ny.gold} strokeWidth="1.2" opacity=".85" />
+    <path d={heroWindows.filter(cell => !cell.twinkle).map(({ x, y }) => `M${x - 1.6} ${y}h3.2v4h-3.2Z`).join('')} fill="var(--ny-hero-window)" />
+    {heroWindows.filter(cell => cell.twinkle).map(({ x, y }, i) => <rect key={`${x}-${y}`} className="ny-hero-window" style={{ animationDelay: `${-i * 0.43}s` }} x={x - 1.6} y={y} width="3.2" height="4" fill="var(--ny-hero-window)" />)}
+    <path d={`M0 ${HERO_BASE - 1}H${W}`} stroke={ny.gold} strokeWidth="1.2" opacity=".5" />
   </svg>
 }
+

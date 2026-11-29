@@ -41,6 +41,10 @@ const street = (() => {
   let ridges = ''
   let windows = ''
   let shutters = ''
+  let tiles = ''
+  let lattice = ''
+  let couplets = ''
+  let eaveLanterns = ''
 
   // Shophouses either side of the gate.
   const lots: [number, number][] = []
@@ -54,17 +58,37 @@ const street = (() => {
     const floors = 2 + (jitter(i + 11) > 0.55 ? 1 : 0)
     const top = GROUND - floors * 34
     houses += rect(x, top, w, GROUND - top)
-    const roof = tiledRoof(x, x + w, top, 14 + jitter(i + 3) * 6)
+    const roofH = 14 + jitter(i + 3) * 6
+    const roof = tiledRoof(x, x + w, top, roofH)
     roofs += roof.body
     ridges += roof.ridge
+    // Rows of tiles: short strokes down the roof face.
+    for (let tx = x + w * 0.22; tx < x + w * 0.78; tx += 6) tiles += `M${r1(tx)} ${r1(top - roofH + 2)}V${r1(top - 2)}`
+    // A small lantern hanging under each end of the eave.
+    for (const lx of [x + 8, x + w - 8]) eaveLanterns += `M${r1(lx)} ${top}v5` + `M${r1(lx - 3.6)} ${r1(top + 10)}a3.6 4.4 0 1 0 7.2 0a3.6 4.4 0 1 0 -7.2 0`
+    const roundWindows = i % 3 === 1
     for (let f = 0; f < floors; f++) {
       const y = top + 8 + f * 34
       const columns = Math.max(2, Math.floor(w / 34))
       for (let c = 0; c < columns; c++) {
         const wx = x + 10 + c * ((w - 20) / columns)
         const ww = (w - 20) / columns - 8
-        if (f === floors - 1 && c === Math.floor(columns / 2)) shutters += rect(wx, y + 4, ww, 22)
-        else if (jitter(i * 7 + f * 3 + c) > 0.3) windows += rect(wx, y + 2, ww, 16)
+        if (f === floors - 1 && c === Math.floor(columns / 2)) {
+          shutters += rect(wx, y + 4, ww, 22)
+          // Red spring couplets on either side of the shop's shutters.
+          couplets += rect(wx - 6, y + 2, 4, 24) + rect(wx + ww + 2, y + 2, 4, 24)
+        } else if (jitter(i * 7 + f * 3 + c) > 0.3) {
+          if (roundWindows && f < floors - 1) {
+            const cx = r1(wx + ww / 2)
+            const cy = y + 10
+            const rr = Math.min(8, ww / 2)
+            windows += `M${r1(cx - rr)} ${cy}a${rr} ${rr} 0 1 0 ${rr * 2} 0a${rr} ${rr} 0 1 0 ${-rr * 2} 0`
+            lattice += `M${r1(cx - rr)} ${cy}a${rr} ${rr} 0 1 0 ${rr * 2} 0a${rr} ${rr} 0 1 0 ${-rr * 2} 0M${r1(cx - rr)} ${cy}H${r1(cx + rr)}M${cx} ${r1(cy - rr)}V${r1(cy + rr)}`
+          } else {
+            windows += rect(wx, y + 2, ww, 16)
+            lattice += rect(wx, y + 2, ww, 16) + `M${r1(wx + ww / 2)} ${y + 2}V${y + 18}M${r1(wx)} ${y + 10}H${r1(wx + ww)}`
+          }
+        }
       }
       if (f < floors - 1) ridges += `M${x + 4} ${y + 26}H${x + w - 4}`
     }
@@ -78,8 +102,14 @@ const street = (() => {
   const gateRoofs = [tiledRoof(gate - 170, gate + 170, 80, 22), tiledRoof(gate - 72, gate + 72, 58, 20), tiledRoof(gate - 186, gate - 112, 98, 12), tiledRoof(gate + 112, gate + 186, 98, 12)]
   const plaque = rect(gate - 46, 92, 92, 22)
 
+  // Misty karst hills far behind the street.
+  const hills = [[80, 120], [260, 150], [430, 104], [620, 136], [1180, 128], [1360, 156], [1540, 110], [1720, 140]].map(([hx, hh]) => {
+    const hw = 70 + (hh % 40)
+    return `M${hx - hw} ${GROUND}C${hx - hw} ${GROUND - hh * 0.7} ${r1(hx - hw * 0.45)} ${GROUND - hh} ${hx} ${GROUND - hh}C${r1(hx + hw * 0.45)} ${GROUND - hh} ${hx + hw} ${GROUND - hh * 0.7} ${hx + hw} ${GROUND}Z`
+  }).join('')
+
   return {
-    houses, roofs, ridges, windows, shutters,
+    houses, roofs, ridges, windows, shutters, tiles, lattice, couplets, eaveLanterns, hills,
     gateBody, gateRoofs: gateRoofs.map(r => r.body).join(''), gateRidges: gateRoofs.map(r => r.ridge).join(''), plaque,
   }
 })()
@@ -121,12 +151,17 @@ const burstRays = Array.from({ length: 16 }, (_, i) => {
 export function LanternStreet({ className = '' }: { className?: string }) {
   return <div className={`cny-street ${className}`} data-scroll-scene="" aria-hidden="true">
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className="cny-street-art" focusable="false">
+      <path d={street.hills} fill="var(--cny-hills)" />
       <g className="cny-street-back">
         <path d={street.houses} fill="var(--cny-house)" />
-        <path d={street.windows} fill={cn.goldLight} opacity=".55" />
-        <path d={street.shutters} fill={cn.red} opacity=".7" />
+        <path d={street.windows} fill="var(--cny-window)" opacity=".85" />
+        <path d={street.lattice} fill="none" stroke="var(--cny-lattice)" strokeWidth="1.3" />
+        <path d={street.shutters} fill={cn.red} opacity=".75" />
+        <path d={street.couplets} fill="#d8343b" />
         <path d={street.roofs} fill="var(--cny-roof)" />
+        <path d={street.tiles} stroke="var(--cny-tile)" strokeWidth="1" />
         <path d={street.ridges} fill="none" stroke="var(--cny-edge)" strokeWidth="1.4" opacity=".8" />
+        <path d={street.eaveLanterns} fill="#d8343b" stroke="var(--cny-edge)" strokeWidth=".8" />
         {/* The gate. */}
         <path d={street.gateBody} fill={cn.red} />
         <path d={street.gateRoofs} fill="var(--cny-roof)" />

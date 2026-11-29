@@ -29,6 +29,12 @@
   --wf-shadow-hover: 0 2px 4px rgb(13 90 115 / 10%), 0 16px 32px rgb(13 90 115 / 14%), 0 28px 48px -22px rgb(242 154 58 / 38%);
   --wf-shore: #7fa9b7;
   --wf-shore-far: #b3d0d9;
+  --wf-wall: #f2dfae;
+  --wf-roof: #c8613a;
+  --wf-stone: #f4eee2;
+  --wf-sandstone: #c99a7a;
+  --wf-stone-line: #b9a98c;
+  --wf-lit-window: #b5762a;
   --wf-edge: #a8761f;
   --wf-water: #cfe6ec;
   --seasonal-glare: rgb(255 255 255 / 40%);
@@ -48,6 +54,12 @@
   --wf-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(127 211 234 / 22%);
   --wf-shore: #143746;
   --wf-shore-far: #0d2733;
+  --wf-wall: #d9b46a;
+  --wf-roof: #9a4128;
+  --wf-stone: #c9bfa9;
+  --wf-sandstone: #9c6c52;
+  --wf-stone-line: #6e624f;
+  --wf-lit-window: #fff1c2;
   --wf-edge: #e8b85a;
   --wf-water: #082431;
   --seasonal-glare: rgb(255 255 255 / 10%);
@@ -214,9 +226,7 @@
 .wf-section-divider { position: absolute; top: 4px; left: 0; right: 0; z-index: 2; width: 100%; height: 30px; pointer-events: none; }
 .wf-header-lanterns { position: absolute; left: 0; right: 0; bottom: -14px; width: 100%; height: 22px; pointer-events: none; }
 .wf-string-lantern { animation: wfLight 3.6s ease-in-out infinite; }
-.wf-label-mark { width: 16px; height: 16px; flex-shrink: 0; }
 .restaurant-appearance[data-seasonal-template="water_festival"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
-.wf-wave-rule { display: block; width: 110px; height: 10px; background: radial-gradient(ellipse 9px 5px at 9px 10px, transparent 4px, var(--wf-gold) 4.5px 6px, transparent 6.5px) 0 0 / 18px 10px repeat-x; }
 .wf-logo-lotus { position: absolute; top: -12px; right: -8px; width: 20px; height: 20px; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); animation: wfBob 4s ease-in-out infinite alternate; }
 
 /* Hanging lotus lamp on menu cards. */
@@ -264,14 +274,18 @@
 /* Story photo: gold frame, lanterns along the top, lotus at the corners. */
 .restaurant-appearance[data-seasonal-template="water_festival"] .season-photo { box-shadow: 0 0 0 3px var(--wf-gold), 0 0 0 7px var(--wf-card), 0 0 0 8px var(--wf-card-edge), 0 26px 50px -22px rgb(13 90 115 / 40%); }
 .wf-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.wf-photo-lanterns { position: absolute; top: -10px; left: -2%; width: 104%; height: auto; overflow: visible; }
-.wf-photo-lotus { position: absolute; bottom: -16px; width: clamp(40px, calc(5 * var(--vw)), 60px); aspect-ratio: 1; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
-.wf-photo-lotus.is-left { left: -14px; }
-.wf-photo-lotus.is-right { right: -14px; }
+.wf-photo-lanterns { position: absolute; top: -8px; left: -2%; width: 104%; height: auto; overflow: visible; }
+.wf-photo-lotus { position: absolute; bottom: -20px; width: clamp(110px, calc(13 * var(--vw)), 180px); aspect-ratio: 150 / 90; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 22%)); }
+.wf-photo-lotus.is-left { left: -20px; }
+.wf-photo-lotus.is-right { right: -20px; transform: scaleX(-1); }
 
 /* ── Inner pages ────────────────────────────────────────── */
 .restaurant-appearance[data-seasonal-template="water_festival"] .season-page-figure { filter: drop-shadow(0 6px 10px rgb(13 90 115 / 16%)); }
 [data-theme="dark"] .restaurant-appearance[data-seasonal-template="water_festival"] .season-page-figure { filter: none; }
+/* A patch of night river behind the illuminated float (contact page). */
+.wf-page-night { position: relative; display: block; }
+.wf-page-night::before { content: ""; position: absolute; inset: -6% -8% -10%; border-radius: 50%; background: radial-gradient(closest-side, rgb(11 42 58 / 78%) 35%, rgb(11 42 58 / 0%)); }
+.wf-page-night > svg { position: relative; }
 .wf-scene { display: block; overflow: visible; }
 .wf-scene :is(.wf-steam, .wf-incense-smoke, .wf-flame) { transform-box: fill-box; }
 .wf-steam, .wf-incense-smoke { transform-origin: 50% 100%; opacity: 0; animation: wfSteam 3.6s ease-out infinite; }
@@ -285,7 +299,8 @@
     linear-gradient(170deg, #12384a 0%, #0b2a3a 55%, #061c27 100%);
 }
 .wf-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.wf-banner-stars { position: absolute; inset: 0; background-image: radial-gradient(circle, rgb(255 255 255 / 75%) 0 1px, transparent 1.6px), radial-gradient(circle, rgb(247 220 147 / 70%) 0 1px, transparent 1.6px); background-size: 120px 90px, 190px 130px; background-position: 10px 30px, 70px 60px; opacity: .6; }
+.wf-banner-stars { opacity: .7; }
+.wf-banner-scene { color: #04141c; bottom: 8px; }
 .wf-banner-water { position: absolute; left: 0; right: 0; bottom: 0; height: 38px; background: linear-gradient(180deg, transparent, rgb(47 163 196 / 30%)); }
 .wf-banner-lane { position: absolute; left: 0; right: 0; bottom: 6px; height: 46px; container-type: inline-size; }
 .wf-banner-boat { position: absolute; left: 0; bottom: 0; width: 150px; aspect-ratio: 300 / 90; transform: translateX(-110%); animation: wfRace 18s linear 1s infinite; opacity: .9; }
@@ -381,3 +396,9 @@
 /* Menu banner: the boat passes behind the moon and the candle boat. */
 .wf-banner-lane { z-index: 0; }
 .wf-banner-art .season-banner-figure { z-index: 1; }
+
+/* ── Step cards: round badge with a gold ring, and a hand-drawn corner ornament
+   (components/site/seasonal/CornerOrnaments.tsx) instead of a faded copy of the icon. ── */
+.wf-step-badge { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 3px var(--wf-card), 0 0 0 4px var(--wf-gold), var(--wf-shadow, 0 8px 20px rgb(0 0 0 / 8%)); }
+.restaurant-appearance[data-seasonal-template="water_festival"] .season-step-card:nth-child(n) .wf-step-watermark { right: 0; bottom: 0; width: 112px; height: 112px; color: var(--wf-teal); opacity: .42; transform: none; --orn-fill: var(--wf-card); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="water_festival"] .season-step-card:nth-child(n) .wf-step-watermark { opacity: calc(.42 * .75); }

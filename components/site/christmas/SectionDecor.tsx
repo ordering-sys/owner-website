@@ -2,8 +2,8 @@ import { useId, type CSSProperties } from 'react'
 
 /*
  * Christmas dressing for the lower home sections and the footer:
- * a holly sprig for section labels, a candy-stripe rule under headings and
- * a decorated photo frame (fairy lights, wreath, holly).
+ * a holly sprig for section labels and
+ * a decorated photo frame (fairy lights, wreath, a fir-and-holly sprig).
  * The footer village lives in Village.tsx.
  *
  * Inline SVG, deterministic geometry (identical server and client markup).
@@ -43,14 +43,44 @@ export function ChristmasHolly({ className = '' }: { className?: string }) {
   return <svg viewBox="-4 2 32 18" className={`xmas-holly ${className}`} aria-hidden="true" focusable="false"><HollyShape /></svg>
 }
 
-/** Candy-stripe rule under a section heading; the stripes drift slowly. */
-export function ChristmasCandyRule() {
-  return <span className="xmas-candy-rule" aria-hidden="true" />
-}
-
 const bulbColours = ['#ffcf6b', '#e0646c', '#7cc79e', '#fff1c2', '#7cc3e0']
 
-/** Fairy lights draped along the top of a photo, a wreath on the corner and holly at the foot. */
+/* Needles along a fir twig from (x0, y0) to (x1, y1): short strokes angled back on both sides. */
+function firTwig(x0: number, y0: number, x1: number, y1: number, count: number) {
+  const length = Math.hypot(x1 - x0, y1 - y0)
+  const ux = (x1 - x0) / length
+  const uy = (y1 - y0) / length
+  let needles = ''
+  for (let i = 1; i <= count; i++) {
+    const t = i / (count + 1)
+    const x = x0 + (x1 - x0) * t
+    const y = y0 + (y1 - y0) * t
+    const reach = 9 - t * 3
+    for (const side of [-1, 1]) needles += `M${r1(x)} ${r1(y)}l${r1((-ux * 0.5 - uy * side) * reach)} ${r1((-uy * 0.5 + ux * side) * reach)}`
+  }
+  return { stem: `M${x0} ${y0}L${x1} ${y1}`, needles }
+}
+const sprigTwigs = [firTwig(10, 70, 120, 30, 12), firTwig(14, 74, 104, 74, 9), firTwig(40, 60, 70, 16, 6)]
+
+/** Foot of the photo: two fir twigs, a pine cone, three holly leaves and a cluster of berries (130 × 90). */
+function ChristmasPhotoSprig() {
+  return <svg viewBox="0 0 130 90" className="xmas-photo-sprig" focusable="false">
+    {sprigTwigs.map(({ stem, needles }) => <g key={stem}>
+      <path d={needles} stroke={c.holly} strokeWidth="2.8" strokeLinecap="round" />
+      <path d={stem} stroke="#6b4a2a" strokeWidth="1.6" strokeLinecap="round" />
+    </g>)}
+    {/* Pine cone: overlapping scales in two rows. */}
+    <g transform="translate(92 60) rotate(-30)">
+      <ellipse rx="9" ry="14" fill="#7a4e2a" />
+      <path d="M-8 -6Q0 -2 8 -6M-9 0Q0 4 9 0M-8 6Q0 10 8 6M-5 11Q0 13 5 11M0 -14V14" fill="none" stroke="#a8743f" strokeWidth="1.2" />
+    </g>
+    {/* Holly over the twigs. */}
+    <g transform="translate(22 42) scale(2.9)"><HollyShape /></g>
+  </svg>
+}
+
+
+/** Fairy lights draped along the top of a photo, a wreath on the corner and a sprig of fir, holly and a pine cone at the foot. */
 export function ChristmasPhotoDecor() {
   const swags = 5
   const width = 400
@@ -81,7 +111,7 @@ export function ChristmasPhotoDecor() {
       </g>)}
     </svg>
     <span className="xmas-photo-wreath"><ChristmasWreath /></span>
-    <svg viewBox="-4 2 32 18" className="xmas-photo-holly" focusable="false"><HollyShape /></svg>
+    <ChristmasPhotoSprig />
   </div>
 }
 

@@ -247,9 +247,12 @@ export function MoonRabbit({ className = '' }: ArtProps) {
       </radialGradient>
     </defs>
     <circle cx="60" cy="60" r="60" fill={`url(#${id}-glow)`} />
-    <circle cx="60" cy="60" r="49.5" fill="none" stroke={wf.gold} strokeWidth=".7" opacity=".6" />
-    {Array.from({ length: 24 }, (_, i) => i * 15).map(angle => <path key={angle} d="M60 4.5Q62.4 7.5 60 10.5Q57.6 7.5 60 4.5Z" fill={wf.gold} opacity=".7" transform={`rotate(${angle} 60 60)`} />)}
+    {/* A soft moonlit halo (two faint rings), not sun rays: this is the full moon of the moon salute. */}
+    <circle cx="60" cy="60" r="51" fill="none" stroke={wf.moon} strokeWidth="2.4" opacity=".35" />
+    <circle cx="60" cy="60" r="56.5" fill="none" stroke={wf.moon} strokeWidth="1.2" opacity=".2" />
     <circle cx="60" cy="60" r="44" fill={`url(#${id}-moon)`} />
+    {/* A few small craters for texture. */}
+    {[[30, 58, 2.6], [44, 30, 2], [72, 26, 1.8], [92, 60, 2.4], [70, 96, 2], [36, 84, 1.6]].map(([cx, cy, r]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill="none" stroke="#e3c47e" strokeWidth=".9" opacity=".55" />)}
     {/* Soft lunar seas. */}
     <ellipse cx="80" cy="44" rx="9" ry="6" fill="#ecd598" opacity=".45" />
     <ellipse cx="38" cy="42" rx="6" ry="4.5" fill="#ecd598" opacity=".4" />
@@ -326,24 +329,54 @@ export function LotusLogoMark() {
   return <span className="wf-logo-lotus" aria-hidden="true"><LotusBud className="size-full" /></span>
 }
 
-/** Wave rule under a heading (styled in CSS). */
-export function WaveRule() {
-  return <span className="wf-wave-rule" aria-hidden="true" />
+/* Story-photo lanterns hung along a sagging cord: [x, y] of each lantern's cap. */
+const photoLanterns = Array.from({ length: 9 }, (_, i) => ({ x: 28 + i * 43, y: r1(6 + Math.sin((i / 8) * Math.PI) * 16) }))
+const photoCord = 'M0 3' + photoLanterns.map(({ x, y }, i) => {
+  const prevX = i === 0 ? 0 : photoLanterns[i - 1].x
+  return `Q${r1((prevX + x) / 2)} ${r1(y + 6)} ${x} ${y}`
+}).join('') + `Q${r1((photoLanterns[photoLanterns.length - 1].x + 400) / 2)} 14 400 3`
+
+/** One ribbed paper lantern: gold caps, a round body with ribs, a soft glow and a tassel. */
+function paperLantern(colour: string, key: number) {
+  return <g key={key}>
+    <circle cy="13" r="12" fill={colour} opacity=".22" />
+    <path d="M-3 1H3V4H-3Z" fill={wf.goldDeep} />
+    <path d="M-7 13C-7 7 -4.5 4 0 4C4.5 4 7 7 7 13C7 19 4.5 22 0 22C-4.5 22 -7 19 -7 13Z" fill={colour} />
+    <path d="M0 4.5V21.5M-3.6 5.4Q-6 13 -3.6 20.6M3.6 5.4Q6 13 3.6 20.6" fill="none" stroke="#fff6dc" strokeWidth=".7" opacity=".55" />
+    <path d="M-3 22H3V24.5H-3Z" fill={wf.goldDeep} />
+    <path d="M0 24.5V30M-1.2 26V30M1.2 26V30" stroke={colour} strokeWidth=".9" />
+  </g>
 }
 
-/** Photo frame decoration: a string of lanterns along the top and lotus at the corners. */
+/** A corner of lotus for the story photo (150 × 90): pads, an open flower and a tall bud. */
+export function PhotoLotusCorner({ className = '' }: ArtProps) {
+  const petals: [number, number, string][] = [[-70, 26, wf.lotus], [70, 26, wf.lotus], [-45, 32, wf.lotus], [45, 32, wf.lotus], [-20, 35, wf.lotusLight], [20, 35, wf.lotusLight], [0, 37, '#ffe3ec']]
+  return <svg viewBox="0 0 150 90" className={className} aria-hidden="true" focusable="false">
+    {/* Back pad, a bud on a tall stem, then the front pad and the open flower. */}
+    <path d="M100 80L94 73C78 72 70 78 72 82C76 88 120 88 128 83C134 78 122 72 106 73Z" fill="#2c7a46" />
+    <path d="M112 80Q116 50 110 30" fill="none" stroke="#2c7a46" strokeWidth="2" strokeLinecap="round" />
+    <path d="M110 31C102 26 102 12 110 2C118 12 118 26 110 31Z" fill={wf.lotus} />
+    <path d="M110 31C106 24 106 14 110 7C114 14 114 24 110 31Z" fill={wf.lotusLight} />
+    <path d="M60 84L50 75C26 74 10 80 12 85C16 92 104 92 112 86C118 80 98 74 70 75Z" fill={wf.leaf} />
+    <path d="M18 85Q60 90 106 85M60 84L30 80M60 84L90 79M60 84L44 89M60 84L80 89" fill="none" stroke="#7cc98f" strokeWidth=".9" opacity=".7" />
+    <g transform="translate(58 78)">
+      {petals.map(([angle, length, fill]) => <path key={angle} d={`M0 0C-11 -${r1(length * 0.3)} -9 -${r1(length * 0.8)} 0 -${length}C9 -${r1(length * 0.8)} 11 -${r1(length * 0.3)} 0 0Z`} fill={fill} stroke="#d4527f" strokeWidth=".6" transform={`rotate(${angle})`} />)}
+      <path d="M-5 -24l-1 -5M0 -26v-5M5 -24l1 -5" stroke={wf.gold} strokeWidth="1.3" strokeLinecap="round" />
+    </g>
+  </svg>
+}
+
+/** Photo frame decoration: a cord of paper lanterns along the top and lotus at the lower corners. */
 export function WaterPhotoDecor() {
-  const lanterns = Array.from({ length: 11 }, (_, i) => ({ x: 20 + i * 36, y: 6 + Math.sin((i / 10) * Math.PI) * 14 }))
   return <div className="wf-photo-decor" aria-hidden="true">
     <svg viewBox="0 0 400 50" className="wf-photo-lanterns" focusable="false">
-      <path d={`M0 4${lanterns.map(({ x, y }) => `L${x} ${r1(y)}`).join('')}L400 4`} fill="none" stroke={wf.goldDeep} strokeWidth="1" opacity=".8" />
-      {lanterns.map(({ x, y }, i) => <g key={x} transform={`translate(${x} ${r1(y)})`}>
-        <rect className="wf-string-lantern" style={delay(-i * 0.5)} x="-5" y="1" width="10" height="14" rx="4" fill={[wf.lantern, wf.gold, wf.lotus][i % 3]} />
-        <path d="M-3 15V19M3 15V19" stroke={wf.goldDeep} strokeWidth="1" />
+      <path d={photoCord} fill="none" stroke={wf.goldDeep} strokeWidth="1" opacity=".85" />
+      {photoLanterns.map(({ x, y }, i) => <g key={x} transform={`translate(${x} ${y})`}>
+        <g className="wf-string-lantern" style={delay(-i * 0.5)}>{paperLantern([wf.lantern, wf.gold, wf.lotus][i % 3], i)}</g>
       </g>)}
     </svg>
-    <span className="wf-photo-lotus is-left"><LotusBud className="size-full" /></span>
-    <span className="wf-photo-lotus is-right"><LotusBud className="size-full" /></span>
+    <span className="wf-photo-lotus is-left"><PhotoLotusCorner className="size-full" /></span>
+    <span className="wf-photo-lotus is-right"><PhotoLotusCorner className="size-full" /></span>
   </div>
 }
 
@@ -372,5 +405,63 @@ export function MoonBowlIcon({ className = '' }: ArtProps) {
     <circle cx="22" cy="8" r="5" fill="currentColor" opacity=".55" />
     <path d="M4 18H28C27 24 22 28 16 28C10 28 5 24 4 18Z" fill="currentColor" />
     <path d="M7 18C9 14 13 13 16 14C19 13 23 14 25 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+}
+
+/** The bow of a racing boat, close up (map page): the naga head on its tall neck, gold crest and
+ *  mane, offering sashes, the painted eye and the caller dancing at the front, cutting the water.
+ *  The hull fades out to the left, as if the rest of the long boat runs out of the picture. */
+export function NagaProw({ className = '' }: ArtProps) {
+  const id = safeId(useId())
+  const colours = teams[0]
+  const gold = `url(#${id}-gold)`
+  const hull = `url(#${id}-hull)`
+  return <svg viewBox="196 -4 110 86" className={`wf-scene ${className}`} focusable="false">
+    <defs>
+      <linearGradient id={`${id}-hull`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={colours.hull[0]} /><stop offset=".55" stopColor={colours.hull[1]} /><stop offset="1" stopColor={colours.hull[2]} />
+      </linearGradient>
+      <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={wf.goldLight} /><stop offset=".6" stopColor={wf.gold} /><stop offset="1" stopColor={wf.goldDeep} />
+      </linearGradient>
+      <linearGradient id={`${id}-fade`} x1="196" y1="0" x2="236" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" />
+      </linearGradient>
+      <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" x="196" y="-4" width="110" height="86">
+        <rect x="196" y="-4" width="110" height="86" fill={`url(#${id}-fade)`} />
+      </mask>
+    </defs>
+    {/* The river, and the bow wave spreading back along the hull. */}
+    <path d="M196 72Q230 66 262 66Q276 66 296 72" fill="none" stroke={wf.teal} strokeWidth="2" strokeLinecap="round" opacity=".45" mask={`url(#${id}-mask)`} />
+    <path d="M214 78H286M236 82H272" stroke={wf.teal} strokeWidth="1.6" strokeLinecap="round" opacity=".35" />
+    <g mask={`url(#${id}-mask)`}>
+      {/* The caller at the bow, arms raised to set the rhythm. */}
+      <path d="M241 58L243 41Q246 36 250 40L251 58Z" fill={colours.shirt} />
+      <circle cx="246.5" cy="33" r="3.4" fill={skin} />
+      <path d="M243 31.5H250M243.5 31.5L239 33" stroke={colours.band} strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M243.5 41L238 33L239 27M250 41L255 33L254 27" stroke={skin} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d={hullPath} fill={hull} />
+      <path d="M200 60.6H236Q254 60.6 264 57" fill="none" stroke={colours.hull[2]} strokeWidth="5.2" />
+      <path d={lotusBand} fill={gold} />
+      <path d="M200 59.2H236Q254 59.2 265 55M200 64.4H236Q252 64.4 262 61" fill="none" stroke={wf.gold} strokeWidth=".8" />
+    </g>
+    <path d="M258.5 59.8Q261 57.4 264 59.6Q261 61.6 258.5 59.8Z" fill="#fff6dc" /><circle cx="261.4" cy="59.7" r="1" fill="#1a1a1a" />
+    {/* Spray where the bow cuts the water. */}
+    <path d="M266 64q4 -3 7 -1M268 67q5 -2 9 1" fill="none" stroke="#eaf8fc" strokeWidth="1.2" strokeLinecap="round" opacity=".8" />
+    {[[274, 60, 1.1], [278, 63, .9], [271, 58, .8]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={wf.teal} opacity=".55" />)}
+    {/* Neck with a flame mane and offering sashes, crowned by the naga head. */}
+    <path d={mane} fill={gold} stroke={wf.goldDeep} strokeWidth=".4" />
+    <path d={neck} fill={hull} />
+    <path d="M262 63C274 60 280 50 280.5 38C281 31 282 25 285 21" fill="none" stroke={wf.gold} strokeWidth=".9" />
+    <path d="M271.5 50L281 45.6M270 54L280 50.2" stroke={colours.sashes[0]} strokeWidth="2.4" />
+    <path d="M272.6 47L280.8 43" stroke={colours.sashes[1]} strokeWidth="1.6" />
+    <path d="M271.5 50.4Q265 53.5 259 51.5Q255.5 50.5 252 52.5M270 54.4Q264 57.5 258.5 56" fill="none" stroke={colours.sashes[0]} strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M272.6 47.4Q267 49.5 262 47.6" fill="none" stroke={colours.sashes[2]} strokeWidth="1.3" strokeLinecap="round" />
+    <path d={crest} fill={gold} stroke={wf.goldDeep} strokeWidth=".5" />
+    <path d={head} fill={hull} stroke={wf.goldDeep} strokeWidth=".5" />
+    <path d="M281 20.6C285 22.2 289 21.6 292.4 19.6" fill="none" stroke={wf.gold} strokeWidth=".9" />
+    <path d="M284 11.4Q288 9.4 293 10.6" fill="none" stroke={wf.goldLight} strokeWidth=".9" />
+    <ellipse cx="290.2" cy="14.2" rx="2" ry="1.4" fill="#fff6dc" /><circle cx="290.7" cy="14.2" r=".9" fill="#1a1a1a" />
+    <path d="M296 17.8L297.2 19.4L298 17.4" fill="#fff6dc" />
   </svg>
 }

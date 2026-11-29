@@ -32,6 +32,10 @@
   --cny-roof: #b7553f;
   --cny-edge: #a3741c;
   --cny-ground: #f1dcc0;
+  --cny-hills: rgb(200 40 47 / 13%);
+  --cny-lattice: #9e1b22;
+  --cny-window: #f6c860;
+  --cny-tile: rgb(0 0 0 / 12%);
   --seasonal-glare: rgb(255 255 255 / 40%);
   --seasonal-shadow-hover: var(--cny-shadow-hover);
   --orn-gold: var(--cny-gold);
@@ -53,6 +57,10 @@
   --cny-roof: #5a2420;
   --cny-edge: #e8b04a;
   --cny-ground: #1c0b0c;
+  --cny-hills: rgb(242 194 90 / 10%);
+  --cny-lattice: #5a2420;
+  --cny-window: #ffc95a;
+  --cny-tile: rgb(0 0 0 / 25%);
   --seasonal-glare: rgb(255 255 255 / 10%);
 }
 
@@ -192,7 +200,7 @@
 .cny-zodiac-name { white-space: nowrap; }
 
 /* Firecrackers on the right edge; sparks crackle at the tip. */
-.cny-hero-crackers { position: absolute; top: -6px; right: 2.5%; width: clamp(26px, calc(2.8 * var(--vw)), calc(42 * var(--scene-u))); aspect-ratio: 40 / 132; transform-origin: 50% 0; animation: cnySwing 6.4s ease-in-out -2s infinite alternate; }
+.cny-hero-crackers { position: absolute; top: -6px; right: 2.5%; width: clamp(38px, calc(4 * var(--vw)), calc(60 * var(--scene-u))); aspect-ratio: 64 / 140; transform-origin: 50% 0; animation: cnySwing 6.4s ease-in-out -2s infinite alternate; }
 .cny-sparks { position: absolute; left: 50%; bottom: -2px; }
 /* Firecrackers popping: red and gold paper bits burst out, then the string rests a while. */
 .cny-pop { position: absolute; left: 50%; bottom: 4px; }
@@ -203,6 +211,8 @@
 /* The lion peeks up from the bottom and dances to the drum. */
 .cny-hero-ground { position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(180deg, transparent, rgb(200 40 47 / 10%)); }
 [data-theme="dark"] .cny-hero-ground { background: linear-gradient(180deg, transparent, rgb(200 40 47 / 18%)); }
+/* Rooftops along the bottom (1800 × 170): height follows the width so the roofs keep their shape. */
+.cny-hero-rooftops { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(90px, calc(10 * var(--vw)), 170px); }
 .cny-lion-peek { position: absolute; bottom: 0; left: 36%; width: clamp(110px, calc(12 * var(--vw)), calc(180 * var(--scene-u))); aspect-ratio: 140 / 124; }
 .cny-lion-bob { display: block; width: 100%; height: 100%; transform-origin: 50% 90%; animation: cnyLionDance 2.8s ease-in-out infinite; }
 .cny-blink { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: cnyBlink 5.5s ease-in-out infinite; }
@@ -220,16 +230,7 @@
 .cny-section-divider { position: absolute; top: 4px; left: 0; right: 0; z-index: 2; width: 100%; height: 30px; pointer-events: none; }
 .cny-header-lanterns { position: absolute; left: 0; right: 0; bottom: -15px; width: 100%; height: 24px; pointer-events: none; }
 .cny-string-lantern { animation: cnyBreath 3.6s ease-in-out infinite; }
-.cny-label-mark { width: 16px; height: 16px; flex-shrink: 0; }
 .restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
-.cny-cloud-rule {
-  display: block;
-  width: 112px;
-  height: 10px;
-  background:
-    radial-gradient(circle at 7px 10px, transparent 3.5px, var(--cny-gold) 4px 5.5px, transparent 6px) 0 0 / 14px 10px repeat-x,
-    linear-gradient(var(--cny-band), var(--cny-band)) 0 100% / 100% 1.5px no-repeat;
-}
 .cny-logo-blossom { position: absolute; top: -11px; right: -9px; width: 20px; height: 20px; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); animation: cnySpin 14s linear infinite; }
 
 /* Small lantern hanging on menu cards. */
@@ -276,7 +277,7 @@
 /* Story photo: gold and red frame, lanterns at the top corners, a plum sprig at the bottom. */
 .restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-photo { box-shadow: 0 0 0 3px var(--cny-gold), 0 0 0 7px var(--cny-band), 0 0 0 8px var(--cny-gold), 0 26px 50px -22px rgb(142 18 24 / 45%); }
 .cny-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.cny-photo-lantern { position: absolute; top: -18px; width: clamp(30px, calc(3.4 * var(--vw)), 44px); aspect-ratio: 60 / 100; transform-origin: 50% 0; animation: cnySwing 4.8s ease-in-out infinite alternate; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 25%)); }
+.cny-photo-lantern { position: absolute; top: -22px; width: clamp(38px, calc(4.2 * var(--vw)), 58px); aspect-ratio: 60 / 100; transform-origin: 50% 0; animation: cnySwing 4.8s ease-in-out infinite alternate; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 25%)); }
 .cny-photo-lantern.is-left { left: 7%; }
 .cny-photo-lantern.is-right { right: 7%; animation-delay: -2.4s; }
 .cny-photo-plum { position: absolute; right: -18px; bottom: -22px; width: 42%; max-width: 220px; aspect-ratio: 220 / 130; transform: scaleY(-1); filter: drop-shadow(0 4px 6px rgb(0 0 0 / 18%)); }
@@ -300,6 +301,9 @@
     radial-gradient(circle at 14px 14px, transparent 6px, rgb(248 220 143 / 18%) 6.5px 8px, transparent 8.5px) 0 0 / 56px 40px,
     radial-gradient(circle at 42px 34px, transparent 6px, rgb(248 220 143 / 14%) 6.5px 8px, transparent 8.5px) 0 0 / 56px 40px;
 }
+/* The hero rooftops, retinted dark red so they sit back behind the title. */
+.cny-banner-rooftops { position: absolute; left: 0; bottom: 0; width: 100%; height: 72px; opacity: .9; --cny-hills: #8a1520; --cny-house: #5a0a10; --cny-window: #ffb86a; --cny-lattice: #5a0a10; --cny-roof: #3e060b; --cny-tile: #5a0a10; --cny-edge: #e8b04a; }
+@media (max-width: 639px) { .cny-banner-rooftops { height: 40px; opacity: .75; } }
 .cny-banner-lane { position: absolute; left: 0; right: 0; bottom: 4px; height: 64px; container-type: inline-size; z-index: 0; }
 .cny-banner-lion { position: absolute; left: 0; bottom: 0; width: 116px; aspect-ratio: 200 / 110; transform: translateX(-110%); animation: cnyParade 20s linear 1s infinite; }
 .cny-banner-art .season-banner-figure { z-index: 1; }
@@ -386,3 +390,9 @@
   .cny-lion-lane, .cny-banner-lane, .cny-street-fireworks, .cny-sparks, .cny-pop { display: none; }
   .cny-petal { animation: none; opacity: .5; transform: translateY(var(--still-y)) rotate(var(--spin)); }
 }
+
+/* ── Step cards: round badge with a gold ring, and a hand-drawn corner ornament
+   (components/site/seasonal/CornerOrnaments.tsx) instead of a faded copy of the icon. ── */
+.cny-step-badge { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 3px var(--cny-card), 0 0 0 4px var(--cny-gold), var(--cny-shadow, 0 8px 20px rgb(0 0 0 / 8%)); }
+.restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-step-card:nth-child(n) .cny-step-watermark { right: 0; bottom: 0; width: 112px; height: 112px; color: var(--cny-gold); opacity: .5; transform: none;  }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="chinese_new_year"] .season-step-card:nth-child(n) .cny-step-watermark { opacity: calc(.5 * .75); }

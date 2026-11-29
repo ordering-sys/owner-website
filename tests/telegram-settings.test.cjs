@@ -11,6 +11,8 @@ function load(file, mocks, globals = {}) {
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } })
   const exports = {}
   new Function('require', 'exports', ...Object.keys(globals), outputText)(name => {
+    // Pure helper with no imports: tests use the real one unless they mock it.
+    if (name === '@/lib/category' && !(name in mocks)) return load('lib/category.ts')
     if (!(name in mocks)) throw new Error(`Unexpected import: ${name}`)
     return mocks[name]
   }, exports, ...Object.values(globals))
@@ -21,6 +23,7 @@ test('owner alerts use admin-encrypted settings with tenant isolation, pause, an
   const env = { TELEGRAM_ENCRYPTION_KEY: 'shared-test-secret', TELEGRAM_BOT_TOKEN: 'legacy-bot', TELEGRAM_CHAT_ID: 'global-chat' }
   const admin = load(path.join(__dirname, '../../admin-dashboard/lib/telegram-settings.ts'), {
     'server-only': {}, 'node:crypto': crypto, '@/lib/supabase/admin': {},
+    '@/lib/i18n': { LocalizedError: class LocalizedError extends Error { constructor(text) { super(text.en); this.text = text } } },
   }, { process: { env } })
   const records = {
     a: { token_encrypted: admin.encryptTelegramToken('bot-a-token', 'a'), chat_id: 'chat-a', enabled: true },

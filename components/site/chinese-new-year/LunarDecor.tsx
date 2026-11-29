@@ -1,11 +1,15 @@
 import type { CSSProperties } from 'react'
+import { chineseNewYearCorners } from '@/components/site/seasonal/CornerOrnaments'
 import { t, type Lang } from '@/lib/i18n'
 import type { PageScene, SeasonalDecor } from '@/components/site/seasonal/registry'
 import { LunarHeroScene } from '@/components/site/chinese-new-year/HeroScene'
+import { HeroRooftops } from '@/components/site/chinese-new-year/HeroRooftops'
+import { CloudScrollRule } from '@/components/site/seasonal/HeadingRules'
+import { SilkLanternMark } from '@/components/site/seasonal/LabelMarks'
 import { LanternStreet } from '@/components/site/chinese-new-year/Street'
 import { Paifang } from '@/components/site/chinese-new-year/Scenes'
 import { ZodiacYearName } from '@/components/site/chinese-new-year/Zodiac'
-import { BlossomLogoMark, CloudDivider, CloudRule, DumplingIcon, EnvelopeIcon, Firecrackers, FuCharm, Lantern, LanternCharm, LanternIcon, LanternString, LionDancer, LionHead, LunarPhotoDecor, Mandarins, PlumBlossom, RedEnvelope } from '@/components/site/chinese-new-year/LunarArt'
+import { BlossomLogoMark, CloudDivider, DumplingIcon, EnvelopeIcon, Firecrackers, FuCharm, Lantern, LanternCharm, LanternIcon, LanternString, LionDancer, LionHead, LunarPhotoDecor, Mandarins, PlumBlossom, RedEnvelope } from '@/components/site/chinese-new-year/LunarArt'
 
 /*
  * Chinese New Year decorations ("Spring Lanterns"): red silk lanterns, the 福 charm, plum
@@ -24,10 +28,12 @@ function LunarSectionTopper() {
 const stepIcons = [LanternIcon, EnvelopeIcon, DumplingIcon]
 
 function LunarStepArt({ index }: { index: number }) {
+  // A different hand-drawn corner on each card.
+  const Corner = chineseNewYearCorners[index % chineseNewYearCorners.length]
   const Icon = stepIcons[index % stepIcons.length]
   return <>
-    <span className="cny-step-badge" aria-hidden="true"><span className="cny-step-badge-art"><Icon className="size-7" /></span></span>
-    <span className="cny-step-watermark" aria-hidden="true"><Icon className="size-full" /></span>
+    <span className="cny-step-badge" aria-hidden="true"><span className="cny-step-badge-art"><Icon className="size-10" /></span></span>
+    <span className="cny-step-watermark" aria-hidden="true"><Corner className="size-full" /></span>
   </>
 }
 
@@ -35,13 +41,9 @@ function LunarMenuTag({ index = 0 }: { index?: number }) {
   return <span className="cny-menu-tag" aria-hidden="true"><LanternCharm length={`${10 + (index % 3) * 5}px`} delaySeconds={-index * 1.3} /></span>
 }
 
-function LunarLabelMark() {
-  return <PlumBlossom className="cny-label-mark" />
-}
-
 const pageScenes = {
   about: { left: LionHead, leftRatio: '140 / 124', right: Mandarins, rightRatio: '130 / 110' },
-  contact: { left: RedEnvelope, leftRatio: '70 / 92', right: Firecrackers, rightRatio: '40 / 132' },
+  contact: { left: RedEnvelope, leftRatio: '70 / 92', right: Firecrackers, rightRatio: '64 / 140' },
   map: { left: Paifang, leftRatio: '140 / 132', right: Lantern, rightRatio: '60 / 100' },
 } as const
 
@@ -53,10 +55,12 @@ function LunarPageArt({ scene }: { scene: PageScene }) {
   </div>
 }
 
-/** Red lacquer banner: gold clouds, a lantern and a 福 charm, and a lion dance prancing past. */
+/** Red lacquer banner: gold clouds, shophouse roofs and a pagoda with lantern strings, a lantern
+ *  and a 福 charm, and a lion dance prancing past. */
 function LunarBannerArt() {
   return <div className="cny-banner-art" aria-hidden="true">
     <span className="cny-banner-clouds" />
+    <HeroRooftops className="cny-banner-rooftops" />
     <span className="cny-banner-lane"><span className="cny-banner-lion"><LionDancer className="size-full" /></span></span>
     <span className="season-banner-figure is-left" style={{ aspectRatio: '60 / 100' }}><Lantern className="size-full" /></span>
     <span className="season-banner-figure is-right" style={{ aspectRatio: '64 / 112' }}><FuCharm className="size-full" /></span>
@@ -97,8 +101,8 @@ export const chineseNewYearDecor: SeasonalDecor = {
   SectionTopper: LunarSectionTopper,
   StepArt: LunarStepArt,
   MenuTag: LunarMenuTag,
-  LabelMark: LunarLabelMark,
-  HeadingRule: CloudRule,
+  LabelMark: SilkLanternMark,
+  HeadingRule: CloudScrollRule,
   PhotoDecor: LunarPhotoDecor,
   PageArt: LunarPageArt,
   BannerArt: LunarBannerArt,

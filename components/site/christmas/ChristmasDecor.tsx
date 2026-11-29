@@ -1,10 +1,14 @@
 import type { Lang } from '@/lib/i18n'
+import { BannerStars, ChristmasBannerScene } from '@/components/site/seasonal/BannerScenes'
+import { christmasCorners } from '@/components/site/seasonal/CornerOrnaments'
 import { t } from '@/lib/i18n'
 import { ChristmasCandle, ChristmasGift, ChristmasLights, ChristmasSnowDrift, ChristmasSnowflake, ChristmasTree } from '@/components/site/christmas/ChristmasArt'
 import { CocoaMug, GingerbreadHouse, GingerbreadMan, RobinSignpost, SnowyMailbox, SwingingLantern, TwinkleTree, WingedLetter } from '@/components/site/christmas/PageScenes'
 import { ChristmasHeroScene } from '@/components/site/christmas/ChristmasHeroScene'
 import { HangingOrb } from '@/components/site/seasonal/Ornaments3D'
-import { ChristmasCandyRule, ChristmasHolly, ChristmasPhotoDecor } from '@/components/site/christmas/SectionDecor'
+import { ChristmasHolly, ChristmasPhotoDecor } from '@/components/site/christmas/SectionDecor'
+import { CandyCaneRule } from '@/components/site/seasonal/HeadingRules'
+import { BaubleMark } from '@/components/site/seasonal/LabelMarks'
 import { ChristmasVillage } from '@/components/site/christmas/Village'
 import { Snowfall } from '@/components/site/christmas/Snowfall'
 import type { PageScene, SeasonalDecor } from '@/components/site/seasonal/registry'
@@ -27,10 +31,12 @@ export function ChristmasGarland() {
 const stepArt = [ChristmasTree, ChristmasGift, ChristmasCandle]
 
 export function ChristmasStepArt({ index }: { index: number }) {
+  // A different hand-drawn corner on each card.
+  const Corner = christmasCorners[index % christmasCorners.length]
   const Art = stepArt[index % stepArt.length]
   return <>
-    <span className="xmas-step-badge" aria-hidden="true"><span className="xmas-step-badge-art"><Art className="size-8" /></span></span>
-    <span className="xmas-step-watermark" aria-hidden="true"><Art className="size-full" /></span>
+    <span className="xmas-step-badge" aria-hidden="true"><span className="xmas-step-badge-art"><Art className="size-10" /></span></span>
+    <span className="xmas-step-watermark" aria-hidden="true"><Corner className="size-full" /></span>
   </>
 }
 
@@ -66,18 +72,20 @@ export function ChristmasPageArt({ scene }: { scene: PageScene }) {
   </div>
 }
 
-/** Winter-night menu banner: lights, stars, a snow bank, a gingerbread man and a mug of cocoa. */
+/** Winter-night menu banner: lights, stars, pine woods with a cottage and a chapel, a snow bank,
+ *  a gingerbread man and a mug of cocoa. */
 export function ChristmasBannerArt() {
   return <div className="xmas-banner-art" aria-hidden="true">
     <ChristmasLights className="xmas-banner-lights" />
-    <span className="xmas-banner-stars" />
+    <BannerStars className="xmas-banner-stars" />
+    <ChristmasBannerScene className="xmas-banner-scene" />
     <ChristmasSnowDrift className="xmas-banner-drift" />
     <span className="season-banner-figure is-left" style={{ aspectRatio: '100 / 130' }}><GingerbreadMan className="size-full" /></span>
     <span className="season-banner-figure is-right" style={{ aspectRatio: '110 / 130' }}><CocoaMug className="size-full" /></span>
   </div>
 }
 
-export { ChristmasCandyRule, ChristmasHolly, ChristmasPhotoDecor }
+export { ChristmasHolly, ChristmasPhotoDecor }
 
 /** String of lights along the bottom edge of the site header. */
 export function ChristmasHeaderLights() {
@@ -100,8 +108,8 @@ export const christmasDecor: SeasonalDecor = {
   SectionTopper: ChristmasGarland,
   StepArt: ChristmasStepArt,
   MenuTag: ChristmasMenuTag,
-  LabelMark: ChristmasHolly,
-  HeadingRule: ChristmasCandyRule,
+  LabelMark: BaubleMark,
+  HeadingRule: CandyCaneRule,
   PhotoDecor: ChristmasPhotoDecor,
   PageArt: ChristmasPageArt,
   BannerArt: ChristmasBannerArt,

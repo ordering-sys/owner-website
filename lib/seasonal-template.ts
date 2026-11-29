@@ -1,4 +1,4 @@
-export const seasonalTemplateKeys = ['christmas', 'khmer_new_year', 'chinese_new_year', 'new_year', 'water_festival'] as const
+export const seasonalTemplateKeys = ['christmas', 'khmer_new_year', 'chinese_new_year', 'new_year', 'water_festival', 'pchum_ben'] as const
 export type SeasonalTemplateKey = (typeof seasonalTemplateKeys)[number]
 
 export const seasonalTemplates: Record<SeasonalTemplateKey, { label: string; labelKm: string; accent: string; glass: string; secondaryRgb: string }> = {
@@ -7,6 +7,7 @@ export const seasonalTemplates: Record<SeasonalTemplateKey, { label: string; lab
   chinese_new_year: { label: 'Chinese New Year', labelKm: 'ចូលឆ្នាំចិន', accent: '#d83c37', glass: '#a9822e', secondaryRgb: '217 178 73' },
   new_year: { label: 'New Year', labelKm: 'ឆ្នាំថ្មី', accent: '#7d73d8', glass: '#427ca8', secondaryRgb: '66 124 168' },
   water_festival: { label: 'Khmer Water Festival', labelKm: 'បុណ្យអុំទូក', accent: '#319ec4', glass: '#386baa', secondaryRgb: '80 190 210' },
+  pchum_ben: { label: 'Pchum Ben', labelKm: 'បុណ្យភ្ជុំបិណ្ឌ', accent: '#c9a04e', glass: '#6e1f2b', secondaryRgb: '110 31 43' },
 }
 
 export function isSeasonalTemplateKey(value: unknown): value is SeasonalTemplateKey {

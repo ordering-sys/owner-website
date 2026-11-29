@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, type CSSProperties } from 'react'
-import { ChristmasSnowDrift } from '@/components/site/christmas/ChristmasArt'
+import { ChristmasWinterGround } from '@/components/site/christmas/ChristmasArt'
 import { PineBough } from '@/components/site/christmas/PineBough'
 import { ChristmasSleigh, ChristmasSnowman } from '@/components/site/christmas/Characters'
 import { Gift3D, HangingOrb, HangingStar3D, Sparkle, type OrbColor } from '@/components/site/seasonal/Ornaments3D'
@@ -9,7 +9,8 @@ import { useHeroSceneMotion } from '@/components/site/seasonal/useHeroSceneMotio
 
 /*
  * Hero decoration: a full pine bough in the top-right corner with glass baubles and a 3D star,
- * a snowy ground line with a snowman and two turning gifts, and Santa's sleigh crossing
+ * a winter landscape along the bottom (snowy hills, capped pines, a lit cottage) with a
+ * snowman and two turning gifts, and Santa's sleigh crossing
  * the sky now and then (tablet and up). Three depth layers drift with the mouse
  * (desktop only). Everything pauses while the hero is scrolled out of view.
  *
@@ -50,7 +51,7 @@ export function ChristmasHeroScene() {
         {sparkles.map((style, index) => <Sparkle key={index} style={style} />)}
       </div>
     </div>
-    <div className="xmas-hero-ground"><ChristmasSnowDrift className="size-full" /></div>
+    <div className="xmas-hero-ground"><ChristmasWinterGround className="size-full" /></div>
     <div className="xmas-hero-gifts">
       <ChristmasSnowman className="xmas-hero-snowman" />
       <Gift3D size="58px" color="berry" ribbon="gold" turn={20} />

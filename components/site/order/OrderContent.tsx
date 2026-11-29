@@ -18,6 +18,7 @@ import { GuestWifi } from '@/components/site/GuestWifi'
 import { OrderBones, SkeletonRegion } from '@/components/site/SiteSkeleton'
 import { useSplashHold } from '@/components/site/SiteSplash'
 import { seasonalDecorFor } from '@/components/site/seasonal/registry'
+import { categoryLabel } from '@/lib/category'
 
 export default function OrderContent() {
   const searchParams = useSearchParams()
@@ -41,6 +42,8 @@ export default function OrderContent() {
   }
 
   const categories   = ['all', ...new Set(menuItems.map(i => i.category))]
+  // Tabs are keyed by the English category; the label follows the guest's language.
+  const categoryName = (category: string) => { const item = menuItems.find(i => i.category === category); return item ? categoryLabel(item, lang) : category }
   const filteredItems = selectedCategory === 'all'
     ? menuItems
     : menuItems.filter(i => i.category === selectedCategory)
@@ -99,7 +102,7 @@ export default function OrderContent() {
                     : { background: 'var(--bg-surface)', border: '1px solid var(--bg-border)', color: 'var(--text-secondary)' }
                 }
               >
-                {cat === 'all' ? t('allCategories', lang) : cat}
+                {cat === 'all' ? t('allCategories', lang) : categoryName(cat)}
               </button>
             )
           })}
@@ -156,7 +159,7 @@ export default function OrderContent() {
                       className="tag-fresh absolute top-2 left-2"
                       style={{ backdropFilter: 'blur(6px)' }}
                     >
-                      {item.category}
+                      {categoryLabel(item, lang)}
                     </span>
 
                     {/* In-cart badge */}

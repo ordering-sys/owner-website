@@ -1,10 +1,14 @@
 import type { CSSProperties } from 'react'
+import { khmerNewYearCorners } from '@/components/site/seasonal/CornerOrnaments'
 import { t, type Lang } from '@/lib/i18n'
 import type { PageScene, SeasonalDecor } from '@/components/site/seasonal/registry'
 import { SongkranHeroScene } from '@/components/site/khmer-new-year/HeroScene'
 import { PagodaFair } from '@/components/site/khmer-new-year/PagodaFair'
+import { PennantRule } from '@/components/site/seasonal/HeadingRules'
+import { RumduolSprigMark } from '@/components/site/seasonal/LabelMarks'
+import { SongkranBannerScene } from '@/components/site/seasonal/BannerScenes'
 import { KhmerEra, KhmerYearName } from '@/components/site/khmer-new-year/KhmerYear'
-import { AngkorSunrise, StarLantern, BlessingBowl, BowlIcon, ChhoungIcon, FlagBunting, FlagDivider, FlagPole, FlagRule, GarlandCharm, Rumduol, RumduolLogoMark, SandStupa, SongkranPhotoDecor, StupaIcon } from '@/components/site/khmer-new-year/SongkranArt'
+import { AngkorSunrise, StarLantern, BlessingBowl, BowlIcon, ChhoungIcon, FlagBunting, FlagDivider, FlagPole, GarlandCharm, OxCart, Rumduol, RumduolLogoMark, SandStupa, SongkranPhotoDecor, StupaIcon } from '@/components/site/khmer-new-year/SongkranArt'
 
 /*
  * Khmer New Year decorations ("Angkor Sunrise"): rumduol, krama, the Buddhist flag, sand
@@ -23,10 +27,12 @@ function SongkranSectionTopper() {
 const stepIcons = [ChhoungIcon, BowlIcon, StupaIcon]
 
 function SongkranStepArt({ index }: { index: number }) {
+  // A different hand-drawn corner on each card.
+  const Corner = khmerNewYearCorners[index % khmerNewYearCorners.length]
   const Icon = stepIcons[index % stepIcons.length]
   return <>
-    <span className="kny-step-badge" aria-hidden="true"><span className="kny-step-badge-art"><Icon className="size-7" /></span></span>
-    <span className="kny-step-watermark" aria-hidden="true"><Icon className="size-full" /></span>
+    <span className="kny-step-badge" aria-hidden="true"><span className="kny-step-badge-art"><Icon className="size-10" /></span></span>
+    <span className="kny-step-watermark" aria-hidden="true"><Corner className="size-full" /></span>
   </>
 }
 
@@ -34,14 +40,16 @@ function SongkranMenuTag({ index = 0 }: { index?: number }) {
   return <span className="kny-menu-tag" aria-hidden="true"><GarlandCharm length={`${8 + (index % 3) * 5}px`} delaySeconds={-index * 1.2} /></span>
 }
 
-function SongkranLabelMark() {
-  return <Rumduol className="kny-label-mark" />
+/** Angkor beside a page title: its pool fades out instead of ending in a hard box. */
+function SoftAngkor({ className = '' }: { className?: string }) {
+  return <AngkorSunrise className={className} soft />
 }
 
+// A different pair on each page; the ox cart is on its way to the pagoda (map).
 const pageScenes = {
-  about: { left: AngkorSunrise, leftRatio: '300 / 150', right: SandStupa, rightRatio: '120 / 124' },
+  about: { left: SoftAngkor, leftRatio: '300 / 150', right: SandStupa, rightRatio: '120 / 124' },
   contact: { left: StarLantern, leftRatio: '100 / 140', right: BlessingBowl, rightRatio: '120 / 100' },
-  map: { left: SandStupa, leftRatio: '120 / 124', right: FlagPole, rightRatio: '100 / 130' },
+  map: { left: OxCart, leftRatio: '150 / 110', right: FlagPole, rightRatio: '100 / 130' },
 } as const
 
 function SongkranPageArt({ scene }: { scene: PageScene }) {
@@ -52,10 +60,12 @@ function SongkranPageArt({ scene }: { scene: PageScene }) {
   </div>
 }
 
-/** Saffron sunrise banner: a sun, a paper star and the water-blessing bowl. */
+/** Saffron sunrise banner: the sun rising behind Angkor's towers and sugar palms, a paper star
+ *  and the water-blessing bowl. */
 function SongkranBannerArt() {
   return <div className="kny-banner-art" aria-hidden="true">
     <span className="kny-banner-sun" />
+    <SongkranBannerScene className="kny-banner-scene" />
     <span className="season-banner-figure is-left" style={{ aspectRatio: '100 / 140' }}><StarLantern className="size-full" hue={2} /></span>
     <span className="season-banner-figure is-right" style={{ aspectRatio: '120 / 100' }}><BlessingBowl className="size-full" /></span>
   </div>
@@ -95,8 +105,8 @@ export const khmerNewYearDecor: SeasonalDecor = {
   SectionTopper: SongkranSectionTopper,
   StepArt: SongkranStepArt,
   MenuTag: SongkranMenuTag,
-  LabelMark: SongkranLabelMark,
-  HeadingRule: FlagRule,
+  LabelMark: RumduolSprigMark,
+  HeadingRule: PennantRule,
   PhotoDecor: SongkranPhotoDecor,
   PageArt: SongkranPageArt,
   BannerArt: SongkranBannerArt,

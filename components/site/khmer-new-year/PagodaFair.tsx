@@ -1,9 +1,11 @@
 import type { CSSProperties } from 'react'
 import { ChhoungBall, StarCharm, Villager, flagColours, kn } from '@/components/site/khmer-new-year/SongkranArt'
-import { chedi, jitter, palm, prang, r1, rect, tieredRoof } from '@/components/site/seasonal/khmer-shapes'
+import { chedi, dot, jitter, palm, prang, r1, rect, tieredRoof } from '@/components/site/seasonal/khmer-shapes'
 
 /*
- * Footer scene: a Khmer village at the New Year, in full colour. Light mode is the day (white
+ * Footer scene: a Khmer village at the New Year, in full colour: far mountains, rice-paddy
+ * terraces on the hills, the pagoda with tiled roofs and naga-guarded stairs, bougainvillea and
+ * rumduol along the fence. Light mode is the day (white
  * clouds, bursts of blessing water); dark mode is the night (stars and a crescent moon, lit doors
  * and windows, glowing star lanterns, fireworks instead of water), through CSS variables and
  * day-only / night-only layers. Soft green hills, the pagoda with its orange tiered roof,
@@ -141,7 +143,68 @@ const village = (() => {
     return `M${r1(x)} ${GROUND + 38}l3 -9l2 9l3 -7l2 7`
   }).join('')
 
-  return { hills, plinth, walls, doors, roof, spire, stupas, houses, wheels, cart, cartRails, bananas, trunks, fronds, fence, rails, flags, strings, stars, grassTufts }
+  // A far blue-green mountain range behind the hills, for depth.
+  const farHills = `M0 ${GROUND - 62}C140 ${GROUND - 96} 260 ${GROUND - 78} 420 ${GROUND - 92}S700 ${GROUND - 70} 880 ${GROUND - 84}S1180 ${GROUND - 100} 1360 ${GROUND - 80}S1640 ${GROUND - 94} ${W} ${GROUND - 74}V${GROUND}H0Z`
+
+  // Rice-paddy terraces: gently curved bunds across the hills on both sides of the pagoda.
+  let terraces = ''
+  for (const [from, to] of [[0, 640], [1160, W]] as const) {
+    for (const dy of [12, 22, 32, 42]) {
+      terraces += `M${from} ${GROUND - dy}`
+      for (let x = from; x < to; x += 80) terraces += `q40 ${r1((jitter(x + dy) - 0.5) * 6)} 80 0`
+    }
+  }
+
+  // Roof tiles: short strokes down each tier, longest at the eaves (the slopes are concave).
+  let roofTiles = ''
+  for (let k = 0; k < 3; k++) {
+    const bottom = GROUND - 58 - k * 25 * 0.62
+    const halfW = 162 * (1 - k * 0.24)
+    const ridge = halfW * 0.16
+    for (let dx = -halfW + 8; dx <= halfW - 8; dx += 7) {
+      const reach = Math.max(0, (halfW - Math.abs(dx)) / (halfW - ridge))
+      const length = Math.min(1, reach) ** 2 * 25 * 0.85
+      if (length > 2) roofTiles += `M${r1(cx + dx)} ${r1(bottom - 1.5)}v${r1(-length)}`
+    }
+  }
+
+  // Central stairs up the plinth, guarded by naga balustrades with fanned heads at the bottom.
+  const stairs = `M${cx - 26} ${GROUND}L${cx - 18} ${GROUND - 20}H${cx + 18}L${cx + 26} ${GROUND}Z`
+  let stairLines = ''
+  for (let y = GROUND - 4; y > GROUND - 20; y -= 4) stairLines += `M${r1(cx - 26 + (GROUND - y) * 0.4)} ${y}H${r1(cx + 26 - (GROUND - y) * 0.4)}`
+  let naga = ''
+  for (const side of [-1, 1]) {
+    const x0 = cx + side * 30
+    naga += `M${x0} ${GROUND - 2}L${r1(x0 - side * 8)} ${GROUND - 22}`
+    // The fanned, many-headed naga hood rising at the foot of the stairs.
+    for (const a of [-40, -20, 0, 20, 40]) {
+      const rad = ((a - 90) * Math.PI) / 180
+      naga += `M${x0} ${GROUND - 4}L${r1(x0 + Math.cos(rad) * 9)} ${r1(GROUND - 4 + Math.sin(rad) * 9)}`
+    }
+  }
+
+  // Flowering bushes along the fence: pink bougainvillea and white rumduol.
+  let bushLeaves = ''
+  let bougainvillea = ''
+  let rumduol = ''
+  for (const [from, to] of [[20, 640], [1160, W - 20]] as const) {
+    for (let x = from + 30; x < to; x += 95) {
+      const y = GROUND + 6
+      bushLeaves += dot(x - 8, y, 7) + dot(x + 6, y - 2, 8) + dot(x + 18, y + 1, 6)
+      for (let k = 0; k < 6; k++) {
+        const fx = x - 10 + k * 5.5
+        const fy = y - 4 + (k % 2 ? -3 : 2)
+        if (jitter(x + k) > 0.4) bougainvillea += dot(fx, fy, 2.4)
+        else rumduol += dot(fx, fy, 1.8)
+      }
+    }
+  }
+
+  // Stepping stones across the sandy courtyard to the stairs.
+  let stones = ''
+  for (let k = 0; k < 5; k++) stones += `M${r1(cx - 9 + (k % 2 ? 6 : -6))} ${GROUND + 5 + k * 5}a9 2.6 0 1 0 18 0a9 2.6 0 1 0 -18 0`
+
+  return { hills, farHills, terraces, plinth, walls, doors, roof, roofTiles, spire, stairs, stairLines, naga, stupas, houses, wheels, cart, cartRails, bananas, trunks, fronds, fence, rails, flags, strings, stars, grassTufts, bushLeaves, bougainvillea, rumduol, stones }
 })()
 
 /* The chhoung players (scene x, colours, pose). */
@@ -184,7 +247,9 @@ export function PagodaFair({ className = '' }: { className?: string }) {
         <circle cx="1460" cy="34" r="14" fill="#fff1c9" />
         <circle cx="1467" cy="29" r="12.5" fill="var(--kny-night-sky)" />
       </g>
+      <path d={village.farHills} fill="var(--kny-far-hill)" />
       <path d={village.hills} fill="var(--kny-hill)" />
+      <path d={village.terraces} fill="none" stroke="var(--kny-terrace)" strokeWidth="1.3" strokeLinecap="round" />
       <g className="kny-fair-back">
         {/* The pagoda and its chedis. */}
         <path d={village.plinth} fill="var(--kny-plinth)" />
@@ -193,6 +258,10 @@ export function PagodaFair({ className = '' }: { className?: string }) {
         <path d={village.roof.body} fill="var(--kny-roof)" />
         <path d={village.roof.edge} fill="none" stroke={kn.gold} strokeWidth="1.6" />
         <path d={village.spire} fill={kn.gold} />
+        <path d={village.roofTiles} stroke="var(--kny-roof-tile)" strokeWidth="1" />
+        <path d={village.stairs} fill="var(--kny-plinth)" stroke={kn.goldDeep} strokeWidth=".6" />
+        <path d={village.stairLines} stroke={kn.goldDeep} strokeWidth=".7" opacity=".6" />
+        <path d={village.naga} fill="none" stroke={kn.gold} strokeWidth="2.2" strokeLinecap="round" />
         <path d={village.stupas} fill={kn.sand} stroke={kn.sandDeep} strokeWidth="1" />
         {/* Trees behind the houses. */}
         <path d={village.trunks} fill="none" stroke="var(--kny-wood-dark)" strokeWidth="3" strokeLinecap="round" />
@@ -229,6 +298,10 @@ export function PagodaFair({ className = '' }: { className?: string }) {
       <path d={village.grassTufts} fill="none" stroke="var(--kny-leaf)" strokeWidth="1.4" strokeLinecap="round" opacity=".7" />
       <path d={village.rails} fill="var(--kny-fence-dark)" />
       <path d={village.fence} fill="var(--kny-fence)" stroke="var(--kny-fence-dark)" strokeWidth=".8" />
+      <path d={village.stones} fill="var(--kny-plinth)" opacity=".85" />
+      <path d={village.bushLeaves} fill="var(--kny-leaf)" />
+      <path d={village.bougainvillea} fill="#e0418a" />
+      <path d={village.rumduol} fill="#fff6dc" />
       {girls.map(([x, colours, pose], i) => <Villager key={x} x={x} base={GROUND + 36} scale={1.15} kind="girl" pose={pose} colours={colours} skin={i} />)}
       {boys.map(([x, colours, pose], i) => <Villager key={x} x={x} base={GROUND + 36} scale={1.15} facing={-1} kind="boy" pose={pose} colours={colours} skin={i + 1} />)}
     </svg>
