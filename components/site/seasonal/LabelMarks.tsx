@@ -85,3 +85,14 @@ export function LotusCandleMark({ className = '' }: MarkProps) {
     <path d="M9.4 20.6H14.6L15.4 23H8.6Z" fill="#a8823a" />
   </svg>
 }
+
+/** Angkor Wat: one lotus-bud tower in warm sandstone, its tiers picked out, on a small base. */
+export function TempleTowerMark({ className = '' }: MarkProps) {
+  return <svg {...svgProps} className={cls(className)}>
+    <path d="M7 23H17V20H7ZM8.4 20H15.6V16H8.4Z" fill="#8a7055" />
+    <path d="M8.4 16C8 11.6 9.4 6.6 12 1.4C14.6 6.6 16 11.6 15.6 16Z" fill="#c9a24e" />
+    <path d="M8.2 13.4H15.8M8.6 10.6H15.4M9.4 7.8H14.6M10.4 5H13.6" stroke="#8f6a24" strokeWidth=".8" />
+    <path d="M10.6 20V18Q12 16.6 13.4 18V20Z" fill="#4a3324" />
+    <path d="M9.4 15.6C9.2 12 10.2 8 12 4" fill="none" stroke="#f0d99a" strokeWidth=".8" opacity=".8" />
+  </svg>
+}

@@ -289,3 +289,39 @@ export const waterFestivalCorners = [WaveCorner, LotusPadsCorner, CurlingWavesCo
 export const chineseNewYearCorners = [CloudScrollCorner, PlumTwigCorner, KeyFretCorner]
 export const khmerNewYearCorners = [KbachCorner, RumduolBranchCorner, KramaCorner]
 export const pchumBenCorners = [LotusStalkCorner, IncenseCorner, BodhiLeafCorner]
+
+/* Angkor Wat: a lotus-bud tower outline rising from the corner, with its tier lines. */
+export function TowerOutlineCorner({ className = '' }: OrnamentProps) {
+  const tiers = [[100, 16], [88, 14], [77, 12], [67, 10], [58, 8], [50, 6]]
+  return <svg {...svgProps} className={className} fill="none" stroke="currentColor" strokeLinejoin="round">
+    <path d="M70 120V100H112V120" strokeWidth="2.2" />
+    {tiers.map(([y, half]) => <path key={y} d={`M${91 - half - 2} ${y}H${91 + half + 2}`} strokeWidth="1.8" />)}
+    <path d="M73 100Q70 70 91 28Q112 70 109 100" strokeWidth="2.2" />
+    <path d="M91 28V16" strokeWidth="2" strokeLinecap="round" />
+    <path d="M86 120V110Q91 104 96 110V120" fill="currentColor" fillOpacity=".4" strokeWidth="1.4" />
+  </svg>
+}
+
+/* Angkor Wat: the fanned hood of a seven-headed naga in the corner. */
+export function NagaHoodCorner({ className = '' }: OrnamentProps) {
+  return <svg {...svgProps} className={className} stroke="currentColor" strokeLinejoin="round">
+    {[-60, -40, -20, 0, 20, 40, 60].map(angle => <g key={angle} transform={`translate(96 104) rotate(${angle - 45})`}>
+      <path d="M0 -40C8 -36 8 -22 0 -18C-8 -22 -8 -36 0 -40Z" fill="currentColor" fillOpacity=".45" strokeWidth="1.4" />
+      <path d="M0 -18V0" strokeWidth="1.2" fill="none" />
+    </g>)}
+    <path d="M60 120C76 112 90 110 96 104" fill="none" strokeWidth="3" strokeLinecap="round" />
+  </svg>
+}
+
+/* Angkor Wat: a corner of carved frame, a double border with a kbach curl and a lotus bud. */
+export function CarvedFrameCorner({ className = '' }: OrnamentProps) {
+  return <svg {...svgProps} className={className} fill="none" stroke="currentColor" strokeLinecap="round">
+    <path d="M20 112H112V20M32 104H104V32" strokeWidth="2" />
+    <path d="M104 104C84 100 72 88 70 72C68 60 76 52 86 54C94 56 94 66 88 68" strokeWidth="2" />
+    <path d="M104 104C100 86 102 72 110 62" strokeWidth="1.6" />
+    {[[60, 100, -60], [76, 84, -40], [96, 68, -15]].map(([x, y, a]) => <path key={x} d={`M${x} ${y}c-4 -6 -4 -13 1 -19c3 6 4 13 -1 19Z`} fill="currentColor" fillOpacity=".55" transform={`rotate(${a} ${x} ${y})`} strokeWidth="1" />)}
+    <circle cx="110" cy="58" r="3.4" fill="currentColor" stroke="none" />
+  </svg>
+}
+
+export const angkorWatCorners = [TowerOutlineCorner, NagaHoodCorner, CarvedFrameCorner]

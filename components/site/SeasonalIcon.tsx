@@ -45,6 +45,15 @@ function LotusMark({ className }: { className: string }) {
   </svg>
 }
 
+/** A lotus-bud tower of Angkor Wat on its base, tiers picked out (Angkor Wat). */
+function TowerMark({ className }: { className: string }) {
+  return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <path d="M5 23H19V20H5ZM7 20H17V16H7Z" opacity=".7" />
+    <path d="M7.4 16C7 11.4 8.8 6.4 12 1C15.2 6.4 17 11.4 16.6 16Z" />
+    <path d="M7.4 13H16.6M8 10H16M9 7H15" stroke="#fff" strokeWidth=".9" opacity=".45" />
+  </svg>
+}
+
 /** A paper lantern with its cap and tassel (Chinese New Year). */
 function LanternMark({ className }: { className: string }) {
   return <svg viewBox="0 0 32 40" fill="none" aria-hidden="true" className={className}>
@@ -59,6 +68,7 @@ export function SeasonalIcon({ template, className = 'size-5' }: { template: Sea
   if (template === 'khmer_new_year') return <RumduolMark className={className} />
   if (template === 'new_year') return <BurstMark className={className} />
   if (template === 'pchum_ben') return <LotusMark className={className} />
+  if (template === 'angkor_wat') return <TowerMark className={className} />
   if (template === 'water_festival') return <LotusLampMark className={className} />
   return <LanternMark className={className} />
 }

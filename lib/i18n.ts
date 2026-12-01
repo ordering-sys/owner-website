@@ -188,6 +188,8 @@ const strings = {
   knyEra:             { en: 'BE',                              km: 'ព.ស.' },
   pbGreeting:         { en: 'Pchum Ben: remembering our ancestors', km: 'បុណ្យភ្ជុំបិណ្ឌ រំលឹកគុណដូនតា' },
   pbFooterWish:       { en: 'May peace and blessings be with your family', km: 'សូមឱ្យក្រុមគ្រួសាររបស់អ្នកជួបតែសេចក្ដីសុខសាន្ត និងសេចក្ដីចម្រើន' },
+  awGreeting:         { en: 'Welcome to the land of Angkor', km: 'សូមស្វាគមន៍មកកាន់ទឹកដីអង្គរ' },
+  awFooterWish:       { en: 'Proud of our Khmer heritage', km: 'មោទនភាពចំពោះមរតកវប្បធម៌ខ្មែរ' },
   cnyFooterWish:      { en: 'Wishing you luck and prosperity in the new year', km: 'សូមជូនពរឆ្នាំថ្មីប្រកបដោយសំណាងល្អ និងវិបុលភាព' },
 } satisfies Record<string, { en: string; km: string }>
 

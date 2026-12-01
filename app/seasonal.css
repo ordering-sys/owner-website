@@ -305,3 +305,5 @@
 /* Pchum Ben: candle flames stay (composited, slow); fewer floating lights and no rising lights in the hero. */
 :root[data-motion="lite"] .pb-floating-light:nth-child(n+6) { display: none; }
 :root[data-motion="lite"] .pb-rising-light { display: none; }
+:root[data-motion="lite"] .aw-floating-mote:nth-child(n+6), :root[data-motion="lite"] .aw-mote:nth-child(n+4) { display: none; }
+:root[data-motion="lite"] .aw-light-sweep { animation-duration: 24s; }

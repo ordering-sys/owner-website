@@ -633,6 +633,7 @@ html[data-motion="lite"] .site-splash-logo { animation: none; }
 .restaurant-appearance[data-seasonal-template="new_year"] .seasonal-ornament { animation-name: seasonalStars; }
 .restaurant-appearance[data-seasonal-template="water_festival"] .seasonal-ornament { animation-name: seasonalWaves; }
 .restaurant-appearance[data-seasonal-template="pchum_ben"] .seasonal-ornament { animation-name: seasonalLantern; animation-duration: 9s; }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .seasonal-ornament { animation-name: seasonalLantern; animation-duration: 10s; }
 @media (prefers-reduced-motion: reduce) { .restaurant-appearance[data-seasonal-template] .seasonal-ornament { animation: none; } }
 
 [data-theme="light"] .hero-bg {

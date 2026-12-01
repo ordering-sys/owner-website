@@ -107,3 +107,18 @@ export function LotusLineRule({ className = '' }: RuleProps) {
     <circle cx="80" cy="11.5" r="1.4" fill="var(--pb-gold, #d9b46a)" /><circle cx="104" cy="11.5" r="1.4" fill="var(--pb-gold, #d9b46a)" />
   </svg>
 }
+
+/* ── Angkor Wat: the five towers in miniature, then a band of carved lotus petals ── */
+
+const towerTips = [[6, 15, 3.4, 9], [11, 13, 3, 11], [16, 11, 4, 15], [21, 13, 3, 11], [26, 15, 3.4, 9]]
+const petalBand = Array.from({ length: 15 }, (_, i) => 38 + i * 8)
+  .map(x => `M${x} 15C${x - 3} 13 ${x - 3} 9 ${x} 7C${x + 3} 9 ${x + 3} 13 ${x} 15Z`).join('')
+
+export function TempleFriezeRule({ className = '' }: RuleProps) {
+  return <svg {...svgProps} className={`season-heading-rule ${className}`}>
+    {towerTips.map(([x, base, half, h]) => <path key={x} d={`M${x - half} ${base + 4}V${base}C${x - half} ${base - h * 0.5} ${x - 1} ${base - h * 0.8} ${x} ${base - h}C${x + 1} ${base - h * 0.8} ${x + half} ${base - h * 0.5} ${x + half} ${base}V${base + 4}Z`} fill="var(--aw-gold, #c9a24e)" />)}
+    <path d="M1 19.6H31" stroke="var(--aw-gold, #c9a24e)" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M34 17.6H156M34 5H156" stroke="var(--aw-gold, #c9a24e)" strokeWidth="1" strokeLinecap="round" opacity=".7" />
+    <path d={petalBand} fill="var(--aw-gold, #c9a24e)" opacity=".85" />
+  </svg>
+}

@@ -173,3 +173,63 @@ export function PchumBannerScene({ className = '' }: SceneProps) {
     <path d={grounds.chedis} fill="currentColor" />
   </Silhouette>
 }
+
+/* ── Angkor Wat: a bas-relief frieze of war boats, carved into the stone ── */
+
+/** One carved boat: a long hull rising into a naga prow, rowers in a row, oars dipping below. */
+function reliefBoat(x0: number, length: number, dir: 1 | -1) {
+  const base = 70
+  const x1 = x0 + length * dir
+  const hull = `M${x0} ${base - 14}Q${r1(x0 + length * 0.5 * dir)} ${base + 4} ${r1(x1 - 20 * dir)} ${base - 12}Q${r1(x1)} ${base - 18} ${r1(x1 + 6 * dir)} ${base - 34}Q${r1(x1 + 12 * dir)} ${base - 40} ${r1(x1 + 4 * dir)} ${base - 42}Q${r1(x1 + 2 * dir)} ${base - 30} ${r1(x1 - 6 * dir)} ${base - 22}Q${r1(x0 + length * 0.5 * dir)} ${base - 8} ${x0} ${base - 20}Z`
+  let rowers = ''
+  let oars = ''
+  for (let k = 1; k < length / 14 - 1; k++) {
+    const x = x0 + k * 14 * dir
+    rowers += `M${r1(x - 3.4)} ${base - 26}a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0` + rect(x - 3, base - 23, 6, 7)
+    oars += `M${r1(x + 2 * dir)} ${base - 16}L${r1(x - 6 * dir)} ${base + 4}`
+  }
+  return { hull, rowers, oars }
+}
+
+const frieze = (() => {
+  const boats = [reliefBoat(40, 360, 1), reliefBoat(1160, 360, -1)]
+  let fish = ''
+  for (const [x, y, dir] of [[120, 82, 1], [300, 86, -1], [900, 84, 1], [1060, 82, -1]] as const) fish += `M${x} ${y}q${8 * dir} -5 ${16 * dir} 0q${-8 * dir} 5 ${-16 * dir} 0Zm${16 * dir} 0l${5 * dir} -3v6Z`
+  const blocks = [200, 400, 800, 1000].map(x => `M${x} 0V${H}`).join('') + `M0 30H${W}M0 60H${W}`
+  return { boats, fish, blocks }
+})()
+
+/** The frieze, drawn twice: a dark offset for the carved edge, then the lit relief on top. */
+export function AngkorBannerFrieze({ className = '' }: SceneProps) {
+  const relief = (offset: number, colour: string, opacity: number) => <g transform={`translate(${offset} ${offset})`} fill={colour} opacity={opacity}>
+    {frieze.boats.map(({ hull, rowers }) => <g key={hull.slice(0, 10)}><path d={hull} /><path d={rowers} /></g>)}
+    <path d={frieze.boats.map(b => b.oars).join('')} stroke={colour} strokeWidth="1.6" strokeLinecap="round" />
+    <path d={frieze.fish} />
+  </g>
+  return <Silhouette className={className}>
+    <path d={frieze.blocks} stroke="currentColor" strokeWidth=".8" opacity=".35" />
+    {relief(1.4, '#1c120b', 0.55)}
+    {relief(0, 'currentColor', 1)}
+  </Silhouette>
+}
+
+/* ── Angkor Wat: a carved border of lotus petals and beads, like a lintel's edge ── */
+
+const kbachBand = (() => {
+  let petals = ''
+  let beads = ''
+  for (let x = 6; x < W; x += 14) {
+    petals += `M${x} 14C${x - 4.4} 11 ${x - 4} 4 ${x} 1C${x + 4} 4 ${x + 4.4} 11 ${x} 14Z`
+    beads += `M${x + 6} 16.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0`
+  }
+  return { petals, beads }
+})()
+
+/** A gold band of carved lotus petals over a line of beads (1200 × 20). */
+export function KbachBand({ className = '' }: SceneProps) {
+  return <svg viewBox={`0 0 ${W} 20`} preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true" focusable="false">
+    <path d={`M0 15.2H${W}M0 19H${W}`} stroke="currentColor" strokeWidth=".8" opacity=".8" />
+    <path d={kbachBand.petals} fill="currentColor" opacity=".85" />
+    <path d={kbachBand.beads} fill="currentColor" />
+  </svg>
+}
