@@ -10,6 +10,7 @@ function load(relative, imports = {}) {
   }).outputText
   const module = { exports: {} }
   new Function('require', 'module', 'exports', code)(name => {
+    if (name === '@/lib/rate-limit' && !(name in imports)) return { allow: () => true, clientIp: async () => 'test', limits: {}, RATE_LIMITED_MESSAGE: 'rate limited' }
     if (name in imports) return imports[name]
     throw new Error('Unexpected import: ' + name)
   }, module, module.exports)

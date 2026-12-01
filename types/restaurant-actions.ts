@@ -8,9 +8,11 @@ import { safeImageUrl } from '@/lib/shop-images'
 import type { RestaurantVisit } from '@/lib/restaurant-types'
 import type { MenuItem } from '@/lib/types'
 import { unifyCategories } from '@/lib/category'
+import { allow, clientIp, limits, RATE_LIMITED_MESSAGE } from '@/lib/rate-limit'
 
 export async function getRestaurantVisit(number: string, token: string): Promise<{ data?: RestaurantVisit; error?: string }> {
   try {
+    if (!await allow([{ key: `menu:ip:${await clientIp()}`, ...limits.menuPerIp }])) return { error: RATE_LIMITED_MESSAGE }
     const table = await resolveTableAccess(number, token)
     // Optional public profile fields never include owner contacts, Wi-Fi passwords,
     // chat IDs, account information, or other restaurants' records.
@@ -48,6 +50,7 @@ export async function getRestaurantVisit(number: string, token: string): Promise
 
 export async function getGuestMenu(number: string, token: string): Promise<{ data?: MenuItem[]; error?: string }> {
   try {
+    if (!await allow([{ key: `menu:ip:${await clientIp()}`, ...limits.menuPerIp }])) return { error: RATE_LIMITED_MESSAGE }
     const table = await resolveTableAccess(number, token)
     const db = createAdminClient()
     let { data, error } = await db.from('menu_items')
