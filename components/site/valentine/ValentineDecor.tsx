@@ -38,6 +38,7 @@ function ValentineHeroScene() {
   const sceneRef = useRef<HTMLDivElement>(null)
   useHeroSceneMotion(sceneRef)
   const custom = themeImage('hero')
+  const stickers = Boolean(themeImage('hero_left') || themeImage('hero_right'))
 
   return <div ref={sceneRef} className={`vl-hero ${custom ? 'is-custom' : ''}`} aria-hidden="true">
     {custom
@@ -46,11 +47,16 @@ function ValentineHeroScene() {
         <span className="vl-hero-glow" />
         <span className="vl-hero-bokeh" />
         {heroHearts.map(({ place, size, depth, delay, Art }, i) => <span key={i} className="vl-hero-heart" style={{ ...place, width: size, '--depth': depth, '--delay': `${delay}s` } as CSSProperties}><Art /></span>)}
-        <span className="vl-hero-balloons" style={{ '--depth': 10 } as CSSProperties}><HeartBalloons /></span>
-        <span className="vl-hero-letter" style={{ '--depth': 7 } as CSSProperties}><LoveLetter /></span>
+        <span className="vl-hero-balloons" style={{ '--depth': 10 } as CSSProperties}><ThemeSlot slot="hero_balloons"><HeartBalloons /></ThemeSlot></span>
+        <span className="vl-hero-letter" style={{ '--depth': 7 } as CSSProperties}><ThemeSlot slot="hero_letter"><LoveLetter /></ThemeSlot></span>
         <div className="vl-hero-bush" style={{ '--depth': 14 } as CSSProperties}>
           <LeafBank className="vl-hero-leaves" />
-          {heroRoses.map(([left, bottom, width, tone], i) => <span key={i} className="vl-hero-rose" style={{ left: `${left}%`, bottom: `${bottom}%`, width: `calc(${width} * var(--rose-unit))` }}><RoseHead tone={tone} /></span>)}
+          {stickers
+            ? <>
+              <span className="vl-hero-sticker is-left"><ThemeSlot slot="hero_left"><span /></ThemeSlot></span>
+              <span className="vl-hero-sticker is-right"><ThemeSlot slot="hero_right"><span /></ThemeSlot></span>
+            </>
+            : heroRoses.map(([left, bottom, width, tone], i) => <span key={i} className="vl-hero-rose" style={{ left: `${left}%`, bottom: `${bottom}%`, width: `calc(${width} * var(--rose-unit))` }}><RoseHead tone={tone} /></span>)}
         </div>
       </>}
   </div>
@@ -82,7 +88,7 @@ function ValentineStepArt({ index }: { index: number }) {
   const { slot, Art } = steps[index % steps.length]
   return <>
     <span className="vl-step-badge" aria-hidden="true"><ThemeSlot slot={slot} className="vl-step-picture"><Art className="vl-step-picture" /></ThemeSlot></span>
-    <span className="vl-step-watermark" aria-hidden="true"><GlossyHeart tone="blush" /></span>
+    {!themeImage(slot) && <span className="vl-step-watermark" aria-hidden="true"><GlossyHeart tone="blush" /></span>}
   </>
 }
 
@@ -121,7 +127,7 @@ function ValentinePageArt({ scene }: { scene: PageScene }) {
   const custom = themeImage('page_art')
   return <div className={`season-page-art is-${scene}`} aria-hidden="true">
     <span className="season-page-figure is-left" style={{ aspectRatio: custom ? '1 / 1' : leftRatio }}><ThemeSlot slot="page_art" className="size-full object-contain"><Left className="size-full" /></ThemeSlot></span>
-    <span className="season-page-figure is-right" style={{ aspectRatio: rightRatio }}><Right className="size-full" /></span>
+    <span className="season-page-figure is-right" style={{ aspectRatio: themeImage('page_art_right') ? '1 / 1' : rightRatio }}><ThemeSlot slot="page_art_right" className="size-full object-contain"><Right className="size-full" /></ThemeSlot></span>
   </div>
 }
 
@@ -133,8 +139,8 @@ function ValentineBannerArt() {
       ? <ThemeSlot slot="banner" className="vl-banner-picture"><span /></ThemeSlot>
       : <>
         <span className="vl-banner-sparkles" />
-        <span className="season-banner-figure is-left" style={{ aspectRatio: '110 / 170' }}><HeartBalloons className="size-full" /></span>
-        <span className="season-banner-figure is-right" style={{ aspectRatio: '100 / 150' }}><RoseBloom className="size-full" /></span>
+        <span className="season-banner-figure is-left" style={{ aspectRatio: themeImage('banner_left') ? '1 / 1' : '110 / 170' }}><ThemeSlot slot="banner_left"><HeartBalloons className="size-full" /></ThemeSlot></span>
+        <span className="season-banner-figure is-right" style={{ aspectRatio: themeImage('banner_right') ? '1 / 1' : '100 / 150' }}><ThemeSlot slot="banner_right"><RoseBloom className="size-full" /></ThemeSlot></span>
       </>}
   </div>
 }

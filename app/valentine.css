@@ -135,6 +135,10 @@
 .vl-hero-leaves { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vl-hero-rose { position: absolute; filter: drop-shadow(0 6px 8px rgb(74 20 40 / 30%)); }
 .vl-hero-rose > svg { width: 100%; height: auto; }
+/* Canva stickers standing on the hills (in place of the drawn roses). */
+.vl-hero-sticker { position: absolute; bottom: 14%; width: clamp(96px, calc(11 * var(--vw)), 200px); aspect-ratio: 1; filter: drop-shadow(0 10px 12px rgb(74 20 40 / 28%)); animation: vlFloat 9s ease-in-out infinite; }
+.vl-hero-sticker.is-left { left: 4%; rotate: -6deg; }
+.vl-hero-sticker.is-right { right: 16%; rotate: 5deg; animation-delay: -4s; }
 /* The Canva hero picture covers the hero; a soft veil keeps the heading readable. */
 .vl-hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .vl-hero-veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(255 244 239 / 85%) 0%, rgb(255 244 239 / 55%) 45%, transparent 75%); }
@@ -160,11 +164,11 @@
 .vl-divider-heart { width: 16px; height: auto; }
 .vl-divider-heart.is-big { width: 24px; }
 .vl-header-accent { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--vl-heart-blush) 20%, var(--vl-rose) 50%, var(--vl-heart-blush) 80%, transparent); opacity: .9; pointer-events: none; }
-.vl-logo-heart { position: absolute; top: -10px; right: -9px; width: 20px; height: 20px; pointer-events: none; animation: vlBeat 2.4s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 20%)); }
+.vl-logo-heart { position: absolute; top: -13px; right: -13px; width: 28px; height: 28px; pointer-events: none; animation: vlBeat 2.4s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 20%)); }
 .vl-footer-wish { display: inline-flex; align-items: center; gap: .45rem; color: var(--vl-ink); font-weight: 600; }
 .vl-footer-wish .season-label-mark { width: 16px; height: 16px; }
 
-.vl-menu-tag { position: absolute; top: -14px; right: 16px; z-index: 4; width: 32px; height: 32px; pointer-events: none; animation: vlBeat 3s ease-in-out var(--delay, 0s) infinite; filter: drop-shadow(0 4px 6px rgb(169 38 80 / 30%)); }
+.vl-menu-tag { position: absolute; top: 10px; right: 10px; z-index: 4; width: 52px; height: 52px; pointer-events: none; animation: vlBeat 3s ease-in-out var(--delay, 0s) infinite; filter: drop-shadow(0 4px 6px rgb(169 38 80 / 30%)); }
 
 .vl-step-badge {
   position: relative; z-index: 1; display: grid; place-items: center;
@@ -174,6 +178,7 @@
 }
 [data-theme="dark"] .vl-step-badge { background: radial-gradient(circle at 50% 30%, #5a1a36, #2e0d1d); }
 .vl-step-picture { width: 52px; height: 52px; object-fit: contain; }
+.vl-slot-img.vl-step-picture { width: 66px; height: 66px; }
 .vl-step-picture.vl-art { height: auto; }
 .vl-step-watermark { position: absolute; right: -10px; bottom: -12px; z-index: 0; width: 100px; opacity: .16; pointer-events: none; }
 
@@ -186,7 +191,7 @@
 .vl-photo-item.is-rose { top: -40px; left: -30px; width: clamp(56px, calc(6 * var(--vw)), 96px); rotate: -18deg; animation: vlSway 7s ease-in-out infinite; transform-origin: 50% 100%; }
 .vl-photo-item.is-letter { bottom: -24px; right: -28px; width: clamp(80px, calc(9 * var(--vw)), 140px); rotate: 8deg; }
 .vl-photo-item.is-heart { top: 16%; right: -18px; width: 34px; animation: vlBeat 2.8s ease-in-out infinite; }
-.vl-photo-item.is-custom { bottom: -28px; right: -28px; width: clamp(100px, calc(12 * var(--vw)), 180px); aspect-ratio: 1; }
+.vl-photo-item.is-custom { bottom: -18px; right: -14px; width: clamp(96px, calc(10 * var(--vw)), 156px); aspect-ratio: 1; rotate: 4deg; filter: drop-shadow(0 10px 14px rgb(74 20 40 / 30%)); }
 
 /* ── Inner pages ────────────────────────────────────────── */
 .restaurant-appearance[data-seasonal-template="valentine"] .season-page-figure { filter: drop-shadow(0 10px 14px rgb(169 38 80 / 22%)); }
@@ -229,7 +234,7 @@
 /* ── Lite motion (phones) ───────────────────────────────── */
 :root[data-motion="lite"] .vl-floaty:nth-child(n+4) { display: none; }
 :root[data-motion="lite"] .vl-hero-bokeh { animation: none; }
-:root[data-motion="lite"] :is(.vl-hero-heart, .vl-hero-rose, .vl-menu-tag, .vl-photo-item.is-rose) { filter: none; }
+:root[data-motion="lite"] :is(.vl-hero-heart, .vl-hero-rose, .vl-hero-sticker, .vl-menu-tag, .vl-photo-item.is-rose) { filter: none; }
 
 /* ── Keyframes ──────────────────────────────────────────── */
 @keyframes vlFloat { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-4deg); } 50% { transform: translate3d(0, -12px, 0) rotate(4deg); } }
@@ -241,7 +246,7 @@
 
 /* ── Reduced motion: a still card ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .vl-hero-heart, .vl-hero-balloons, .vl-hero-letter, .vl-hero-bush, .vl-hero-bokeh, .vl-menu-tag, .vl-logo-heart, .vl-photo-item, .vl-footer-heart { animation: none !important; }
+  .vl-hero-heart, .vl-hero-balloons, .vl-hero-letter, .vl-hero-bush, .vl-hero-sticker, .vl-hero-bokeh, .vl-menu-tag, .vl-logo-heart, .vl-photo-item, .vl-footer-heart { animation: none !important; }
   .vl-hero [style*="--depth"] { translate: none; transition: none; }
   .vl-floaty { animation: none; opacity: .4; transform: translateY(calc(var(--still-y) * -1)); }
 }
