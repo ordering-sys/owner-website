@@ -50,7 +50,8 @@ export async function sendWaiterAlert(orderId: string, access: { table: string; 
     `🔔 <b>ហៅបុគ្គលិក / Waiter Called</b>\n\n` +
     `📋 Order #${order.id.slice(0, 8)}\n` +
     `🪑 តុ / Table: ${table}\n\n` +
-    `Customer needs assistance at the table.`
+    `Customer needs assistance at the table.`,
+    'waiter_call',
   )
   if (!delivered) throw new Error('Staff notification could not be delivered. Please try again.')
 }

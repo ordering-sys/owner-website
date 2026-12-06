@@ -105,7 +105,7 @@ export async function sendTelegram(message: string) {
  * Uses the bot the restaurant admin connected in the admin dashboard (Notifications),
  * falling back to the older platform_restaurants.telegram_chat_id with the shared bot.
  */
-export async function sendRestaurantTelegram(restaurantId: string, message: string) {
+export async function sendRestaurantTelegram(restaurantId: string, message: string, source = 'message') {
   try {
     const db = createAdminClient()
     const { data: settings, error: settingsError } = await db.from('restaurant_telegram_settings')
@@ -117,8 +117,10 @@ export async function sendRestaurantTelegram(restaurantId: string, message: stri
       if (!settings.enabled) return false
       // A missing or wrong key must never fall back to another bot or chat.
       const token = decryptTelegramToken(settings.token_encrypted, restaurantId)
-      if (!token) return false
-      return await sendTelegramToChat(token, settings.chat_id, message)
+      if (!token) { await recordDeliveryFailure(restaurantId, source, 'Bot token could not be decrypted (TELEGRAM_ENCRYPTION_KEY must match the admin)'); return false }
+      const sent = await sendTelegramToChat(token, settings.chat_id, message)
+      if (!sent) await recordDeliveryFailure(restaurantId, source, 'Telegram did not accept the message')
+      return sent
     }
     const token = serverSecret('TELEGRAM_BOT_TOKEN')
     if (!token) return false
@@ -128,9 +130,26 @@ export async function sendRestaurantTelegram(restaurantId: string, message: stri
       console.warn('Telegram alert skipped: this restaurant has not connected a bot in the admin dashboard.')
       return false
     }
-    return await sendTelegramToChat(token, String(data.telegram_chat_id), message)
+    const sent = await sendTelegramToChat(token, String(data.telegram_chat_id), message)
+    if (!sent) await recordDeliveryFailure(restaurantId, source, 'Telegram did not accept the message')
+    return sent
   } catch {
     console.error('Restaurant notification could not be delivered')
+    await recordDeliveryFailure(restaurantId, source, 'Telegram could not be reached')
     return false
+  }
+}
+
+/**
+ * Keeps a failed shop message for the admin's Platform -> Health page
+ * (admin-dashboard/database/PLATFORM-OPS-SETUP.sql; kept 30 days). Never throws.
+ */
+async function recordDeliveryFailure(restaurantId: string, source: string, detail: string) {
+  try {
+    const { error } = await createAdminClient().from('platform_delivery_failures')
+      .insert({ restaurant_id: restaurantId, channel: 'telegram', source: source.slice(0, 40), detail: detail.slice(0, 300) })
+    if (error && error.code !== '42P01' && error.code !== 'PGRST205') console.error('Delivery failure not recorded:', error.message)
+  } catch {
+    // Health logging must never break the message flow.
   }
 }
