@@ -1,0 +1,333 @@
+/* ═══════════════════════════════════════════════════════════
+   GLASS 3D template — "Crystal Light"
+   Frosted glass panels over soft aurora light (violet, cyan, rose), with translucent 3D glass
+   shapes — orbs, rings, cubes, prisms — floating around the page. Available all year.
+   Markup: components/site/glass-3d/*. Only active under
+   .restaurant-appearance[data-seasonal-template="glass_3d"].
+   Shared motion and layout: app/seasonal.css.
+
+   Mood: bright, calm and modern. Loops are 6s or slower and move only a little.
+
+   Contrast (WCAG AA): indigo ink #2a2466 is 13:1 on the frosted white panels; #e4e0ff 14:1 on
+   the dark glass; white on the violet button 5.6:1+. The aurora colours are decoration only,
+   never text.
+
+   Motion: aurora, grid floor, shapes and bubbles are HTML layers animated with
+   transform/opacity (composited). The SVG drawings never animate. Frosted glass
+   (backdrop-filter) is turned off in the lite motion profile on phones, where panels become
+   near-solid glass instead.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Tokens ─────────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="glass_3d"] {
+  --g3-ink: #2a2466;
+  --g3-violet: #7b6cf6;
+  --g3-cyan: #36bfe0;
+  --g3-pink: #f472b6;
+  --g3-glass: rgb(255 255 255 / 50%);
+  --g3-glass-hi: rgb(255 255 255 / 80%);
+  --g3-glass-solid: rgb(255 255 255 / 90%);
+  --g3-edge: rgb(255 255 255 / 80%);
+  --g3-line: rgb(106 90 224 / 22%);
+  --g3-inset: inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 0 0 1px rgb(255 255 255 / 25%);
+  --g3-sheen: linear-gradient(115deg, rgb(255 255 255 / 55%), rgb(255 255 255 / 0%) 36%);
+  --g3-section-a: #f5f4fd;
+  --g3-section-b: #eef5fb;
+  --g3-grid: rgb(106 90 224 / 30%);
+  --g3-shadow: 0 1px 2px rgb(42 36 102 / 6%), 0 12px 30px -8px rgb(42 36 102 / 14%), 0 30px 60px -32px rgb(106 90 224 / 45%);
+  --g3-shadow-hover: 0 2px 4px rgb(42 36 102 / 8%), 0 20px 40px -10px rgb(42 36 102 / 18%), 0 40px 70px -30px rgb(106 90 224 / 55%);
+  --seasonal-glare: rgb(255 255 255 / 55%);
+  --seasonal-shadow-hover: var(--g3-shadow-hover);
+  --orn-gold: var(--g3-violet);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="glass_3d"] {
+  --g3-ink: #e4e0ff;
+  --g3-violet: #9d8fff;
+  --g3-glass: rgb(255 255 255 / 5%);
+  --g3-glass-hi: rgb(255 255 255 / 11%);
+  --g3-glass-solid: rgb(28 25 58 / 92%);
+  --g3-edge: rgb(255 255 255 / 14%);
+  --g3-line: rgb(157 143 255 / 24%);
+  --g3-inset: inset 0 1px 0 rgb(255 255 255 / 14%), inset 0 0 0 1px rgb(255 255 255 / 4%);
+  --g3-sheen: linear-gradient(115deg, rgb(255 255 255 / 9%), rgb(255 255 255 / 0%) 36%);
+  --g3-section-a: #0d0c1d;
+  --g3-section-b: #111027;
+  --g3-grid: rgb(140 125 255 / 32%);
+  --g3-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 14px 34px -8px rgb(0 0 0 / 50%), 0 30px 60px -30px rgb(123 108 246 / 35%);
+  --g3-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 22px 44px -10px rgb(0 0 0 / 55%), 0 0 0 1px rgb(157 143 255 / 30%);
+  --seasonal-glare: rgb(255 255 255 / 10%);
+}
+
+/* ── Hero background, buttons, nav ──────────────────────── */
+.restaurant-appearance[data-seasonal-template="glass_3d"] .hero-bg {
+  background-color: #f6f5ff;
+  background-image: linear-gradient(165deg, #f3f1ff 0%, #eef7fc 50%, #fdf3f9 100%);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="glass_3d"] .hero-bg {
+  background-color: #0b0a1a;
+  background-image: linear-gradient(165deg, #0f0d24 0%, #0b0a1a 55%, #120c22 100%);
+}
+.restaurant-appearance[data-seasonal-template="glass_3d"] .hero-bg::before { background-image: radial-gradient(circle at 1px 1px, rgb(106 90 224 / 22%) 1px, transparent 0); }
+
+.restaurant-appearance[data-seasonal-template="glass_3d"] .btn-primary:not(:disabled) {
+  background: linear-gradient(135deg, #7b6cf6 0%, #5a48d8 55%, #4535b6 100%);
+  color: #fff;
+  box-shadow: 0 10px 24px -8px rgb(90 72 216 / 60%), inset 0 1px 0 rgb(255 255 255 / 35%), inset 0 0 0 1px rgb(255 255 255 / 18%);
+}
+.restaurant-appearance[data-seasonal-template="glass_3d"] .btn-primary:not(:disabled):hover { box-shadow: 0 14px 30px -8px rgb(90 72 216 / 70%), inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 0 0 1px rgb(255 255 255 / 30%); }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .btn-outline {
+  background: var(--g3-glass-hi);
+  color: var(--g3-ink);
+  border-color: var(--g3-edge);
+  box-shadow: 0 6px 16px -8px rgb(42 36 102 / 25%), var(--g3-inset);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+}
+.restaurant-appearance[data-seasonal-template="glass_3d"] .btn-outline:hover { border-color: var(--g3-violet); }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .nav-link.is-active { background: rgb(106 90 224 / 10%); box-shadow: inset 0 -2px 0 var(--g3-violet); }
+
+/* ── Cards: frosted glass with a sheen at the lit corner ── */
+.restaurant-appearance[data-seasonal-template="glass_3d"] :is(.season-step-card, .season-menu-card, .season-card) {
+  border-color: var(--g3-edge);
+  background: var(--g3-sheen), linear-gradient(150deg, var(--g3-glass-hi), var(--g3-glass));
+  box-shadow: var(--g3-shadow), var(--g3-inset);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  isolation: isolate;
+}
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-step-card { z-index: 2; }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-step-row { position: relative; overflow: hidden; }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-step-row > span:first-child { color: var(--g3-ink); }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-chip { color: var(--g3-ink); background: rgb(106 90 224 / 12%); box-shadow: inset 0 0 0 1px var(--g3-line); }
+
+/* About quote: dark glass with aurora light inside. */
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-quote {
+  border-color: rgb(255 255 255 / 18%) !important;
+  background:
+    radial-gradient(ellipse 60% 80% at 90% 100%, rgb(54 191 224 / 35%), transparent 70%),
+    radial-gradient(ellipse 60% 80% at 0% 0%, rgb(123 108 246 / 45%), transparent 70%),
+    linear-gradient(160deg, #221c5c, #161340 60%, #0f0d2c) !important;
+  box-shadow: var(--g3-shadow), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-quote > [aria-hidden="true"] { display: none; }
+
+/* Menu categories: glass pills; the selected one is violet glass. */
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-category { color: var(--text-secondary); background: var(--g3-glass-hi); border: 1px solid var(--g3-edge); box-shadow: 0 2px 6px rgb(42 36 102 / 8%), var(--g3-inset); }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-category:hover { color: var(--text-primary); border-color: var(--g3-violet); }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-category.is-active {
+  color: #fff;
+  background: linear-gradient(135deg, #7b6cf6, #5a48d8 60%, #4535b6);
+  border-color: transparent;
+  box-shadow: 0 8px 18px -6px rgb(90 72 216 / 55%), inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+
+/* ── Greeting ribbon: a glass pill ──────────────────────── */
+.restaurant-appearance[data-seasonal-template="glass_3d"] .g3-ribbon {
+  color: var(--g3-ink);
+  border-color: var(--g3-edge);
+  background: var(--g3-sheen), var(--g3-glass-hi);
+  box-shadow: var(--g3-shadow), var(--g3-inset);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  backdrop-filter: blur(12px) saturate(170%);
+}
+
+/* ── Shared art ─────────────────────────────────────────── */
+.g3-art { display: block; overflow: visible; }
+
+/* ── Hero: aurora, a gliding glass floor, floating glass shapes ── */
+.g3-hero { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.g3-hero[data-paused] * { animation-play-state: paused !important; }
+.g3-aurora { position: absolute; inset: 0; }
+.g3-blob { position: absolute; width: calc(58 * var(--vw)); min-width: 420px; aspect-ratio: 1; border-radius: 50%; opacity: .6; animation: g3Drift 24s ease-in-out infinite alternate; }
+.g3-blob.is-violet { top: -38%; left: 26%; background: radial-gradient(circle, rgb(140 120 255 / 55%), transparent 62%); }
+.g3-blob.is-cyan { bottom: -40%; left: -18%; background: radial-gradient(circle, rgb(70 200 235 / 45%), transparent 62%); animation-duration: 28s; animation-delay: -9s; }
+.g3-blob.is-pink { bottom: -36%; right: -16%; background: radial-gradient(circle, rgb(244 114 182 / 38%), transparent 62%); animation-duration: 32s; animation-delay: -15s; }
+[data-theme="dark"] .g3-blob { opacity: .5; }
+
+/* The floor: a grid laid flat in perspective, gliding one cell at a time towards the viewer. */
+.g3-floor { position: absolute; left: -25%; right: -25%; bottom: 0; height: 36%; overflow: hidden; perspective: 380px; perspective-origin: 50% 0; -webkit-mask-image: linear-gradient(0deg, #000 10%, transparent 92%); mask-image: linear-gradient(0deg, #000 10%, transparent 92%); }
+.g3-floor-grid {
+  position: absolute;
+  inset: -120% 0 0;
+  background-image: linear-gradient(var(--g3-grid) 1px, transparent 1px), linear-gradient(90deg, var(--g3-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform-origin: 50% 100%;
+  transform: rotateX(64deg);
+  animation: g3Glide 7s linear infinite;
+}
+
+/* Shapes: positioned by the scene; the outer span follows the mouse by depth, the inner floats. */
+.g3-shape {
+  position: absolute;
+  transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1.4px), calc(var(--my, 0) * var(--depth) * -1.4px), 0);
+  transition: transform 1.2s cubic-bezier(.2, .7, .2, 1);
+  animation: g3Appear 1.4s cubic-bezier(.2, .8, .3, 1.15) both;
+}
+.g3-shape-float { display: block; animation: g3Float var(--float) ease-in-out var(--delay) infinite; filter: drop-shadow(0 18px 22px rgb(60 40 160 / 20%)); }
+[data-theme="dark"] .g3-shape-float { filter: drop-shadow(0 18px 26px rgb(0 0 0 / 55%)) drop-shadow(0 0 18px rgb(140 120 255 / 18%)); }
+.g3-shape-float > svg { display: block; width: 100%; height: auto; }
+@media (max-width: 767px) {
+  .g3-shape.is-minor { display: none; }
+  .g3-shape { scale: .7; }
+  /* Keep the headline clear: the orb sits off the top corner, the ring and prism low, no cube. */
+  .g3-shape.is-cube { display: none; }
+  .g3-shape.is-orb { top: 36% !important; right: -9% !important; }
+  .g3-shape.is-ring { bottom: 2% !important; left: -14% !important; }
+  .g3-shape.is-prism { bottom: 4% !important; right: -4% !important; }
+  .g3-floor { height: 26%; }
+  .g3-blob { min-width: 320px; }
+}
+
+/* ── Small decorations ──────────────────────────────────── */
+.g3-section-divider { position: absolute; top: 6px; left: 50%; z-index: 2; display: flex; align-items: center; gap: 10px; width: min(380px, 72%); transform: translateX(-50%); pointer-events: none; }
+.g3-divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--g3-cyan), var(--g3-violet)); }
+.g3-divider-line:last-child { background: linear-gradient(90deg, var(--g3-violet), var(--g3-pink), transparent); }
+.g3-divider-orb { width: 18px; height: 18px; filter: drop-shadow(0 3px 4px rgb(60 40 160 / 30%)); }
+.g3-header-accent { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; background: linear-gradient(90deg, transparent, var(--g3-cyan) 20%, var(--g3-violet) 50%, var(--g3-pink) 80%, transparent); opacity: .85; pointer-events: none; }
+.g3-header-glint { position: absolute; top: 0; bottom: 0; left: 0; width: 140px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 95%), transparent); animation: g3Glint 9s ease-in-out infinite; }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
+.g3-gem { filter: drop-shadow(0 2px 3px rgb(60 40 160 / 30%)); }
+.g3-logo-orb { position: absolute; top: -10px; right: -10px; width: 20px; pointer-events: none; animation: g3Bob 6s ease-in-out infinite; filter: drop-shadow(0 3px 4px rgb(30 130 180 / 35%)); }
+.g3-logo-orb > svg, .g3-menu-tag > svg, .g3-photo-shape > svg, .g3-banner-orb > svg, .g3-step-watermark > svg { display: block; width: 100%; height: auto; }
+.g3-footer-wish { display: inline-flex; align-items: center; gap: .45rem; color: var(--g3-ink); font-weight: 600; }
+.g3-footer-wish .season-label-mark { width: 16px; height: 16px; }
+
+/* A small glass orb bobbing above featured menu cards. */
+.g3-menu-tag { position: absolute; top: -12px; right: 18px; z-index: 4; width: 30px; pointer-events: none; animation: g3Bob 6s ease-in-out var(--float-delay, 0s) infinite; filter: drop-shadow(0 6px 8px rgb(60 40 160 / 28%)); }
+
+/* Steps: a tilted glass tile holding a shape, and a large faint shape in the corner. */
+.g3-step-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--g3-edge);
+  border-radius: 22px;
+  background: var(--g3-sheen), linear-gradient(150deg, var(--g3-glass-hi), var(--g3-glass));
+  box-shadow: 0 14px 26px -12px rgb(60 40 160 / 40%), var(--g3-inset);
+  transform: perspective(320px) rotateX(10deg) rotateY(-12deg);
+}
+.g3-step-shape { width: 44px; height: auto; animation: g3Bob 7s ease-in-out infinite; filter: drop-shadow(0 6px 6px rgb(60 40 160 / 25%)); }
+.g3-step-watermark { position: absolute; right: -14px; bottom: -14px; z-index: 0; width: 118px; opacity: .3; pointer-events: none; }
+[data-theme="dark"] .g3-step-watermark { opacity: .22; }
+
+/* Sections: aurora light behind the glass, so the panels have colour to frost. */
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-steps {
+  background:
+    radial-gradient(ellipse 34% 60% at 8% 30%, rgb(70 200 235 / 18%), transparent 70%),
+    radial-gradient(ellipse 34% 60% at 92% 80%, rgb(140 120 255 / 20%), transparent 70%),
+    linear-gradient(180deg, var(--g3-section-a), var(--g3-section-b));
+}
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-story {
+  background:
+    radial-gradient(ellipse 36% 55% at 22% 50%, rgb(244 114 182 / 14%), transparent 70%),
+    radial-gradient(ellipse 30% 50% at 85% 20%, rgb(140 120 255 / 16%), transparent 70%),
+    linear-gradient(180deg, var(--g3-section-b), var(--g3-section-a));
+}
+
+/* Story photo: a clear glass frame, glass shapes resting over its corners. */
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-photo { box-shadow: 0 0 0 1px rgb(255 255 255 / 85%), 0 0 0 9px rgb(255 255 255 / 40%), 0 0 0 10px rgb(106 90 224 / 18%), 0 30px 60px -24px rgb(60 40 160 / 40%); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="glass_3d"] .season-photo { box-shadow: 0 0 0 1px rgb(255 255 255 / 18%), 0 0 0 9px rgb(255 255 255 / 5%), 0 0 0 10px rgb(157 143 255 / 22%), 0 30px 60px -24px rgb(0 0 0 / 60%); }
+.g3-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.g3-photo-shape { position: absolute; animation: g3Bob 8s ease-in-out infinite; filter: drop-shadow(0 14px 16px rgb(60 40 160 / 28%)); }
+.g3-photo-shape.is-orb { top: -36px; right: -30px; width: clamp(70px, calc(7.4 * var(--vw)), 116px); }
+.g3-photo-shape.is-ring { bottom: -34px; left: -42px; width: clamp(92px, calc(9.6 * var(--vw)), 150px); animation-delay: -3s; }
+.g3-photo-shape.is-spark { top: 16%; left: -16px; width: 26px; animation-delay: -5s; }
+
+/* ── Inner pages ────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-page-figure { filter: drop-shadow(0 12px 14px rgb(60 40 160 / 22%)); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="glass_3d"] .season-page-figure { filter: drop-shadow(0 12px 16px rgb(0 0 0 / 50%)); }
+
+/* Menu banner: deep indigo glass with aurora light and a glass floor (its heading stays light). */
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-banner {
+  --g3-grid: rgb(157 143 255 / 34%);
+  background:
+    radial-gradient(ellipse 50% 90% at 15% 0%, rgb(123 108 246 / 50%), transparent 60%),
+    radial-gradient(ellipse 50% 90% at 88% 100%, rgb(54 191 224 / 38%), transparent 60%),
+    linear-gradient(160deg, #1d1850 0%, #141139 55%, #0c0a24 100%);
+}
+.g3-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.g3-banner-glow { position: absolute; width: 40%; aspect-ratio: 2; border-radius: 50%; opacity: .6; animation: g3Drift 20s ease-in-out infinite alternate; }
+.g3-banner-glow.is-violet { top: -40%; left: 30%; background: radial-gradient(ellipse, rgb(157 143 255 / 45%), transparent 65%); }
+.g3-banner-glow.is-cyan { bottom: -50%; right: 20%; background: radial-gradient(ellipse, rgb(70 200 235 / 35%), transparent 65%); animation-delay: -8s; }
+.g3-floor.is-banner { height: 55%; }
+.g3-banner-orb { position: absolute; animation: g3Bob 7s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgb(0 0 0 / 40%)); }
+.g3-banner-orb.is-a { top: 18%; left: 24%; width: 28px; }
+.g3-banner-orb.is-b { bottom: 20%; right: 26%; width: 36px; animation-delay: -3s; }
+.g3-banner-orb.is-c { top: 22%; right: 34%; width: 18px; animation-delay: -5s; }
+.g3-banner-art .season-banner-figure { filter: drop-shadow(0 0 18px rgb(140 120 255 / 35%)) drop-shadow(0 10px 14px rgb(0 0 0 / 45%)); }
+@media (max-width: 639px) { .g3-banner-orb.is-c { display: none; } }
+
+/* ── Footer: glass shapes on a glass floor under the aurora ── */
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-footer {
+  border-top: 0;
+  background: linear-gradient(180deg, var(--g3-section-a) 0%, var(--g3-section-b) 50%, var(--g3-section-a) 100%);
+}
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-footer .site-footer-accent { display: none; }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-footer-scene { height: max(130px, calc(11 * var(--vw))); }
+.g3-stage { position: relative; overflow: hidden; }
+.g3-stage-aurora {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30% 70% at 50% 85%, rgb(140 120 255 / 28%), transparent 70%),
+    radial-gradient(ellipse 25% 60% at 15% 90%, rgb(70 200 235 / 20%), transparent 70%),
+    radial-gradient(ellipse 25% 60% at 85% 90%, rgb(244 114 182 / 18%), transparent 70%);
+}
+.g3-floor.is-footer { height: 52%; }
+.g3-stage-item { position: absolute; bottom: 16%; translate: -50% 0; }
+.g3-stage-shape { position: absolute; inset: 0; animation: g3Bob 7s ease-in-out var(--float-delay, 0s) infinite; }
+.g3-stage-shadow { position: absolute; left: 12%; right: 12%; bottom: -5%; height: 12%; border-radius: 50%; background: radial-gradient(ellipse, rgb(42 36 102 / 32%), transparent 70%); }
+[data-theme="dark"] .g3-stage-shadow { background: radial-gradient(ellipse, rgb(0 0 0 / 60%), transparent 70%); }
+/* The reflection: the same shape flipped below its base, faded into the floor. */
+.g3-stage-reflection { position: absolute; inset: 0; transform: scaleY(-.55); transform-origin: 50% 100%; opacity: .22; -webkit-mask-image: linear-gradient(0deg, #000, transparent 75%); mask-image: linear-gradient(0deg, #000, transparent 75%); }
+@media (max-width: 639px) { .g3-stage-item.is-minor { display: none; } }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-footer .footer-qr-strip { border-color: var(--g3-edge); background: var(--g3-sheen), linear-gradient(150deg, var(--g3-glass-hi), var(--g3-glass)); box-shadow: var(--g3-shadow), var(--g3-inset); }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .season-footer .footer-qr-mark { color: var(--g3-ink); background: rgb(106 90 224 / 12%); border-color: var(--g3-line); }
+
+/* ── Atmosphere: small glass bubbles rising very slowly ─── */
+.g3-bubbles { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.g3-bubble {
+  position: absolute;
+  bottom: -30px;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 95%) 0 10%, rgb(255 255 255 / 0%) 26%),
+    radial-gradient(circle, rgb(123 108 246 / 0%) 52%, rgb(123 108 246 / 30%) 74%, rgb(54 191 224 / 45%) 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 55%);
+  opacity: 0;
+  animation: g3RiseUp var(--rise) linear var(--delay) infinite;
+}
+@media (max-width: 639px) { .g3-bubble:nth-child(n+6) { display: none; } }
+
+/* ── Lite motion (phones): solid glass instead of live blur, fewer moving parts ── */
+:root[data-motion="lite"] .restaurant-appearance[data-seasonal-template="glass_3d"] :is(.season-step-card, .season-menu-card, .season-card, .g3-ribbon, .btn-outline) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--g3-sheen), var(--g3-glass-solid);
+}
+:root[data-motion="lite"] .g3-shape.is-minor, :root[data-motion="lite"] .g3-bubble:nth-child(n+5) { display: none; }
+:root[data-motion="lite"] .g3-floor-grid { animation-duration: 12s; }
+:root[data-motion="lite"] .g3-blob { animation: none; }
+
+/* ── Keyframes (slow and small on purpose) ──────────────── */
+@keyframes g3Float { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-4deg); } 50% { transform: translate3d(0, -14px, 0) rotate(5deg); } }
+@keyframes g3Bob { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
+@keyframes g3Drift { from { transform: translate3d(-3%, 0, 0) scale(1); } to { transform: translate3d(4%, 3%, 0) scale(1.08); } }
+@keyframes g3Glide { from { transform: rotateX(64deg) translate3d(0, 0, 0); } to { transform: rotateX(64deg) translate3d(0, 56px, 0); } }
+@keyframes g3Glint { 0%, 55% { transform: translateX(-160px); } 100% { transform: translateX(calc(100 * var(--vw) + 160px)); } }
+@keyframes g3Appear { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@keyframes g3RiseUp { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 12% { opacity: .75; } 50% { transform: translate3d(var(--sway, 0px), calc(-55 * var(--vh)), 0); } 88% { opacity: .3; } 100% { opacity: 0; transform: translate3d(0, calc(-110 * var(--vh)), 0); } }
+
+/* ── Reduced motion: still glass, nothing drifting ──────── */
+@media (prefers-reduced-motion: reduce) {
+  .g3-blob, .g3-floor-grid, .g3-shape, .g3-shape-float, .g3-header-glint, .g3-menu-tag, .g3-step-shape, .g3-photo-shape, .g3-logo-orb, .g3-banner-glow, .g3-banner-orb, .g3-stage-shape { animation: none !important; }
+  .g3-shape { transform: none; transition: none; }
+  .g3-header-glint { display: none; }
+  .g3-bubble { animation: none; opacity: .45; transform: translateY(calc(var(--still-y) * -1)); }
+}

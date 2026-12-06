@@ -45,6 +45,24 @@ function LotusMark({ className }: { className: string }) {
   </svg>
 }
 
+/** A spotted mushroom (Wonderful Cartoon). */
+function MushroomGlyph({ className }: { className: string }) {
+  return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <path d="M2.5 12.5C2.5 3.5 21.5 3.5 21.5 12.5Q12 15 2.5 12.5Z" />
+    <path d="M9.5 22Q9 16.5 10 14H14Q15 16.5 14.5 22Z" opacity=".6" />
+    <circle cx="8" cy="8.6" r="1.6" fill="var(--bg-surface, #fff)" /><circle cx="14.4" cy="7.2" r="1.3" fill="var(--bg-surface, #fff)" />
+  </svg>
+}
+
+/** A glass cube seen from above, its top face lit (Glass 3D). */
+function GlassCubeMark({ className }: { className: string }) {
+  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+    <path d="M12 2 21 7v10l-9 5-9-5V7Z" fill="currentColor" opacity=".3" />
+    <path d="M12 2 21 7l-9 5-9-5Z" fill="currentColor" opacity=".7" />
+    <path d="M12 2 21 7v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+}
+
 /** A lotus-bud tower of Angkor Wat on its base, tiers picked out (Angkor Wat). */
 function TowerMark({ className }: { className: string }) {
   return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
@@ -69,6 +87,8 @@ export function SeasonalIcon({ template, className = 'size-5' }: { template: Sea
   if (template === 'new_year') return <BurstMark className={className} />
   if (template === 'pchum_ben') return <LotusMark className={className} />
   if (template === 'angkor_wat') return <TowerMark className={className} />
+  if (template === 'glass_3d') return <GlassCubeMark className={className} />
+  if (template === 'wonder_cartoon') return <MushroomGlyph className={className} />
   if (template === 'water_festival') return <LotusLampMark className={className} />
   return <LanternMark className={className} />
 }

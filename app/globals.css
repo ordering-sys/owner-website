@@ -634,6 +634,8 @@ html[data-motion="lite"] .site-splash-logo { animation: none; }
 .restaurant-appearance[data-seasonal-template="water_festival"] .seasonal-ornament { animation-name: seasonalWaves; }
 .restaurant-appearance[data-seasonal-template="pchum_ben"] .seasonal-ornament { animation-name: seasonalLantern; animation-duration: 9s; }
 .restaurant-appearance[data-seasonal-template="angkor_wat"] .seasonal-ornament { animation-name: seasonalLantern; animation-duration: 10s; }
+.restaurant-appearance[data-seasonal-template="glass_3d"] .seasonal-ornament { animation-name: seasonalStars; animation-duration: 10s; }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .seasonal-ornament { animation-name: seasonalFlower; animation-duration: 8s; }
 @media (prefers-reduced-motion: reduce) { .restaurant-appearance[data-seasonal-template] .seasonal-ornament { animation: none; } }
 
 [data-theme="light"] .hero-bg {
@@ -1228,6 +1230,16 @@ html[data-motion="lite"] .site-splash-logo { animation: none; }
 .footer-bottom {
   border-top: 1px solid var(--bg-border);
   background: var(--bg-base);
+}
+/* Room under the last footer line for what floats over the page bottom: the phone nav bar
+   (below lg) and the cart button (only while it is shown), so neither covers the copyright or
+   legal links. No room is kept when nothing floats there, so the page ends at the footer. */
+@media (width < 64rem) {
+  .footer-bottom { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+  body:has(.cart-trigger) .footer-bottom { padding-bottom: calc(8.75rem + env(safe-area-inset-bottom, 0px)); }
+}
+@media (width >= 64rem) {
+  body:has(.cart-trigger) .footer-bottom { padding-bottom: 5.5rem; }
 }
 
 @media (max-width: 639px) {

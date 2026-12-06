@@ -4,6 +4,8 @@ import { distanceMeters, validCoordinates, type LocationFix } from './location'
 
 const closedMessage = 'This restaurant is not accepting orders right now. Please ask a staff member. / ហាងមិនទាន់អាចទទួលការកុម្ម៉ង់បានទេ។ សូមទាក់ទងបុគ្គលិក។'
 
+const tableLockedMessage = 'This table is not taking orders right now. Please ask a staff member for another table. / តុនេះមិនទាន់ទទួលការកុម្ម៉ង់ទេ។ សូមសុំបុគ្គលិកសម្រាប់តុផ្សេង។'
+
 export async function resolveTableAccess(number: string, token: string) {
   if (typeof number !== 'string' || typeof token !== 'string' || !number.trim() || !token.trim() || number.length > 100 || token.length > 256) throw new Error('Scan a valid table QR code. / សូមស្កេន QR កូដតុ។')
   const db = createAdminClient()
@@ -21,6 +23,15 @@ export async function resolveTableAccess(number: string, token: string) {
   const { data: plan, error: planError } = await db
     .rpc('platform_restaurant_plan', { p_restaurant_id: restaurant.id }).maybeSingle()
   if (planError || !plan) throw new Error(closedMessage)
+  // After a downgrade, only the oldest open tables up to the plan's allowance take orders.
+  // Same rule as admin-dashboard/lib/plan-lock.ts; keep the two in step.
+  const tableLimit = Number((plan as { table_limit?: unknown }).table_limit)
+  if (!Number.isFinite(tableLimit)) throw new Error(closedMessage)
+  const { data: allowed, error: allowedError } = await db.from('tables').select('id')
+    .eq('restaurant_id', table.restaurant_id).eq('active', true)
+    .order('created_at', { ascending: true }).order('id', { ascending: true }).limit(Math.max(0, tableLimit))
+  if (allowedError) throw new Error(closedMessage)
+  if (!(allowed ?? []).some(row => row.id === table.id)) throw new Error(tableLockedMessage)
   // planId lets callers apply what the plan unlocks (custom colours, seasonal templates).
   return { ...table, restaurant: { id: restaurant.id, name: restaurant.name }, planId: String((plan as { plan_id?: unknown }).plan_id ?? '') }
 }

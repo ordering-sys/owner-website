@@ -39,7 +39,7 @@ function fixture() {
   const sent = [], wifiReads = []
   let missingSugar = false
   // Current plan per restaurant, as returned by platform_restaurant_plan (null = ended).
-  const plans = { a: { plan_name: 'Standard', days_left: 20 }, b: { plan_name: 'Standard', days_left: 20 } }
+  const plans = { a: { plan_name: 'Standard', days_left: 20, table_limit: 10 }, b: { plan_name: 'Standard', days_left: 20, table_limit: 10 } }
   let planError = null
   const db = { rpc(name, args) {
     assert.equal(name, 'platform_restaurant_plan')

@@ -22,16 +22,22 @@ const location = load('lib/location.ts')
 const table = { id: 'table-id', restaurant_id: 'restaurant-a', number: 'T1', active: true, latitude: 11.5564, longitude: 104.9282, radius_meters: 100 }
 const fix = { latitude: table.latitude, longitude: table.longitude, accuracy: 20 }
 
-function access(row = table, databaseError = null) {
+function access(row = table, databaseError = null, allowedIds = [table.id]) {
   const filters = {}
   const query = {
     select: () => query,
     eq: (key, value) => { filters[key] = value; return query },
     maybeSingle: async () => ({ data: row, error: databaseError }),
   }
+  // The plan's table allowance: the oldest open tables of the restaurant (this table among them).
+  const allowedTables = {
+    select: () => allowedTables, eq: () => allowedTables, order: () => allowedTables, limit: () => allowedTables,
+    then: (resolve, reject) => Promise.resolve({ data: allowedIds.map(id => ({ id })), error: null }).then(resolve, reject),
+  }
+  let tableQueries = 0
   const { checkTableAccess } = load('lib/table-access.ts', {
     'server-only': {}, './location': location,
-    '@/lib/supabase/admin': { createAdminClient: () => ({ rpc: () => ({ maybeSingle: async () => ({ data: { plan_name: 'Standard' }, error: null }) }), from: name => name === 'tables' ? query : {
+    '@/lib/supabase/admin': { createAdminClient: () => ({ rpc: () => ({ maybeSingle: async () => ({ data: { plan_name: 'Standard', table_limit: 10 }, error: null }) }), from: name => name === 'tables' ? (tableQueries++ === 0 ? query : allowedTables) : {
       select() { return this }, eq() { return this }, maybeSingle: async () => ({ data: { id: 'restaurant-a', name: 'A', status: 'active', operations_enabled: true }, error: null }),
     } }) },
   })
@@ -112,4 +118,8 @@ test('guest Wi-Fi details are returned only after table access succeeds', async 
   })
   assert.equal((await denied.getGuestWifi('T1', 'invalid', fix)).success, false)
   assert.equal(secretReads, 0)
+})
+
+test('refuses a table beyond the plan allowance after a downgrade', async () => {
+  await assert.rejects(access(table, null, ['older-table']).checkTableAccess('T1', 'secret', fix), /not taking orders right now/)
 })

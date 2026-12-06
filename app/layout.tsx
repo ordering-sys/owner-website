@@ -8,6 +8,9 @@ import './chinese-new-year.css'
 import './khmer-new-year.css'
 import './pchum-ben.css'
 import './angkor-wat.css'
+import './glass-3d.css'
+import './wonder-cartoon.css'
+import './valentine.css'
 import { ThemeProvider } from '@/lib/theme-context'
 import { THEME_BOOT_SCRIPT } from '@/lib/theme-boot'
 import { MOTION_BOOT_SCRIPT } from '@/lib/motion-boot'
@@ -70,11 +73,11 @@ export default function RootLayout({
     >
       <head>
         <meta name="google" content="notranslate" />
-        {/* Applies the saved/system theme before first paint, so light mode never flashes dark. */}
+        {/* Applies the saved/system theme before first paint, so light mode never flashes dark. Constant script, no user data. safe-anything:ignore */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-        {/* Picks the "lite" seasonal motion profile on phones and low-power devices before first paint. */}
+        {/* Picks the "lite" seasonal motion profile on phones and low-power devices before first paint. Constant script, no user data. safe-anything:ignore */}
         <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
-        {/* Scales the whole page uniformly on screens wider than 1440px, before the first paint. */}
+        {/* Scales the whole page uniformly on screens wider than 1440px, before the first paint. Constant script, no user data. safe-anything:ignore */}
         <script dangerouslySetInnerHTML={{ __html: PAGE_SCALE_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col notranslate" translate="no">

@@ -243,8 +243,8 @@
 .xmas-twinkle { animation: xmasTwinkle 5s ease-in-out infinite; }
 .xmas-twinkle-alt { animation: xmasTwinkle 6.5s ease-in-out -2.5s infinite; }
 /* Zero-size anchor on the logo's right edge; the bauble hangs down so it overlaps the bottom corner. */
-.xmas-logo-bauble { position: absolute; right: -2px; bottom: 16px; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); }
-.xmas-logo-bauble .orn-pendulum { left: 0; top: 0; animation-duration: 4s; }
+/* A Santa hat worn at an angle on the top-left of the logo. */
+.xmas-logo-hat { position: absolute; top: -15px; left: -12px; width: 34px; aspect-ratio: 64 / 52; transform: rotate(-16deg); transform-origin: 70% 80%; pointer-events: none; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 25%)); }
 
 /* ── Snowfall (Snowfall.tsx) ─────────────────────────────
    Fixed layer below positioned content: cards z-20, hero text z-2, header z-50. */
@@ -322,18 +322,37 @@
 
 /* Page-scene and banner-figure layout is shared by all templates: app/seasonal.css. */
 
-/* Menu banner: winter night with lights, stars, a snow bank and both characters.
-   The banner keeps its light heading colour, so the background stays dark in both themes. */
+/* Menu banner: festive red with lights, drifting snowflakes, snowy hills, the decorated tree and
+   its gifts, a snow-capped pine and the waving snowman. The heading stays white on the red
+   (#a51d2b and darker: 7:1+), in both themes. */
 .restaurant-appearance[data-seasonal-template="christmas"] .season-banner {
   background:
-    radial-gradient(ellipse at 50% 115%, rgb(242 201 122 / 18%), transparent 60%),
-    linear-gradient(165deg, #1b4a3a 0%, #0f2a21 55%, #0a1c16 100%);
+    radial-gradient(ellipse 60% 90% at 50% 0%, rgb(255 140 140 / 22%), transparent 70%),
+    repeating-linear-gradient(45deg, rgb(0 0 0 / 4%) 0 2px, transparent 2px 16px),
+    repeating-linear-gradient(-45deg, rgb(0 0 0 / 4%) 0 2px, transparent 2px 16px),
+    linear-gradient(170deg, #b8222f 0%, #a51d2b 55%, #84131e 100%);
 }
 .xmas-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .xmas-banner-lights { position: absolute; top: 0; left: 0; right: 0; height: 20px; color: #7cc79e; }
-.xmas-banner-stars { opacity: .7; animation: xmasTwinkle 6s ease-in-out infinite; }
-.xmas-banner-scene { color: #06150f; bottom: 12px; }
-.xmas-banner-drift { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 34px; transform: scaleY(-1); }
+.xmas-banner-lights { color: #ffd98a; }
+/* Snowy hills along the bottom; height follows the width so the hills keep their shape. */
+.xmas-banner-hills { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(46px, calc(8.5 * var(--vw)), 140px); }
+/* Snowflakes drifting slowly down (composited transform only). */
+.xmas-banner-flake { position: absolute; top: -16px; aspect-ratio: 1; color: #fff; opacity: .75; animation: xmasBannerFall var(--fall) linear var(--delay) infinite; }
+.xmas-banner-flake > svg { display: block; }
+@keyframes xmasBannerFall { 0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; } 10% { opacity: .8; } 90% { opacity: .8; } 100% { transform: translate3d(14px, 230px, 0) rotate(160deg); opacity: 0; } }
+/* The tree with its gifts at the left, a snowy pine and the snowman at the right. */
+.xmas-banner-art .season-banner-figure { filter: drop-shadow(0 6px 8px rgb(80 0 10 / 35%)); }
+.xmas-banner-gifts { position: absolute; bottom: 6px; left: calc(max(4%, calc((100% - 1100px) / 2)) + 108px); height: 40%; aspect-ratio: 150 / 112; filter: drop-shadow(0 5px 6px rgb(80 0 10 / 30%)); }
+.xmas-banner-pine { position: absolute; bottom: 12px; right: calc(max(4%, calc((100% - 1100px) / 2)) + 150px); height: 48%; aspect-ratio: 64 / 120; }
+.xmas-banner-snowman { transform-origin: 50% 100%; }
+@media (min-width: 768px) {
+  .xmas-banner-art .season-banner-figure { bottom: 4px; height: 82%; }
+  .xmas-banner-art .xmas-banner-snowman { height: 78%; animation: seasonPopIn .8s cubic-bezier(.2, .8, .3, 1.25) .25s both, xmasSnowmanSway 5s ease-in-out 1.2s infinite alternate; }
+  .xmas-banner-gifts { left: calc(max(4%, calc((100% - 1100px) / 2)) + 9%); }
+}
+@keyframes xmasSnowmanSway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@media (max-width: 767px) { .xmas-banner-gifts, .xmas-banner-pine { display: none; } .xmas-banner-flake:nth-child(n+6) { display: none; } }
 
 /* ── Page scenes (PageScenes.tsx) ───────────────────────────
    Each moving part pivots on its own box. Loops are 3s or slower and only
@@ -659,7 +678,7 @@
   .xmas-ribbon-flake, .xmas-step-badge, .xmas-step-badge-art, .xmas-twinkle, .xmas-twinkle-alt { animation: none; }
   .xmas-step-badge::after { animation: none; opacity: 0; }
   .xmas-snowman-body, .xmas-snowman-arm, .xmas-snowman-hat, .xmas-snowman-scarf,
-  .xmas-blink, .xmas-sleigh-bob, .xmas-banner-stars,
+  .xmas-blink, .xmas-sleigh-bob, .xmas-banner-flake, .xmas-banner-snowman,
   .xmas-reindeer, .xmas-sleigh-dust, .xmas-bough-bow, .xmas-holly, .xmas-wreath-sway,
   .xmas-photo-decor .xmas-bulb, .xmas-bough .xmas-bulb, .xmas-deer-legs { animation: none; }
   .xmas-scene, .xmas-scene * { animation: none !important; }

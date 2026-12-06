@@ -1,10 +1,11 @@
+import type { CSSProperties } from 'react'
 import type { Lang } from '@/lib/i18n'
-import { BannerStars, ChristmasBannerScene } from '@/components/site/seasonal/BannerScenes'
 import { christmasCorners } from '@/components/site/seasonal/CornerOrnaments'
 import { t } from '@/lib/i18n'
-import { ChristmasCandle, ChristmasGift, ChristmasLights, ChristmasSnowDrift, ChristmasSnowflake, ChristmasTree } from '@/components/site/christmas/ChristmasArt'
-import { CocoaMug, GingerbreadHouse, GingerbreadMan, RobinSignpost, SnowyMailbox, SwingingLantern, TwinkleTree, WingedLetter } from '@/components/site/christmas/PageScenes'
+import { ChristmasCandle, ChristmasGift, ChristmasLights, ChristmasSnowflake, ChristmasTree } from '@/components/site/christmas/ChristmasArt'
+import { GingerbreadHouse, RobinSignpost, SnowyMailbox, SwingingLantern, TwinkleTree, WingedLetter } from '@/components/site/christmas/PageScenes'
 import { ChristmasHeroScene } from '@/components/site/christmas/ChristmasHeroScene'
+import { FestiveTree, GiftStack, SantaHat, SnowHills, SnowyPine, WavingSnowman } from '@/components/site/christmas/FestiveBanner'
 import { HangingOrb } from '@/components/site/seasonal/Ornaments3D'
 import { ChristmasHolly, ChristmasPhotoDecor } from '@/components/site/christmas/SectionDecor'
 import { CandyCaneRule } from '@/components/site/seasonal/HeadingRules'
@@ -72,16 +73,20 @@ export function ChristmasPageArt({ scene }: { scene: PageScene }) {
   </div>
 }
 
-/** Winter-night menu banner: lights, stars, pine woods with a cottage and a chapel, a snow bank,
- *  a gingerbread man and a mug of cocoa. */
+/* Snowflakes drifting down the banner: [left %, size px, fall seconds, delay seconds]. */
+const bannerFlakes = [[9, 18, 9, -1], [22, 13, 11, -6], [37, 22, 10, -3], [51, 15, 12, -8], [63, 20, 9, -5], [76, 14, 11, -2], [88, 18, 10, -7]]
+
+/** Festive red menu banner: lights along the top, drifting snowflakes, snowy hills, a decorated
+ *  tree with its gifts, a snow-capped pine and a snowman in a Santa hat waving both mittens. */
 export function ChristmasBannerArt() {
   return <div className="xmas-banner-art" aria-hidden="true">
     <ChristmasLights className="xmas-banner-lights" />
-    <BannerStars className="xmas-banner-stars" />
-    <ChristmasBannerScene className="xmas-banner-scene" />
-    <ChristmasSnowDrift className="xmas-banner-drift" />
-    <span className="season-banner-figure is-left" style={{ aspectRatio: '100 / 130' }}><GingerbreadMan className="size-full" /></span>
-    <span className="season-banner-figure is-right" style={{ aspectRatio: '110 / 130' }}><CocoaMug className="size-full" /></span>
+    {bannerFlakes.map(([left, size, fall, delay]) => <span key={left} className="xmas-banner-flake" style={{ left: `${left}%`, width: size, '--fall': `${fall}s`, '--delay': `${delay}s` } as CSSProperties}><ChristmasSnowflake className="size-full" /></span>)}
+    <SnowHills className="xmas-banner-hills" />
+    <span className="xmas-banner-pine"><SnowyPine className="size-full" /></span>
+    <span className="xmas-banner-gifts"><GiftStack className="size-full" /></span>
+    <span className="season-banner-figure is-left xmas-banner-tree" style={{ aspectRatio: '120 / 172' }}><FestiveTree className="size-full" /></span>
+    <span className="season-banner-figure is-right xmas-banner-snowman" style={{ aspectRatio: '150 / 172' }}><WavingSnowman className="size-full" /></span>
   </div>
 }
 
@@ -92,9 +97,9 @@ export function ChristmasHeaderLights() {
   return <ChristmasLights className="xmas-header-lights" />
 }
 
-/** Glass bauble hanging from the logo's corner. */
-export function ChristmasLogoBauble() {
-  return <span className="xmas-logo-bauble" aria-hidden="true"><HangingOrb color="berry" size="15px" length="3px" /></span>
+/** A Santa hat worn at a jaunty angle on the shop logo. */
+export function ChristmasLogoHat() {
+  return <span className="xmas-logo-hat" aria-hidden="true"><SantaHat className="size-full" /></span>
 }
 
 export function ChristmasFooterWish({ lang }: { lang: Lang }) {
@@ -116,6 +121,6 @@ export const christmasDecor: SeasonalDecor = {
   FooterScene: ChristmasVillage,
   FooterWish: ChristmasFooterWish,
   HeaderAccent: ChristmasHeaderLights,
-  LogoMark: ChristmasLogoBauble,
+  LogoMark: ChristmasLogoHat,
   Atmosphere: Snowfall,
 }
