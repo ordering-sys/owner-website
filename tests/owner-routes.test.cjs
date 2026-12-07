@@ -75,7 +75,7 @@ test('without a table QR, the site layout remains and Home shows its own scan pr
     react: React,
     'next/navigation': { useSearchParams: () => new URLSearchParams(), usePathname: () => '/' },
     'lucide-react': { LoaderCircle: () => null, QrCode: () => null },
-    '@/types/restaurant-actions': { getRestaurantVisit: () => { throw new Error('Should not fetch without QR') } },
+    '@/types/restaurant-actions': { getRestaurantPage: () => { throw new Error('Should not fetch without QR') } },
     '@/lib/theme-context': { useTheme: () => ({ lang: 'en' }) },
       '@/lib/dedupe-guest-request': { dedupeGuestRequest: (_key, load) => load() },
     '@/lib/public-appearance': { publicAppearanceStyle: () => ({}) },

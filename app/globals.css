@@ -1372,6 +1372,8 @@ html[data-motion="lite"] .site-splash-logo { animation: none; }
   to { clip-path: circle(150% at var(--theme-x, 50%) var(--theme-y, 0%)); }
 }
 @media (prefers-reduced-motion: reduce) { ::view-transition-new(root) { animation: none; } }
+/* Set by lib/theme-transition.ts during a theme switch: no colour fades, so the reveal shows the real new theme. */
+.theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 /* Order tracking (components/site/tracking/StatusVisuals.tsx). Transform/opacity only; SVGs are static. */
 .track-hero {
   position: relative; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%;

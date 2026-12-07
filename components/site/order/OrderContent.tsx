@@ -31,7 +31,7 @@ export default function OrderContent() {
   const { visit, template } = useRestaurant()
   const decor = seasonalDecorFor(template)
   const themed = decor !== null
-  const { items: menuItems, loading, error: menuError, reload: loadMenu } = useGuestMenu(table, token)
+  const { items: menuItems, loading, error: menuError, reload: loadMenu } = useGuestMenu()
   useSplashHold(loading)
   const [selectedCategory,  setSelectedCategory]  = useState<string>('all')
   const [detailItem,        setDetailItem]        = useState<MenuItem | null>(null)

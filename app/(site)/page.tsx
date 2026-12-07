@@ -28,7 +28,7 @@ export default function OwnerHome() {
   const { lang } = useTheme()
   const qs = tableQs(table, token)
   const restaurant = visit?.restaurant
-  const { items, loading } = useGuestMenu(table, token)
+  const { items, loading } = useGuestMenu()
   useSplashHold(loading)
   const featuredItems = items.filter(item => item.available).slice(0, 4)
 

@@ -77,7 +77,9 @@ function fixture() {
   const access = load('lib/table-access.ts', { 'server-only': {}, '@/lib/supabase/admin': database, './location': location })
   const sugar = load('lib/sugar.ts')
   const notify = { sendRestaurantTelegram: async (tenant, message) => { sent.push({ tenant, message }); return true } }
-  const visit = load('types/restaurant-actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/sugar': sugar, '@/lib/location': location, '@/lib/shop-images': load('lib/shop-images.ts') })
+  const actions = load('types/restaurant-actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/sugar': sugar, '@/lib/location': location, '@/lib/shop-images': load('lib/shop-images.ts') })
+  // The site loads a table page with one action; these read its two halves so each check stays focused.
+  const visit = { ...actions, getRestaurantVisit: async (n, t) => (await actions.getRestaurantPage(n, t)).visit, getGuestMenu: async (n, t) => (await actions.getRestaurantPage(n, t)).menu }
   const orders = load('types/order/actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/sugar': sugar, '@/lib/telegram': notify })
   const tracking = load('app/(site)/tracking/[id]/actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database, '@/lib/telegram': notify })
   const wifi = load('types/table-access-actions.ts', { '@/lib/table-access': access, '@/lib/supabase/admin': database })
@@ -221,4 +223,20 @@ test('Telegram uses the bot a restaurant admin connected in the admin dashboard'
   secrets.NEXTAUTH_SECRET = 'different-secret'
   assert.equal(await telegram.sendRestaurantTelegram('a', 'Wrong key'), false)
   assert.equal(deliveries.length, 1, 'paused alerts and wrong keys never fall back to another chat')
+})
+
+test('one page call verifies the QR once and returns only that restaurant’s visit and menu', async () => {
+  const f = fixture()
+  const a = await f.visit.getRestaurantPage('T1', 'token-a')
+  assert.equal(a.visit.data.restaurant.name, 'Restaurant A')
+  assert.deepEqual(a.menu.data.map(row => row.id), ['item-a'])
+  assert(!JSON.stringify(a).includes('a-secret') && !JSON.stringify(a).includes('chat-a'))
+  assert.deepEqual((await f.visit.getRestaurantPage('T1', 'token-b')).menu.data.map(row => row.id), ['item-b'])
+  const wrong = await f.visit.getRestaurantPage('T1', 'wrong-token')
+  assert(wrong.visit.error && wrong.menu.error && !wrong.visit.data && !wrong.menu.data)
+  f.plans.a = null
+  const closed = await f.visit.getRestaurantPage('T1', 'token-a')
+  assert(closed.visit.error && !closed.menu.data, 'an ended plan hides both the shop and its menu')
+  f.setMissingSugar(true)
+  assert.deepEqual((await f.visit.getRestaurantPage('T1', 'token-b')).menu.data.map(row => row.id), ['item-b'], 'menu fallback still works')
 })

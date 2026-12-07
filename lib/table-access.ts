@@ -13,15 +13,16 @@ export async function resolveTableAccess(number: string, token: string) {
     .select('id, number, restaurant_id, active, latitude, longitude, radius_meters')
     .eq('number', number).eq('token', token).eq('active', true).maybeSingle()
   if (error || !table || !table.restaurant_id) throw new Error('This QR code is unavailable. Please ask a staff member. / សូមទាក់ទងបុគ្គលិក។')
-  const { data: restaurant, error: restaurantError } = await db.from('platform_restaurants')
-    .select('id, name, status, operations_enabled').eq('id', table.restaurant_id).maybeSingle()
+  // The shop must be open and have a current plan (see admin-dashboard PLAN-ENFORCEMENT-SETUP.sql).
+  // Both depend only on the table's restaurant, so they are read together.
+  // Guests see the same closed message; billing details stay private.
+  const [{ data: restaurant, error: restaurantError }, { data: plan, error: planError }] = await Promise.all([
+    db.from('platform_restaurants').select('id, name, status, operations_enabled').eq('id', table.restaurant_id).maybeSingle(),
+    db.rpc('platform_restaurant_plan', { p_restaurant_id: table.restaurant_id }).maybeSingle(),
+  ])
   if (restaurantError || !restaurant || restaurant.status !== 'active' || restaurant.operations_enabled !== true) {
     throw new Error(closedMessage)
   }
-  // The shop must also have a current plan (see admin-dashboard PLAN-ENFORCEMENT-SETUP.sql).
-  // Guests see the same closed message; billing details stay private.
-  const { data: plan, error: planError } = await db
-    .rpc('platform_restaurant_plan', { p_restaurant_id: restaurant.id }).maybeSingle()
   if (planError || !plan) throw new Error(closedMessage)
   // After a downgrade, only the oldest open tables up to the plan's allowance take orders.
   // Same rule as admin-dashboard/lib/plan-lock.ts; keep the two in step.
