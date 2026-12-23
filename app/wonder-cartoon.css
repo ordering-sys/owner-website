@@ -1,0 +1,375 @@
+/* ═══════════════════════════════════════════════════════════
+   WONDERFUL CARTOON template — "Storybook World"
+   A sunny cartoon valley by day (puffy clouds, snowy peaks, round trees, little pagodas, a
+   winding road, a cozy cottage, spotted mushrooms, butterflies) that becomes an enchanted
+   glowing forest by night in dark mode. Available all year.
+   Markup: components/site/wonder-cartoon/*. Only active under
+   .restaurant-appearance[data-seasonal-template="wonder_cartoon"].
+   Shared motion and layout: app/seasonal.css.
+
+   Mood: cheerful and soft. Cards look like storybook stickers (rounded, outlined, a solid
+   offset shadow); buttons are chunky "toy" buttons.
+
+   Contrast (WCAG AA): navy ink #26304f is 12:1 on the cream cards; white on the coral button
+   #c94a3a is 4.9:1; #ece9ff 13:1 on the night cards. Scene colours are decoration only.
+
+   Motion: clouds, butterflies, fireflies and petals are HTML layers animated with
+   transform/opacity (composited); the SVG drawings never animate.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Tokens: day (light mode) ───────────────────────────── */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] {
+  --wc-ink: #26304f;
+  --wc-coral: #c94a3a;
+  --wc-card: #fffdf8;
+  --wc-outline: rgb(38 48 79 / 78%);
+  --wc-offset: rgb(38 48 79 / 16%);
+  --wc-section-a: #f2faff;
+  --wc-section-b: #f3fbef;
+  /* The valley by day. */
+  --wc-sky-a: #86d4f7;
+  --wc-sky-b: #d9f3ff;
+  --wc-cloud: #ffffff;
+  --wc-cloud-shade: #d3ebf8;
+  --wc-mountain-far: #c4e6f4;
+  --wc-mountain: #a3d3e3;
+  --wc-mountain-shade: #84bccf;
+  --wc-snow: #ffffff;
+  --wc-hill-far: #9edcb2;
+  --wc-hill: #6cc893;
+  --wc-grass: #86d46f;
+  --wc-grass-dark: #4fae5a;
+  --wc-road: #f6f1e8;
+  --wc-road-edge: #dccfb8;
+  --wc-flower: #ff9a4d;
+  --wc-flower-2: #ff6f8e;
+  --wc-tree-coral: #ff8576;
+  --wc-tree-green: #5cc27a;
+  --wc-tree-lime: #b6dd52;
+  --wc-trunk: #9a6b4f;
+  --wc-pagoda: #ee7a7a;
+  --wc-pagoda-roof: #c9505a;
+  --wc-house-wall: #6fa3a8;
+  --wc-house-wall-light: #86b9bd;
+  --wc-house-roof: #f0a08e;
+  --wc-house-roof-dark: #d97f6d;
+  --wc-house-trim: #fff6ee;
+  --wc-brick: #c8705e;
+  --wc-window: #fff0c4;
+  --wc-door: #e0745f;
+  --wc-mush-cap: #ff6f8e;
+  --wc-mush-cap-dark: #d94f74;
+  --wc-mush-spot: #fff4f7;
+  --wc-mush-stem: #fff1df;
+  --wc-mush-gill: #f4cfc0;
+  --wc-haze: #e4f5ff;
+  --wc-butterfly: #ffb347;
+  --wc-butterfly-2: #ffd27a;
+  --wc-butterfly-body: #5a3b2e;
+  --seasonal-glare: rgb(255 255 255 / 45%);
+  --seasonal-shadow-hover: 7px 9px 0 var(--wc-offset);
+  --orn-gold: var(--wc-coral);
+}
+
+/* ── Tokens: the enchanted forest (dark mode) ───────────── */
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="wonder_cartoon"], .wc-night {
+  --wc-ink: #ece9ff;
+  --wc-card: #1c2152;
+  --wc-outline: rgb(170 178 255 / 38%);
+  --wc-offset: rgb(0 0 0 / 45%);
+  --wc-section-a: #0e1238;
+  --wc-section-b: #121a3c;
+  --wc-sky-a: #0b1036;
+  --wc-sky-b: #2b2a6b;
+  --wc-cloud: #4b4f8c;
+  --wc-cloud-shade: #353a73;
+  --wc-mountain-far: #2c3a7c;
+  --wc-mountain: #222f68;
+  --wc-mountain-shade: #19234f;
+  --wc-snow: #c8d4ff;
+  --wc-hill-far: #1d4a5e;
+  --wc-hill: #17394c;
+  --wc-grass: #1c4a3f;
+  --wc-grass-dark: #133528;
+  --wc-road: #c3bddc;
+  --wc-road-edge: #8a84ae;
+  --wc-flower: #ffb36b;
+  --wc-flower-2: #ff79b0;
+  --wc-tree-coral: #c6527c;
+  --wc-tree-green: #2f806a;
+  --wc-tree-lime: #5d903b;
+  --wc-trunk: #4a3428;
+  --wc-pagoda: #a3476a;
+  --wc-pagoda-roof: #7a2f55;
+  --wc-house-wall: #3d5a7a;
+  --wc-house-wall-light: #4a6b8c;
+  --wc-house-roof: #8a5a7a;
+  --wc-house-roof-dark: #6a4060;
+  --wc-house-trim: #d8d0f0;
+  --wc-brick: #6a3a3a;
+  --wc-window: #ffd96a;
+  --wc-door: #8a4a5a;
+  --wc-mush-cap: #ff5fa8;
+  --wc-mush-cap-dark: #c23a80;
+  --wc-mush-spot: #ffe6f6;
+  --wc-mush-stem: #f2e6ff;
+  --wc-mush-gill: #d9b6e6;
+  --wc-haze: #34397e;
+  --wc-butterfly: #7fe8ff;
+  --wc-butterfly-2: #c9a8ff;
+  --wc-butterfly-body: #20264a;
+  --seasonal-glare: rgb(255 255 255 / 8%);
+}
+
+/* ── Hero background, buttons, nav ──────────────────────── */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .hero-bg { background-color: var(--wc-sky-b); background-image: linear-gradient(180deg, var(--wc-sky-a) 0%, var(--wc-sky-b) 70%); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .hero-bg::before { background-image: none; }
+
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .btn-primary:not(:disabled) {
+  background: linear-gradient(180deg, #e2604e, #c94a3a);
+  color: #fff;
+  box-shadow: 0 4px 0 #8f2f24, 0 12px 20px -8px rgb(201 74 58 / 55%), inset 0 1px 0 rgb(255 255 255 / 30%);
+}
+/* Toy buttons: they rise a little on hover and press down onto their lip when tapped. */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] :is(.btn-primary, .btn-outline, .season-category) { transition: transform .16s cubic-bezier(.3, .7, .4, 1.4), box-shadow .16s ease, border-color .16s ease, color .16s ease; }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] :is(.btn-primary, .btn-outline, .season-category):not(:disabled):hover { transform: translateY(-2px); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] :is(.btn-primary, .btn-outline, .season-category):not(:disabled):active { transform: translateY(3px); transition-duration: .06s; }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] :is(.btn-primary, .btn-outline, .season-category):focus-visible { outline: 3px solid var(--wc-coral); outline-offset: 3px; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="wonder_cartoon"] :is(.btn-primary, .btn-outline, .season-category):focus-visible { outline-color: #ffd45c; }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .btn-outline:not(:disabled):active, .restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-category:not(:disabled):active { box-shadow: 0 0 0 var(--wc-offset); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .btn-primary:not(:disabled):hover { box-shadow: 0 6px 0 #8f2f24, 0 16px 24px -8px rgb(201 74 58 / 60%), inset 0 1px 0 rgb(255 255 255 / 35%); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .btn-primary:not(:disabled):active { box-shadow: 0 1px 0 #8f2f24, inset 0 1px 0 rgb(255 255 255 / 30%); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .btn-outline { background: var(--wc-card); color: var(--wc-ink); border: 2px solid var(--wc-outline); box-shadow: 0 3px 0 var(--wc-offset); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .btn-outline:hover { border-color: var(--wc-coral); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .nav-link.is-active { background: rgb(201 74 58 / 10%); box-shadow: inset 0 -3px 0 var(--wc-coral); }
+
+/* ── Cards: storybook stickers ──────────────────────────── */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] :is(.season-step-card, .season-menu-card, .season-card) {
+  border: 2px solid var(--wc-outline);
+  border-radius: 22px;
+  background: var(--wc-card);
+  box-shadow: 5px 6px 0 var(--wc-offset);
+  isolation: isolate;
+}
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-step-card { z-index: 2; }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-step-row { position: relative; overflow: hidden; }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-step-row > span:first-child { color: var(--wc-ink); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-chip { color: var(--wc-ink); background: rgb(255 133 118 / 18%); box-shadow: inset 0 0 0 2px var(--wc-outline); }
+
+/* About quote: a night-sky page from the storybook. */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-quote {
+  border: 2px solid rgb(170 178 255 / 35%) !important;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 12% 20%, rgb(255 255 255 / 70%) 0 1px, transparent 2px),
+    radial-gradient(circle at 34% 70%, rgb(255 255 255 / 60%) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 24%, rgb(255 255 255 / 70%) 0 1.4px, transparent 2.4px),
+    radial-gradient(circle at 88% 30%, rgb(255 230 140 / 45%), transparent 18%),
+    linear-gradient(170deg, #1b2160, #2a2a6e 60%, #3a2d70) !important;
+  box-shadow: 5px 6px 0 rgb(38 48 79 / 25%);
+}
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-quote > [aria-hidden="true"] { display: none; }
+
+/* Menu categories: sticker pills; the selected one is a coral toy button. */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-category { color: var(--text-secondary); background: var(--wc-card); border: 2px solid var(--wc-outline); box-shadow: 0 3px 0 var(--wc-offset); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-category:hover { color: var(--text-primary); border-color: var(--wc-coral); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-category.is-active { color: #fff; background: linear-gradient(180deg, #e2604e, #c94a3a); border-color: #8f2f24; box-shadow: 0 3px 0 #8f2f24; }
+
+/* ── Greeting ribbon: a sticker label ───────────────────── */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .wc-ribbon { color: var(--wc-ink); border: 2px solid var(--wc-outline); background: var(--wc-card); box-shadow: 3px 4px 0 var(--wc-offset); }
+
+/* ── Shared art ─────────────────────────────────────────── */
+.wc-art { display: block; overflow: visible; }
+.wc-cloud > svg, .wc-butterfly > svg, .wc-hero-cottage > svg, .wc-hero-mushrooms > svg, .wc-menu-tag > svg, .wc-photo-item > svg, .wc-step-watermark > svg, .wc-logo-mushroom > svg,
+.wc-valley-cottage > svg, .wc-valley-mushrooms > svg, .wc-valley-cloud > svg { display: block; width: 100%; height: auto; }
+
+/* ── Hero: the valley in layers ─────────────────────────── */
+.wc-hero { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; contain: layout paint; }
+/* Pause only the looping motion off screen; the one-off entrance must always finish. */
+.wc-hero[data-paused] :is(.wc-sun-rays, .wc-stars, .wc-cloud, .wc-butterfly, .wc-butterfly > svg, .wc-firefly) { animation-play-state: paused !important; }
+.wc-sky-glow { position: absolute; top: -20%; right: -10%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 236 160 / 55%), transparent 65%); }
+[data-theme="dark"] .wc-sky-glow { background: radial-gradient(circle, rgb(150 160 255 / 30%), transparent 65%); }
+/* Night sky: a field of small stars that slowly twinkle (one opacity animation on one layer). */
+.wc-stars { position: absolute; inset: 0 0 35% 0; display: none; opacity: .9; animation: wcTwinkle 6s ease-in-out infinite;
+  background-image:
+    radial-gradient(circle at 8% 14%, #fff 0 1px, transparent 2px), radial-gradient(circle at 18% 36%, #fff 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 27% 9%, #fff 0 .8px, transparent 1.8px), radial-gradient(circle at 39% 24%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 46% 6%, #fff8d8 0 1.4px, transparent 2.6px), radial-gradient(circle at 57% 30%, #fff 0 .9px, transparent 1.9px),
+    radial-gradient(circle at 66% 12%, #fff 0 1px, transparent 2px), radial-gradient(circle at 74% 40%, #fff 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 92% 22%, #fff 0 1.3px, transparent 2.3px), radial-gradient(circle at 97% 48%, #fff 0 .8px, transparent 1.8px),
+    radial-gradient(circle at 4% 52%, #fff 0 .9px, transparent 1.9px), radial-gradient(circle at 33% 50%, #fff8d8 0 1px, transparent 2px); }
+[data-theme="dark"] .wc-stars { display: block; }
+/* Soft sun rays turning very slowly behind the sun (day only). */
+.wc-sun-rays { --sun: clamp(56px, calc(6 * var(--vw)), 104px); position: absolute; top: calc(9% - var(--sun) * 1.1); right: calc(14% - var(--sun) * 1.1); width: calc(var(--sun) * 3.2); aspect-ratio: 1; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgb(255 236 150 / 34%) 0 7deg, transparent 7deg 20deg);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 68%); mask-image: radial-gradient(circle, #000 18%, transparent 68%);
+  animation: wcSpin 90s linear infinite; }
+[data-theme="dark"] .wc-sun-rays { display: none; }
+/* The sun by day; a crescent moon by night. */
+.wc-sun { position: absolute; top: 9%; right: 14%; width: clamp(56px, calc(6 * var(--vw)), 104px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fffbe0 0 12%, #ffe27a 40%, #ffc53d 78%, #f6a82a); box-shadow: inset -6px -8px 14px rgb(214 120 20 / 28%), 0 0 0 14px rgb(255 220 120 / 22%), 0 0 0 30px rgb(255 220 120 / 12%), 0 0 60px 20px rgb(255 214 110 / 30%); }
+[data-theme="dark"] .wc-sun { background: radial-gradient(circle at 34% 30%, #fffdf0, #ece8ff 55%, #cfc8f4); box-shadow: inset -14px -6px 0 #b9b2e6, inset 4px 4px 10px rgb(255 255 255 / 60%), 0 0 30px 8px rgb(200 200 255 / 30%), 0 0 90px 30px rgb(150 160 255 / 16%); }
+.wc-cloud { position: absolute; left: 0; animation: wcCloudDrift var(--drift) linear var(--delay) infinite; }
+[data-theme="dark"] .wc-cloud { opacity: .55; }
+.wc-layer {
+  position: absolute;
+  left: -3%;
+  right: -3%;
+  bottom: 0;
+  transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -.5px), 0);
+  transition: transform 1.2s cubic-bezier(.2, .7, .2, 1);
+}
+.wc-layer > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .wc-layer { will-change: transform; } }
+.wc-layer-mountains { height: 40%; }
+.wc-layer-hills { height: 40%; animation: wcRise 1.4s cubic-bezier(.2, .8, .3, 1) both; }
+.wc-layer-ground { height: 18%; animation: wcRise 1.2s cubic-bezier(.2, .8, .3, 1) .1s both; }
+.wc-layer-front { top: 0; height: auto; }
+.wc-hero-cottage { position: absolute; left: 4%; bottom: 1%; width: clamp(150px, calc(17 * var(--vw)), 300px); animation: wcPop .9s cubic-bezier(.2, .8, .3, 1.3) .3s both; }
+.wc-hero-mushrooms { position: absolute; right: 4%; bottom: 0; width: clamp(120px, calc(13 * var(--vw)), 230px); animation: wcPop .9s cubic-bezier(.2, .8, .3, 1.3) .45s both; }
+[data-theme="dark"] .wc-hero-mushrooms { filter: drop-shadow(0 0 16px rgb(255 95 168 / 55%)); }
+[data-theme="dark"] .wc-hero-cottage { filter: drop-shadow(0 0 12px rgb(255 217 106 / 30%)); }
+/* Butterflies: a wandering path, the wings flapping by squashing the drawing. */
+.wc-butterfly { position: absolute; isolation: isolate; animation: wcWander 10s ease-in-out var(--delay) infinite; }
+.wc-butterfly > svg { transform-origin: 50% 50%; animation: wcFlap .32s ease-in-out infinite alternate; }
+/* At night a soft halo travels with each butterfly. It is a plain gradient behind the wings,
+   not a drop-shadow filter, which would be re-painted on every wing beat. */
+.wc-butterfly::before, .wc-banner-butterfly::before { content: ""; position: absolute; inset: -45%; z-index: -1; display: none; border-radius: 50%; background: radial-gradient(circle, rgb(127 232 255 / 45%), transparent 62%); }
+[data-theme="dark"] .wc-butterfly::before, .wc-banner-butterfly::before { display: block; }
+/* Fireflies, only at night (and always in the night banner). */
+.wc-firefly { position: absolute; display: none; width: 6px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fffbd0 0 30%, #d8ff6a 55%, transparent 72%); box-shadow: 0 0 10px 3px rgb(216 255 106 / 40%); opacity: 0; animation: wcGlow 4.6s ease-in-out var(--delay) infinite; }
+[data-theme="dark"] .wc-firefly, .wc-firefly.is-banner { display: block; }
+/* Single-column hero (phones and tablets): the drink photo sits at the bottom of the text, so the
+   hero gets extra room below it and the valley layers take fixed heights. The trees, cottage and
+   mushrooms then show under the photo, with the mountain peaks rising behind it. */
+@media (max-width: 1023px) {
+  .restaurant-appearance[data-seasonal-template="wonder_cartoon"] .hero-section { padding-bottom: 150px; }
+  .wc-layer-mountains { height: 340px; }
+  .wc-layer-hills { height: 220px; }
+  .wc-layer-ground { height: 150px; }
+}
+@media (max-width: 767px) {
+  .restaurant-appearance[data-seasonal-template="wonder_cartoon"] .hero-section { padding-bottom: 120px; }
+  .wc-layer-mountains { height: 250px; }
+  .wc-layer-hills { height: 175px; }
+  .wc-layer-ground { height: 112px; }
+  .wc-hero-cottage { left: 2%; width: 120px; }
+  .wc-hero-mushrooms { right: 2%; width: 96px; }
+  .wc-butterfly:nth-of-type(n+2), .wc-cloud:nth-of-type(3) { display: none; }
+}
+
+/* ── Small decorations ──────────────────────────────────── */
+.wc-section-divider { position: absolute; top: 4px; left: 50%; z-index: 2; display: flex; align-items: flex-end; gap: 10px; width: min(360px, 72%); transform: translateX(-50%); pointer-events: none; }
+.wc-divider-line { flex: 1; height: 0; margin-bottom: 4px; border-top: 3px dotted var(--wc-grass-dark); }
+.wc-divider-trees { display: flex; align-items: flex-end; gap: 2px; }
+.wc-divider-tree { width: 18px; height: 27px; }
+.wc-divider-tree.is-big { width: 24px; height: 36px; }
+.wc-header-accent { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: linear-gradient(90deg, #ff8576, #ffb347, #ffd45c, #7fd06a, #5fc8ee, #9b8cff); opacity: .85; pointer-events: none; }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
+.wc-logo-mushroom { position: absolute; top: -12px; right: -10px; width: 22px; pointer-events: none; animation: wcBob 5s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 20%)); }
+.wc-footer-wish { display: inline-flex; align-items: center; gap: .45rem; color: var(--wc-ink); font-weight: 600; }
+.wc-footer-wish .season-label-mark { width: 16px; height: 16px; }
+
+/* A butterfly resting on featured menu cards. */
+.wc-menu-tag { position: absolute; top: -14px; right: 16px; z-index: 4; width: 32px; pointer-events: none; animation: wcBob 4s ease-in-out var(--delay, 0s) infinite; }
+.wc-menu-tag > svg { animation: wcFlap 1.6s ease-in-out var(--delay, 0s) infinite alternate; }
+
+/* Steps: a round sticker badge holding a picture, and a big soft picture in the corner. */
+.wc-step-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #e8f8ff, #b5e4f7);
+  box-shadow: inset 0 -8px 14px rgb(0 0 0 / 10%), inset 0 8px 12px rgb(255 255 255 / 55%), 0 0 0 4px var(--wc-card), 0 0 0 6px var(--wc-outline), 4px 5px 0 6px var(--wc-offset);
+  transform: rotate(-4deg);
+}
+[data-theme="dark"] .wc-step-badge { background: radial-gradient(circle at 50% 30%, #3a3f8a, #1e2462); }
+.wc-step-picture { width: 56px; height: auto; }
+.wc-step-watermark { position: absolute; right: -8px; bottom: -8px; z-index: 0; width: 104px; opacity: .3; pointer-events: none; }
+[data-theme="dark"] .wc-step-watermark { opacity: .22; }
+
+/* Sections: soft sky and meadow colours. */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-steps { background: linear-gradient(180deg, var(--wc-section-a), var(--wc-section-b)); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-story { background: linear-gradient(180deg, var(--wc-section-b), var(--wc-section-a)); }
+
+/* Story photo: a white sticker border, a cloud over the corner, mushrooms at the foot. */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-photo { box-shadow: 0 0 0 6px var(--wc-card), 0 0 0 8px var(--wc-outline), 8px 10px 0 8px var(--wc-offset); }
+.wc-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.wc-photo-item { position: absolute; }
+.wc-photo-item.is-cloud { top: -34px; left: -54px; width: clamp(110px, calc(12 * var(--vw)), 190px); animation: wcBob 7s ease-in-out infinite; }
+.wc-photo-item.is-mushrooms { bottom: -26px; right: -34px; width: clamp(90px, calc(10 * var(--vw)), 150px); }
+.wc-photo-item.is-butterfly { top: 14%; right: -24px; width: 34px; animation: wcBob 3.6s ease-in-out infinite; }
+.wc-photo-item.is-butterfly > svg { animation: wcFlap .4s ease-in-out infinite alternate; }
+[data-theme="dark"] .wc-photo-item.is-mushrooms { filter: drop-shadow(0 0 12px rgb(255 95 168 / 50%)); }
+
+/* ── Inner pages ────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-page-figure { filter: drop-shadow(4px 5px 0 var(--wc-offset)); }
+
+/* Menu banner: the enchanted forest at night in both themes, so its heading stays light. */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-banner {
+  background:
+    radial-gradient(ellipse 30% 60% at 78% 10%, rgb(200 200 255 / 22%), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 50% 100%, rgb(111 211 255 / 22%), transparent 70%),
+    linear-gradient(180deg, #121747 0%, #1b1f5c 60%, #251f5e 100%);
+}
+.wc-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.wc-banner-forest { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.wc-banner-art .wc-banner-mushrooms { filter: drop-shadow(0 0 16px rgb(255 95 168 / 60%)); }
+.wc-banner-art .wc-banner-butterfly { isolation: isolate; }
+.wc-banner-butterfly > svg { animation: wcFlap .5s ease-in-out infinite alternate; }
+@media (max-width: 639px) { .wc-firefly.is-banner:nth-of-type(n+5) { display: none; } }
+
+/* ── Footer: the valley ─────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-footer { border-top: 0; background: linear-gradient(180deg, var(--wc-section-a), var(--wc-section-b)); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-footer .site-footer-accent { display: none; }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-footer-scene { height: max(150px, calc(15 * var(--vw))); }
+.wc-valley { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--wc-section-a) 0%, var(--wc-sky-b) 100%); }
+.wc-valley-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.wc-valley-ground { position: absolute; left: 0; bottom: 0; width: 100%; height: 42%; }
+.wc-valley-cottage { position: absolute; left: 4%; bottom: 3%; height: 64%; aspect-ratio: 170 / 150; }
+.wc-valley-mushrooms { position: absolute; right: 4%; bottom: 2%; height: 46%; aspect-ratio: 140 / 124; }
+[data-theme="dark"] .wc-valley-mushrooms { filter: drop-shadow(0 0 12px rgb(255 95 168 / 55%)); }
+.wc-valley-cloud { position: absolute; animation: wcBob 8s ease-in-out infinite; }
+.wc-valley-cloud.is-a { top: 6%; left: 22%; width: 11%; }
+.wc-valley-cloud.is-b { top: 14%; right: 26%; width: 8%; animation-delay: -4s; }
+[data-theme="dark"] .wc-valley-cloud { opacity: .5; }
+.wc-butterfly.is-footer { left: 30%; bottom: 52%; width: 26px; }
+@media (max-width: 639px) { .wc-valley-cloud.is-b, .wc-butterfly.is-footer { display: none; } }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-footer .footer-qr-strip { border: 2px solid var(--wc-outline); border-radius: 18px; background: var(--wc-card); box-shadow: 4px 5px 0 var(--wc-offset); }
+.restaurant-appearance[data-seasonal-template="wonder_cartoon"] .season-footer .footer-qr-mark { color: var(--wc-ink); background: rgb(255 133 118 / 18%); border-color: var(--wc-outline); }
+
+/* ── Atmosphere: petals by day, fireflies by night ──────── */
+.wc-floaties { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.wc-floaty { position: absolute; bottom: -20px; width: var(--size); aspect-ratio: 1.3; border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #ffd0dc, #ff9fb6); opacity: 0; animation: wcFloat var(--rise) linear var(--delay) infinite; }
+[data-theme="dark"] .wc-floaty { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fffbd0 0 30%, #d8ff6a 60%, transparent 75%); box-shadow: 0 0 10px 2px rgb(216 255 106 / 40%); }
+@media (max-width: 639px) { .wc-floaty:nth-child(n+6) { display: none; } }
+
+/* ── Lite motion (phones) ───────────────────────────────── */
+:root[data-motion="lite"] .wc-floaty:nth-child(n+5), :root[data-motion="lite"] .wc-firefly:nth-of-type(n+5) { display: none; }
+:root[data-motion="lite"] .wc-cloud { animation-duration: 160s; }
+:root[data-motion="lite"] .wc-sun-rays, :root[data-motion="lite"] .wc-stars { animation: none; }
+:root[data-motion="lite"] .wc-hero-mushrooms, :root[data-motion="lite"] .wc-hero-cottage { filter: none; }
+
+/* ── Keyframes ──────────────────────────────────────────── */
+@keyframes wcSpin { to { transform: rotate(360deg); } }
+@keyframes wcTwinkle { 0%, 100% { opacity: .9; } 50% { opacity: .45; } }
+@keyframes wcCloudDrift { from { transform: translate3d(-35%, 0, 0); } to { transform: translate3d(calc(100 * var(--vw) + 10%), 0, 0); } }
+@keyframes wcRise { from { opacity: 0; translate: 0 30px; } to { opacity: 1; translate: 0 0; } }
+@keyframes wcPop { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@keyframes wcBob { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
+@keyframes wcFlap { from { transform: scaleX(1); } to { transform: scaleX(.55); } }
+@keyframes wcWander { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); } 25% { transform: translate3d(40px, -30px, 0) rotate(8deg); } 50% { transform: translate3d(80px, 0, 0) rotate(-4deg); } 75% { transform: translate3d(30px, 24px, 0) rotate(6deg); } }
+@keyframes wcGlow { 0%, 100% { opacity: 0; transform: translate3d(0, 0, 0); } 40%, 60% { opacity: 1; } 50% { transform: translate3d(8px, -12px, 0); } }
+@keyframes wcFloat { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); } 12% { opacity: .8; } 50% { transform: translate3d(var(--sway, 0px), calc(-55 * var(--vh)), 0) rotate(180deg); } 88% { opacity: .35; } 100% { opacity: 0; transform: translate3d(0, calc(-110 * var(--vh)), 0) rotate(360deg); } }
+
+/* ── Reduced motion: a still storybook page ─────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .wc-sun-rays, .wc-stars, .wc-cloud, .wc-butterfly, .wc-butterfly > svg, .wc-menu-tag, .wc-menu-tag > svg, .wc-photo-item, .wc-photo-item > svg, .wc-logo-mushroom, .wc-valley-cloud, .wc-banner-butterfly > svg, .wc-layer-hills, .wc-layer-ground, .wc-hero-cottage, .wc-hero-mushrooms { animation: none !important; }
+  .wc-layer { transform: none; transition: none; }
+  .wc-firefly { animation: none; opacity: .7; }
+  .wc-floaty { animation: none; opacity: .45; transform: translateY(calc(var(--still-y) * -1)); }
+}

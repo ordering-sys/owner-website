@@ -63,7 +63,46 @@ export async function clientIp(): Promise<string> {
 
 export const RATE_LIMITED_MESSAGE = 'Too many requests. Please wait a moment and try again. / សំណើច្រើនពេក។ សូមរង់ចាំបន្តិច រួចព្យាយាមម្តងទៀត។'
 
-type Rule = { key: string; limit: number; windowMs: number }
+/** `id` names the setting the super admin can change in admin-dashboard /platform/rate-limits. */
+type Rule = { key: string; limit: number; windowMs: number; id?: string }
+type Setting = { limit: number; windowMs: number; enabled: boolean }
+
+const SETTINGS_REFRESH_MS = 30_000
+let settingsCache: { at: number; values: Map<string, Setting> } | null = null
+
+/**
+ * The super admin's limits (platform_rate_limits, admin-dashboard/database/RATE-LIMIT-SETTINGS-SETUP.sql),
+ * read at most every 30 seconds. Missing table or row = the defaults in `limits` below.
+ * A saved value outside a sane range is ignored, so a bad row can never lock guests out.
+ */
+async function rateLimitSettings(): Promise<Map<string, Setting>> {
+  if (settingsCache && Date.now() - settingsCache.at < SETTINGS_REFRESH_MS) return settingsCache.values
+  const values = new Map<string, Setting>()
+  try {
+    const { data, error } = await createAdminClient().from('platform_rate_limits').select('key, max_attempts, window_seconds, enabled').like('key', 'guest_%').limit(100)
+    if (!error) for (const row of data ?? []) {
+      const limit = Number(row.max_attempts)
+      const seconds = Number(row.window_seconds)
+      if (typeof row.key !== 'string' || !Number.isInteger(limit) || limit < 1 || limit > 100_000 || !Number.isInteger(seconds) || seconds < 10 || seconds > 86_400) continue
+      values.set(row.key, { limit, windowMs: seconds * 1000, enabled: row.enabled !== false })
+    }
+  } catch {
+    return settingsCache?.values ?? values
+  }
+  settingsCache = { at: Date.now(), values }
+  return values
+}
+
+/** Applies the super admin's settings; drops rules that are switched off. */
+async function applySettings(rules: Rule[]): Promise<Rule[]> {
+  if (!rules.some(rule => rule.id)) return rules
+  const settings = await rateLimitSettings()
+  return rules.flatMap(rule => {
+    const setting = rule.id ? settings.get(rule.id) : undefined
+    if (!setting) return [rule]
+    return setting.enabled ? [{ ...rule, limit: setting.limit, windowMs: setting.windowMs }] : []
+  })
+}
 
 function allowInMemory(rules: Rule[]): boolean {
   let ok = true
@@ -80,7 +119,11 @@ let warnedFallback = false
  * Uses the shared Supabase counters (database/RATE-LIMIT-SETUP.sql) so limits hold across
  * all serverless instances; falls back to this instance's memory if the database is unavailable.
  */
-export async function allow(rules: Rule[]): Promise<boolean> {
+export async function allow(requested: Rule[]): Promise<boolean> {
+  // Without a real client IP every guest of every shop would share one "unknown" counter and
+  // block each other, so per-IP rules are skipped then (per-table and per-order rules still apply).
+  const rules = await applySettings(requested.filter(rule => !rule.key.endsWith(':ip:unknown')))
+  if (!rules.length) return true
   try {
     const { data, error } = await createAdminClient().rpc('guest_rate_limit_allow', {
       // Hashed so the table never stores client IPs or table tokens.
@@ -104,13 +147,17 @@ const MINUTE = 60_000
 /**
  * Limits per action. Per-IP numbers are generous on purpose: every guest in a
  * café shares the shop's Wi-Fi IP. The tracking page polls every 5 s (12/min per guest).
+ * These are defaults: the super admin can change each one by its `id`. Keep the ids and
+ * defaults the same as admin-dashboard lib/rate-limit-rules.ts.
  */
 export const limits = {
-  orderPerTable: { limit: 6, windowMs: MINUTE },
-  orderPerIp: { limit: 30, windowMs: MINUTE },
-  waiterPerOrder: { limit: 2, windowMs: MINUTE },
-  waiterPerIp: { limit: 20, windowMs: MINUTE },
-  tableCheckPerIp: { limit: 40, windowMs: MINUTE },
-  menuPerIp: { limit: 120, windowMs: MINUTE },
-  trackingPerIp: { limit: 300, windowMs: MINUTE },
+  orderPerTable: { id: 'guest_order_table', limit: 6, windowMs: MINUTE },
+  // Per-IP limits count every guest on the shop's Wi-Fi together: high enough for a full café.
+  orderPerIp: { id: 'guest_order_network', limit: 60, windowMs: MINUTE },
+  waiterPerOrder: { id: 'guest_waiter_order', limit: 2, windowMs: MINUTE },
+  waiterPerIp: { id: 'guest_waiter_network', limit: 40, windowMs: MINUTE },
+  tableCheckPerIp: { id: 'guest_table_check', limit: 120, windowMs: MINUTE },
+  menuPerIp: { id: 'guest_menu', limit: 300, windowMs: MINUTE },
+  // About 12 checks a minute per guest (every 5 s): 1,200 covers about 100 guests on one Wi-Fi.
+  trackingPerIp: { id: 'guest_tracking', limit: 1200, windowMs: MINUTE },
 }

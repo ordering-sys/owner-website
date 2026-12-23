@@ -1,0 +1,368 @@
+/* ═══════════════════════════════════════════════════════════
+   ANGKOR WAT template — "Golden Stone"
+   The temple and its five towers, Khmer carving, water lilies and sugar palms, in ancient
+   stone beige, warm sandstone gold and deep temple brown. Available all year.
+   Markup: components/site/angkor-wat/*. Only active under
+   .restaurant-appearance[data-seasonal-template="angkor_wat"].
+   Shared motion and layout: app/seasonal.css.
+
+   Mood: elegant and peaceful. Every loop is 8s or slower and moves only a little.
+
+   Contrast (WCAG AA): temple-brown ink #4a3324 10.9:1 on stone cream #f8f1e4; white on the
+   brown button 9:1+; gold ink #f0d99a 11:1 on the dark brown cards. --aw-gold is
+   decoration only, never text.
+
+   Motion: the light sweep, motes and pool lilies are HTML layers animated with
+   transform/opacity (composited), light on phones. The SVG drawings never animate.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Tokens ─────────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] {
+  --aw-gold: #c9a24e;
+  --aw-gold-deep: #8f6a24;
+  --aw-ink: #4a3324;
+  --aw-card: #f8f1e4;
+  --aw-card-2: #f1e6d2;
+  --aw-card-edge: rgb(143 106 36 / 30%);
+  --aw-section-a: #f8f1e4;
+  --aw-section-b: #f2e7d4;
+  /* Temple stone and grounds. */
+  --aw-stone: #b49a78;
+  --aw-shade: #8a7055;
+  --aw-line: #6e5640;
+  --aw-light: #f0dfbd;
+  --aw-palm: #4a4630;
+  --aw-far: rgb(74 51 36 / 12%);
+  --aw-bank: #cdb48a;
+  --aw-water: #c7c3b0;
+  --aw-sun: #f6c86a;
+  --aw-shadow: 0 1px 2px rgb(74 51 36 / 8%), 0 8px 20px rgb(74 51 36 / 9%), 0 18px 36px -20px rgb(201 162 78 / 40%);
+  --aw-shadow-hover: 0 2px 4px rgb(74 51 36 / 10%), 0 16px 32px rgb(74 51 36 / 13%), 0 28px 48px -22px rgb(201 162 78 / 50%);
+  --seasonal-glare: rgb(255 255 255 / 35%);
+  --seasonal-shadow-hover: var(--aw-shadow-hover);
+  --orn-gold: var(--aw-gold);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="angkor_wat"] {
+  --aw-gold: #d8b468;
+  --aw-ink: #f0d99a;
+  --aw-card: #2a1f16;
+  --aw-card-2: #221911;
+  --aw-card-edge: rgb(216 180 104 / 24%);
+  --aw-section-a: #17110c;
+  --aw-section-b: #1e160f;
+  --aw-stone: #6e5a44;
+  --aw-shade: #4e3f30;
+  --aw-line: #2e2219;
+  --aw-light: #a8895e;
+  --aw-palm: #0f0c08;
+  --aw-far: rgb(0 0 0 / 35%);
+  --aw-bank: #2b2016;
+  --aw-water: #15110c;
+  --aw-sun: #e8a650;
+  --aw-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px rgb(0 0 0 / 35%);
+  --aw-shadow-hover: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 36px rgb(0 0 0 / 45%), 0 0 0 1px rgb(216 180 104 / 22%);
+  --seasonal-glare: rgb(255 255 255 / 8%);
+}
+
+/* ── Hero background, buttons, nav ──────────────────────── */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .hero-bg {
+  background-color: #f8f1e4;
+  background-image:
+    radial-gradient(ellipse 45% 55% at 76% 62%, rgb(240 200 120 / 55%), transparent 70%),
+    linear-gradient(180deg, #eef0e8 0%, #f6ecd8 45%, #f8f1e4 100%);
+}
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="angkor_wat"] .hero-bg {
+  background-color: #17110c;
+  background-image:
+    radial-gradient(ellipse 45% 55% at 76% 64%, rgb(216 160 80 / 32%), transparent 70%),
+    linear-gradient(180deg, #1d1a1c 0%, #2a1f16 45%, #17110c 100%);
+}
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .hero-bg::before { background-image: radial-gradient(circle at 1px 1px, rgb(201 162 78 / 40%) 1px, transparent 0); }
+
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .btn-primary:not(:disabled) {
+  background: linear-gradient(165deg, #6b4c34 0%, #4a3324 55%, #33231a 100%);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(74 51 36 / 60%), inset 0 0 0 1px rgb(240 217 154 / 45%), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .btn-primary:not(:disabled):hover { box-shadow: 0 10px 26px -8px rgb(74 51 36 / 70%), inset 0 0 0 1px rgb(240 217 154 / 75%), inset 0 1px 0 rgb(255 255 255 / 24%); }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .btn-outline { background: rgb(255 255 255 / 70%); color: #4a3324; border-color: rgb(74 51 36 / 50%); }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .btn-outline:hover { background: #f2e7d4; border-color: #4a3324; }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="angkor_wat"] .btn-outline { background: rgb(42 31 22 / 60%); color: #f6ecd8; border-color: rgb(216 180 104 / 55%); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="angkor_wat"] .btn-outline:hover { background: rgb(216 180 104 / 12%); border-color: var(--aw-gold); }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .nav-link.is-active { background: rgb(74 51 36 / 8%); box-shadow: inset 0 -2px 0 var(--aw-gold); }
+
+/* ── Cards: sandstone with a carved gold rule at the top ── */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] :is(.season-step-card, .season-menu-card, .season-card) {
+  border-color: var(--aw-card-edge);
+  background: linear-gradient(165deg, var(--aw-card), var(--aw-card-2));
+  box-shadow: var(--aw-shadow);
+  isolation: isolate;
+}
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-step-card { z-index: 2; }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] :is(.season-step-card, .season-menu-card, .season-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 10% auto;
+  z-index: 3;
+  height: 3px;
+  background:
+    linear-gradient(90deg, transparent, var(--aw-gold), transparent) 0 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--aw-gold), transparent) 0 2px / 100% 1px no-repeat;
+  pointer-events: none;
+}
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-step-row { position: relative; overflow: hidden; }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-step-row > span:first-child { color: var(--aw-ink); }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-chip { color: var(--aw-ink); background: rgb(201 162 78 / 16%); box-shadow: inset 0 0 0 1px rgb(143 106 36 / 30%); }
+
+/* About quote: the temple in golden light. */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-quote {
+  border-color: rgb(240 217 154 / 30%) !important;
+  background:
+    radial-gradient(ellipse 60% 70% at 85% 100%, rgb(240 200 120 / 30%), transparent 70%),
+    linear-gradient(170deg, #4a3324, #3a281c 60%, #241810) !important;
+  box-shadow: var(--aw-shadow);
+}
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-quote > [aria-hidden="true"] { display: none; }
+
+/* Menu categories: stone pills; the selected one is temple brown with a gold edge. */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-category { color: var(--text-secondary); background: var(--aw-card); border: 1px solid var(--aw-card-edge); box-shadow: 0 1px 2px rgb(74 51 36 / 8%); }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-category:hover { color: var(--text-primary); border-color: var(--aw-gold); }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-category.is-active {
+  color: #fff;
+  background: linear-gradient(165deg, #6b4c34, #4a3324 55%, #33231a);
+  border-color: transparent;
+  box-shadow: 0 6px 16px -6px rgb(74 51 36 / 55%), inset 0 0 0 1px rgb(240 217 154 / 55%);
+}
+
+/* ── Greeting ribbon ────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .aw-ribbon {
+  color: var(--aw-ink);
+  border-color: var(--aw-card-edge);
+  background: linear-gradient(90deg, rgb(201 162 78 / 20%), rgb(74 51 36 / 7%));
+  box-shadow: var(--aw-shadow);
+}
+
+/* ── Shared art ─────────────────────────────────────────── */
+.aw-art { display: block; overflow: visible; }
+
+/* ── Hero: Angkor Wat as a great backdrop in golden light ──
+   The temple stands large in the open middle of the hero, behind the headline and the photo,
+   softened (opacity) so the text stays easy to read. Depth comes from cheap composited
+   transforms only: it rises gently out of the water on load, tilts a few degrees with the
+   mouse (--mx/--my from useHeroSceneMotion), and the sun, temple and pool sit at different
+   depths. No extra images or libraries. */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .hero-section {
+  --aw-temple-h: clamp(240px, calc(54 * var(--vh)), 600px);
+  --aw-pool-h: clamp(70px, calc(11 * var(--vh)), 120px);
+}
+.aw-hero { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; perspective: 1400px; }
+.aw-hero[data-paused] * { animation-play-state: paused !important; }
+.aw-horizon { position: absolute; left: 0; right: 0; bottom: var(--aw-pool-h); height: calc(var(--aw-temple-h) * 1.25); transform-style: preserve-3d; animation: awRiseIn 2.4s cubic-bezier(.2, .7, .2, 1) both; }
+.aw-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -1px), 0);
+  transition: transform 1.2s cubic-bezier(.2, .7, .2, 1);
+}
+/* The low sun rising behind the central tower. */
+.aw-sun { position: absolute; left: 52%; bottom: calc(var(--aw-temple-h) * .42); width: calc(var(--aw-temple-h) * 1.1); aspect-ratio: 1; border-radius: 50%; translate: -50% 0; background: radial-gradient(circle, rgb(255 228 160 / 70%) 0 14%, rgb(240 196 110 / 26%) 42%, transparent 68%); animation: awBreathe 14s ease-in-out infinite; }
+[data-theme="dark"] .aw-sun { background: radial-gradient(circle, rgb(255 206 130 / 42%) 0 12%, rgb(216 150 70 / 16%) 42%, transparent 68%); }
+/* The temple: large, centred, softened; it tilts a little towards the mouse. */
+.aw-hero-temple {
+  position: absolute;
+  left: 52%;
+  bottom: -2px;
+  height: var(--aw-temple-h);
+  aspect-ratio: 600 / 240;
+  translate: -50% 0;
+  opacity: .42;
+  transform: rotateY(calc(var(--mx, 0) * 4deg)) rotateX(calc(var(--my, 0) * -2deg));
+  transform-origin: 50% 100%;
+  transition: transform 1.4s cubic-bezier(.2, .7, .2, 1);
+}
+[data-theme="dark"] .aw-hero-temple { opacity: .5; }
+/* A soft band of golden light passing slowly across the stone. */
+.aw-light-sweep { position: absolute; top: calc(var(--aw-temple-h) * -1.2); bottom: 0; left: 0; width: 26%; -webkit-mask-image: linear-gradient(180deg, transparent, #000 35%, #000 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 35%, #000 70%, transparent); background: linear-gradient(100deg, transparent, rgb(255 230 170 / 18%) 45%, rgb(255 236 190 / 26%) 50%, rgb(255 230 170 / 18%) 55%, transparent); transform: translateX(-120%); animation: awSweep 18s ease-in-out infinite; mix-blend-mode: soft-light; }
+.aw-motes { position: absolute; inset: 0; }
+.aw-mote { position: absolute; bottom: 20%; width: 5px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff6dc 0 25%, #e8c272 55%, transparent 75%); opacity: 0; animation: awRise var(--rise) linear var(--delay) infinite; }
+/* The reflecting pool along the bottom: the towers mirrored, light on the water, the lilies. */
+.aw-pool { position: absolute; left: 0; right: 0; bottom: 0; height: var(--aw-pool-h); overflow: visible; border-top: 1px solid rgb(201 162 78 / 40%); background: linear-gradient(180deg, rgb(120 140 140 / 14%), rgb(90 110 110 / 26%)); }
+[data-theme="dark"] .aw-pool { background: linear-gradient(180deg, rgb(0 0 0 / 24%), rgb(0 0 0 / 55%)); }
+.aw-hero-reflection { position: absolute; top: 0; left: 52%; height: var(--aw-temple-h); aspect-ratio: 600 / 240; translate: -50% 0; transform: scaleY(-.5) translateY(-100%); transform-origin: 50% 0; opacity: .2; -webkit-mask-image: linear-gradient(0deg, #000, transparent 60%); mask-image: linear-gradient(0deg, #000, transparent 60%); }
+/* Shade along the bank, so the temple settles onto the water instead of meeting a hard line. */
+.aw-pool::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 28px; background: radial-gradient(ellipse 50% 100% at 52% 50%, rgb(40 28 18 / 45%), transparent 70%); }
+.aw-pool-shine { position: absolute; left: 52%; top: 8%; width: calc(var(--aw-temple-h) * .5); height: 40%; translate: -50% 0; background: repeating-linear-gradient(180deg, rgb(255 222 150 / 50%) 0 2px, transparent 2px 7px); -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 20%, transparent 80%); mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 20%, transparent 80%); }
+.aw-pool-lilies { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--aw-pool-h) * .95); animation: awDrift 14s ease-in-out infinite alternate; }
+.aw-pool-lilies > svg { width: 100%; height: 100%; }
+@media (max-width: 767px) {
+  .restaurant-appearance[data-seasonal-template="angkor_wat"] .hero-section { --aw-temple-h: clamp(170px, calc(34 * var(--vh)), 260px); }
+  /* Phones: the photo fills the lower hero, so the temple rises behind the headline instead, seen on the first screen. */
+  .aw-horizon { bottom: auto; top: 14%; }
+  .aw-hero-temple { left: 50%; opacity: .32; }
+  [data-theme="dark"] .aw-hero-temple { opacity: .38; }
+  .aw-sun, .aw-hero-reflection, .aw-pool-shine { left: 50%; }
+  .aw-mote:nth-child(n+4) { display: none; }
+}
+@keyframes awRiseIn { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+
+/* ── Small decorations ──────────────────────────────────── */
+.aw-section-divider { position: absolute; top: 6px; left: 50%; z-index: 2; display: flex; align-items: center; gap: 10px; width: min(380px, 72%); transform: translateX(-50%); pointer-events: none; }
+.aw-divider-line { flex: 1; height: 3px; background: linear-gradient(90deg, transparent, var(--aw-gold)) 0 0 / 100% 1px no-repeat, linear-gradient(90deg, transparent, var(--aw-gold)) 0 2px / 100% 1px no-repeat; }
+.aw-divider-line:last-child { background: linear-gradient(90deg, var(--aw-gold), transparent) 0 0 / 100% 1px no-repeat, linear-gradient(90deg, var(--aw-gold), transparent) 0 2px / 100% 1px no-repeat; }
+.aw-divider-tower { width: 20px; height: 20px; }
+.aw-header-accent { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: linear-gradient(90deg, transparent, var(--aw-gold) 20%, var(--aw-gold) 80%, transparent) 0 0 / 100% 1px no-repeat, linear-gradient(90deg, transparent, var(--aw-gold) 30%, var(--aw-gold) 70%, transparent) 0 2px / 100% 1px no-repeat; opacity: .8; pointer-events: none; }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-label { display: inline-flex; align-items: center; gap: .5rem; }
+.aw-logo-tower { position: absolute; top: -13px; right: -9px; width: 20px; height: 20px; pointer-events: none; }
+.aw-footer-wish { display: inline-flex; align-items: center; gap: .45rem; color: var(--aw-ink); font-weight: 600; }
+.aw-footer-wish .season-label-mark { width: 16px; height: 16px; }
+
+/* A small gold tower charm hanging on featured menu cards, swaying very slowly. */
+.aw-menu-tag { position: absolute; top: 0; right: 20px; z-index: 4; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: awSway 9s ease-in-out var(--sway-delay, 0s) infinite alternate; pointer-events: none; }
+.aw-menu-cord { width: 1px; height: 12px; background: var(--aw-gold-deep); }
+.aw-menu-tower { width: 22px; height: 22px; filter: drop-shadow(0 2px 3px rgb(74 51 36 / 25%)); }
+
+/* Steps: a round stone badge with a gold ring, and a carved corner. */
+.aw-step-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--aw-card-edge);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #fffaf0, #efe2c8 70%);
+  box-shadow: 0 0 0 3px var(--aw-card), 0 0 0 4px var(--aw-gold), var(--aw-shadow);
+}
+[data-theme="dark"] .aw-step-badge { background: radial-gradient(circle at 50% 40%, #4a3a2a, #2a1f16 70%); }
+.aw-step-lilies { width: 56px; margin-top: 6px; }
+.aw-step-face { width: 46px; margin-top: 10px; }
+.aw-step-palms { width: 40px; margin-top: 8px; }
+.aw-step-watermark { position: absolute; right: 0; bottom: 0; z-index: 0; width: 112px; height: 112px; color: var(--aw-gold); opacity: .48; pointer-events: none; }
+[data-theme="dark"] .aw-step-watermark { opacity: .34; }
+
+/* Sections. */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-steps {
+  background:
+    radial-gradient(ellipse 40% 60% at 100% 100%, rgb(201 162 78 / 14%), transparent 70%),
+    linear-gradient(180deg, var(--aw-section-a), var(--aw-section-b));
+}
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-story {
+  background:
+    radial-gradient(ellipse 35% 55% at 25% 50%, rgb(240 200 120 / 12%), transparent 70%),
+    linear-gradient(180deg, var(--aw-section-b), var(--aw-section-a));
+}
+
+/* Story photo: a gold frame with carved corners at the top and water lilies at the foot. */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-photo { box-shadow: 0 0 0 2px var(--aw-gold), 0 0 0 7px var(--aw-card), 0 0 0 8px var(--aw-card-edge), 0 26px 50px -22px rgb(74 51 36 / 40%); }
+.aw-photo-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.aw-photo-corner { position: absolute; top: -16px; width: clamp(60px, calc(6.4 * var(--vw)), 92px); aspect-ratio: 1; color: var(--aw-gold); filter: drop-shadow(0 2px 3px rgb(74 51 36 / 25%)); }
+.aw-photo-corner.is-left { left: -16px; transform: rotate(180deg); }
+.aw-photo-corner.is-right { right: -16px; transform: scaleY(-1); }
+.aw-photo-lilies { position: absolute; bottom: -20px; width: clamp(110px, calc(13 * var(--vw)), 180px); aspect-ratio: 140 / 90; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 20%)); }
+.aw-photo-lilies.is-left { left: -20px; }
+.aw-photo-lilies.is-right { right: -20px; transform: scaleX(-1); }
+
+/* ── Inner pages ────────────────────────────────────────── */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-page-figure { filter: drop-shadow(0 6px 10px rgb(74 51 36 / 16%)); }
+[data-theme="dark"] .restaurant-appearance[data-seasonal-template="angkor_wat"] .season-page-figure { filter: none; }
+
+/* Menu banner: deep temple brown, a carved frieze of war boats (its heading stays light). */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-banner {
+  --aw-stone: #8a7055;
+  --aw-shade: #6e5640;
+  --aw-line: #2e2219;
+  --aw-light: #c9a97a;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgb(240 200 120 / 28%), transparent 60%),
+    linear-gradient(170deg, #4a3324 0%, #3a281c 55%, #241810 100%);
+}
+.aw-banner-art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.aw-banner-glow { position: absolute; left: 50%; bottom: -60px; width: 60%; height: 120px; border-radius: 50%; background: radial-gradient(ellipse, rgb(240 200 120 / 24%), transparent 70%); transform: translateX(-50%); }
+.aw-banner-frieze { color: #5c4431; opacity: .6; }
+/* The temple behind the title: large, warm gold, soft enough that the heading stays crisp. */
+.aw-banner-temple { position: absolute; left: 50%; bottom: 10px; height: 72%; aspect-ratio: 600 / 240; translate: -50% 0; opacity: .32; --aw-stone: #c9a24e; --aw-shade: #a8823a; --aw-line: #4a3324; --aw-light: #f0d99a; --aw-palm: #6b4c34; -webkit-mask-image: linear-gradient(0deg, transparent, #000 30%); mask-image: linear-gradient(0deg, transparent, #000 30%); }
+/* Carved gold borders along the top and bottom edges. */
+.aw-banner-band { position: absolute; left: 0; width: 100%; height: 14px; color: #c9a24e; opacity: .75; }
+.aw-banner-band.is-top { top: 6px; transform: scaleY(-1); }
+.aw-banner-band.is-bottom { bottom: 4px; }
+/* The figures: warm sandstone lit gold, with a soft glow behind them. */
+.aw-banner-art .season-banner-figure { --aw-stone: #d8bb8a; --aw-shade: #a8835a; --aw-line: #3a2618; filter: drop-shadow(0 0 14px rgb(240 200 120 / 35%)) drop-shadow(0 6px 10px rgb(0 0 0 / 40%)); }
+@media (max-width: 639px) { .aw-banner-temple { height: 60%; opacity: .26; } .aw-banner-band { height: 10px; } }
+
+/* ── Footer: the temple at golden hour across the moat ──── */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-footer {
+  border-top: 0;
+  background: linear-gradient(180deg, var(--aw-section-a) 0%, var(--aw-section-b) 45%, var(--aw-section-a) 100%);
+}
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-footer .site-footer-accent { display: none; }
+.aw-moat { position: relative; overflow: hidden; }
+/* The scene is 1800 × 260: its height follows the width at every screen size. */
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-footer-scene { height: max(150px, calc(14.4 * var(--vw))); }
+.aw-moat-art { display: block; width: 100%; height: 100%; }
+.aw-moat-motes { position: absolute; inset: 0; pointer-events: none; }
+.aw-mote.is-footer { bottom: 30%; }
+/* The lily band along the front of the moat. */
+/* Lilies on both sides of the causeway, leaving the path and the sun's gold clear. */
+.aw-moat-lilies { position: absolute; bottom: 0; width: 44%; height: 15%; pointer-events: none; }
+.aw-moat-lilies.is-left { left: 0; }
+.aw-moat-lilies.is-right { right: 0; transform: scaleX(-1); }
+.aw-moat-lilies > svg { width: 100%; height: 100%; }
+@media (max-width: 639px) { .aw-mote.is-footer:nth-child(n+4) { display: none; } }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-footer .footer-qr-strip { border-color: var(--aw-card-edge); background: linear-gradient(165deg, var(--aw-card), var(--aw-card-2)); box-shadow: var(--aw-shadow), inset 3px 0 var(--aw-gold); }
+.restaurant-appearance[data-seasonal-template="angkor_wat"] .season-footer .footer-qr-mark { color: var(--aw-ink); background: rgb(201 162 78 / 16%); border-color: rgb(143 106 36 / 30%); }
+
+/* ── Atmosphere: gold motes drifting up very slowly ─────── */
+.aw-floating { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.aw-floating-mote {
+  position: absolute;
+  bottom: -20px;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0 25%, #e8c272 55%, transparent 75%);
+  opacity: 0;
+  animation: awFloat var(--rise) linear var(--delay) infinite;
+}
+@media (max-width: 639px) { .aw-floating-mote:nth-child(n+7) { display: none; } }
+
+/* ── Keyframes (slow and small on purpose) ──────────────── */
+@keyframes awBreathe { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.05); opacity: 1; } }
+@keyframes awSweep { 0% { transform: translateX(-120%); opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateX(420%); opacity: 0; } }
+@keyframes awDrift { from { transform: translate(-6px, 0); } to { transform: translate(6px, -2px); } }
+@keyframes awSway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes awRise { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 15% { opacity: .85; } 85% { opacity: .35; } 100% { opacity: 0; transform: translate3d(10px, calc(-40 * var(--vh)), 0); } }
+@keyframes awFloat { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 12% { opacity: .7; } 50% { transform: translate3d(var(--sway, 0px), calc(-55 * var(--vh)), 0); } 88% { opacity: .35; } 100% { opacity: 0; transform: translate3d(0, calc(-110 * var(--vh)), 0); } }
+
+/* ── Reduced motion: still golden light ─────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .aw-sun, .aw-pool-lilies, .aw-menu-tag, .aw-horizon { animation: none !important; }
+  .aw-hero-temple { transform: none; transition: none; }
+  .aw-light-sweep, .aw-mote { display: none; }
+  .aw-floating-mote { animation: none; opacity: .4; transform: translateY(calc(var(--still-y) * -1)); }
+}
+
+/* ── Gilded: the temple and palms as a soft gold silhouette ──
+   Used by the hero temple and the footer scene: the same drawing, recoloured through its
+   stone variables to pale sandstone gold, fading towards the sky like gilt on a temple board. */
+.aw-gilded {
+  --aw-stone: #e6c886;
+  --aw-shade: #d3ad62;
+  --aw-line: #b98d42;
+  --aw-light: #f8e9bf;
+  --aw-palm: #d6b46c;
+  --aw-far: rgb(214 180 108 / 30%);
+}
+[data-theme="dark"] .aw-gilded {
+  --aw-stone: #a9843f;
+  --aw-shade: #85662f;
+  --aw-line: #5e4620;
+  --aw-light: #d8b468;
+  --aw-palm: #7a5c2a;
+  --aw-far: rgb(169 132 63 / 28%);
+}
+.aw-hero-temple.aw-gilded { opacity: .62; -webkit-mask-image: linear-gradient(0deg, #000 35%, rgb(0 0 0 / 45%)); mask-image: linear-gradient(0deg, #000 35%, rgb(0 0 0 / 45%)); }
+[data-theme="dark"] .aw-hero-temple.aw-gilded { opacity: .55; }
+

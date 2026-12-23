@@ -8,6 +8,7 @@ import { safeImageUrl } from '@/lib/shop-images'
 import type { RestaurantVisit } from '@/lib/restaurant-types'
 import type { MenuItem } from '@/lib/types'
 import { unifyCategories } from '@/lib/category'
+import { allow, clientIp, limits, RATE_LIMITED_MESSAGE } from '@/lib/rate-limit'
 
 export async function getRestaurantVisit(number: string, token: string): Promise<{ data?: RestaurantVisit; error?: string }> {
   try {

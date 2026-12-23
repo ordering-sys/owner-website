@@ -10,6 +10,7 @@ function load(file, mocks = {}, globals = {}) {
   new Function('require', 'module', 'exports', ...Object.keys(globals), outputText)(name => {
     // Pure helper with no imports: tests use the real one unless they mock it.
     if (name === '@/lib/category' && !(name in mocks)) return load('lib/category.ts')
+    if (name === '@/lib/rate-limit' && !(name in mocks)) return { allow: () => true, clientIp: async () => 'test', limits: {}, RATE_LIMITED_MESSAGE: 'rate limited' }
     if (!(name in mocks)) throw new Error(`Unexpected import: ${name}`)
     return mocks[name]
   }, module, module.exports, ...Object.values(globals))
@@ -38,7 +39,7 @@ function fixture() {
   const sent = [], wifiReads = []
   let missingSugar = false
   // Current plan per restaurant, as returned by platform_restaurant_plan (null = ended).
-  const plans = { a: { plan_name: 'Standard', days_left: 20 }, b: { plan_name: 'Standard', days_left: 20 } }
+  const plans = { a: { plan_name: 'Standard', days_left: 20, table_limit: 10 }, b: { plan_name: 'Standard', days_left: 20, table_limit: 10 } }
   let planError = null
   const db = { rpc(name, args) {
     assert.equal(name, 'platform_restaurant_plan')

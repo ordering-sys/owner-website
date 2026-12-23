@@ -15,6 +15,7 @@ function load(file, mocks = {}) {
     if (name === 'react/jsx-runtime') return require('react/jsx-runtime')
     // Pure helper with no imports: tests use the real one unless they mock it.
     if (name === '@/lib/category' && !(name in mocks)) return load('lib/category.ts')
+    if (name === '@/lib/rate-limit' && !(name in mocks)) return { allow: () => true, clientIp: async () => 'test', limits: {}, RATE_LIMITED_MESSAGE: 'rate limited' }
     if (!(name in mocks)) throw new Error(`Unexpected import: ${name}`)
     return mocks[name]
   }, loaded, loaded.exports)

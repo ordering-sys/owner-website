@@ -31,7 +31,7 @@ export default function OwnerSiteLayout({ children }: { children: ReactNode }) {
   return <>
     <SiteSplash />
     <Suspense fallback={null}>
-      <RestaurantProvider><div className="flex min-h-[calc(100*var(--vh))] flex-col" style={{ background: 'var(--bg-base)' }}>
+      <RestaurantProvider><div className="flex min-h-[calc(100*var(--vh))] flex-col overflow-x-clip" style={{ background: 'var(--bg-base)' }}>
         <SeasonalAtmosphere />
         <SiteHeader />
         <div className="flex-1 pb-20 pt-16 lg:pb-0"><TableCartProvider>

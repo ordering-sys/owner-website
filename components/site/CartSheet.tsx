@@ -7,6 +7,7 @@ import { MAX_CART_QUANTITY, MAX_LINE_QUANTITY } from '@/lib/cart-limits'
 import { t, type Lang } from '@/lib/i18n'
 import type { CartItem } from '@/lib/types'
 import { MenuImage } from './MenuImage'
+import { LegalLinks } from './LegalLinks'
 
 type CartSheetProps = {
   cart: CartItem[]
@@ -101,7 +102,8 @@ export function CartSheet({ cart, lang, table, cartTotal, cartCount, open, submi
             <div className="mb-4 flex items-center justify-between"><span className="font-semibold" style={{ color: 'var(--text-secondary)' }}>{t('total', lang)}</span><span className="serif text-2xl font-bold" style={{ color: 'var(--primary)' }}>${cartTotal.toFixed(2)}</span></div>
             {error && <p role="alert" className="mb-3 rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--red-err)', color: 'var(--red-err)' }}>{error}</p>}
             <button type="button" onClick={onSubmit} disabled={submitting || cartCount === 0} className="btn-primary w-full justify-center py-4 text-base cursor-pointer" aria-busy={submitting}>{submitting ? t('placingOrder', lang) : t('placeOrder', lang)}</button>
-            <p className="mt-3 text-center text-xs" style={{ color: 'var(--text-secondary)' }}>{t('tableLabel', lang)} {table}</p>
+            <LegalLinks lang={lang} variant="order" className="mt-3 text-center text-xs leading-5" style={{ color: 'var(--text-secondary)' }} />
+            <p className="mt-2 text-center text-xs" style={{ color: 'var(--text-secondary)' }}>{t('tableLabel', lang)} {table}</p>
           </div>
         </div>
       </div>

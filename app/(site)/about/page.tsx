@@ -90,7 +90,7 @@ function AboutContent() {
       <section className="mt-20 grid gap-8 lg:grid-cols-2 lg:items-center" aria-labelledby="about-table-title">
         {/* The seasonal frame decoration hangs past the photo's edges, so it sits outside the clipped box. */}
         <div className="relative lg:h-full" data-reveal={themed ? '' : undefined}>
-          <div className={`relative min-h-80 aspect-[4/3] overflow-hidden rounded-2xl border lg:aspect-auto lg:h-full ${themed ? 'season-photo' : ''}`} style={{ borderColor: 'var(--bg-border)', background: 'var(--bg-elevated)' }}>
+          <div className={`relative aspect-[4/3] lg:min-h-80 overflow-hidden rounded-2xl border lg:aspect-auto lg:h-full ${themed ? 'season-photo' : ''}`} style={{ borderColor: 'var(--bg-border)', background: 'var(--bg-elevated)' }}>
             <ShopPhoto
               src={visit?.restaurant.storyImageUrl}
               alt={lang === 'km' ? `រូបភាពហាង ${visit?.restaurant.name ?? ''}`.trim() : `${visit?.restaurant.name ?? 'Shop'} photo`}

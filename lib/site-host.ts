@@ -11,9 +11,14 @@ export function isPlatformHost(host: string, env: Record<string, string | undefi
   return hosts.some(value => value!.toLowerCase() === host)
 }
 
+/** No shop uses this address (never claimed, or removed by its owner). */
+export class UnknownSiteError extends Error {
+  constructor() { super('Unknown site'); this.name = 'UnknownSiteError' }
+}
+
 /**
- * The shop a custom domain belongs to, or null on a shared platform host.
- * Throws for an unknown or unverified domain, so it never falls back to serving any shop.
+ * The shop a free address or custom domain belongs to, or null on a shared platform host.
+ * Throws UnknownSiteError for an unclaimed address, so it never falls back to serving any shop.
  * The domain is for branding only: callers still require the table QR token.
  */
 export async function hostRestaurantId(): Promise<string | null> {
@@ -21,8 +26,13 @@ export async function hostRestaurantId(): Promise<string | null> {
   if (!raw) return null
   const host = raw.toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '')
   if (isPlatformHost(host)) return null
-  const { data, error } = await createAdminClient().from('restaurant_domains')
-    .select('restaurant_id').eq('hostname', host).eq('status', 'active').maybeSingle()
-  if (error || !data?.restaurant_id) throw new Error('Unknown site')
-  return data.restaurant_id as string
+  const root = process.env.SHOP_SUBDOMAIN_ROOT?.trim().toLowerCase().replace(/^\.+|\.+$/g, '')
+  const isFree = !!root && host.endsWith(`.${root}`)
+  // Same columns the admin dashboard writes in Website > Domain.
+  const { data, error } = await createAdminClient().from('platform_restaurants').select('id')
+    .eq(isFree ? 'public_subdomain' : 'public_custom_domain', isFree ? host.slice(0, -root.length - 1) : host)
+    .maybeSingle()
+  if (error) throw new Error('Site lookup failed')
+  if (!data?.id) throw new UnknownSiteError()
+  return data.id as string
 }
